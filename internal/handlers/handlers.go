@@ -15,6 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	pathpkg "path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -144,7 +145,10 @@ func serveEmbedded(w http.ResponseWriter, r *http.Request, path string) bool {
 }
 
 func SpaHandler(w http.ResponseWriter, r *http.Request) {
-	path := filepath.Clean(r.URL.Path)
+	// URL-space cleaning: filepath.Clean converts "/" to "\" on Windows,
+	// which silently broke every whitelist comparison below (all static
+	// paths 404'd in the desktop build).
+	path := pathpkg.Clean(r.URL.Path)
 	if path == "/" {
 		path = "/index.html"
 	}

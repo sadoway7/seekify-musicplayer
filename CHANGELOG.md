@@ -2,6 +2,7 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Fix: on Windows the app window stayed closed with a "did not start" message — the built-in player page now loads correctly in the desktop app.
 - New Windows desktop app: download `Seekify-Setup.exe` from GitHub Releases, install (per-user, no admin), and Seekify runs in the background with a tray icon — open the player window, start with Windows, restart or shut down from the tray. First launch asks where your music lives.
 - The player window uses its own slim title bar (drag to move, minimize/maximize/close; close keeps the music playing from the tray) and the window frame can be resized from every edge.
 - The window only appears once the app is actually serving — no more black or 404 windows at startup — and a leftover old Seekify process is closed automatically.
