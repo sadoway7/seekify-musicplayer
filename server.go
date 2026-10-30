@@ -44,6 +44,7 @@ func wireCrossPackageHooks() {
 
 	// Embedded SPA fallback (disk copies still win where they exist).
 	handlers.SpaFS = spaFS
+	handlers.AppVersion = Version
 }
 
 func recoveryMiddleware(next http.Handler) http.Handler {

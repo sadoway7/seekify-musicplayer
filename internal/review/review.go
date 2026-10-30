@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/models"
 	"musicapp/internal/musicbrainz"
 	"musicapp/internal/store"
@@ -36,7 +37,6 @@ var (
 // confirmed decode corruption) and are not recomputed by its checks. RunReviewBatch
 // preserves them across stale rechecks so they aren't wiped to reviewed_ok.
 var externalFlags = map[string]bool{"playback_error": true, "corrupt_audio": true}
-
 
 func writeJSON(w http.ResponseWriter, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
@@ -74,8 +74,8 @@ func appendReviewLog(line string) {
 var (
 	ReviewProgressData ReviewProgressInfo
 	ReviewLogData      ReviewLogInfo
-	enrichLastError string
-	enrichProgress  struct {
+	enrichLastError    string
+	enrichProgress     struct {
 		sync.RWMutex
 		Checked      int
 		Total        int
@@ -87,8 +87,8 @@ var (
 // flag + progress struct, reported via ReviewProgressHandler when active. Used
 // by the on-demand "scan for corrupt audio" admin action.
 var (
-	integrityMu     sync.Mutex
-	integrityActive bool // guard: integrityMu
+	integrityMu       sync.Mutex
+	integrityActive   bool // guard: integrityMu
 	integrityProgress struct {
 		sync.RWMutex
 		Checked      int
@@ -858,7 +858,7 @@ func probeTrackDuration(filePath string) int {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	output, err := exec.CommandContext(ctx, ffprobePath,
+	output, err := hideexec.CommandContext(ctx, ffprobePath,
 		"-v", "quiet",
 		"-show_entries", "format=duration",
 		"-of", "default=nw=1:nk=1",
@@ -946,14 +946,14 @@ func CheckAllDuplicates() {
 							}
 							continue
 						}
-					existingStatus, existingFlags := DbGetReviewForTrack(t.ID)
-					// A human (manual/rescrape) already approved this track —
-					// never re-flag it as a duplicate. (Previous check used
-					// `existingFlags == nil` which is never true: stored "[]"
-					// unmarshals to an empty non-nil slice.)
-					if existingStatus == "reviewed_ok" {
-						continue
-					}
+						existingStatus, existingFlags := DbGetReviewForTrack(t.ID)
+						// A human (manual/rescrape) already approved this track —
+						// never re-flag it as a duplicate. (Previous check used
+						// `existingFlags == nil` which is never true: stored "[]"
+						// unmarshals to an empty non-nil slice.)
+						if existingStatus == "reviewed_ok" {
+							continue
+						}
 						var newFlags []string
 						for _, f := range existingFlags {
 							if f != "potential_duplicate" {
@@ -1635,91 +1635,89 @@ func ReviewEnrichHandler(w http.ResponseWriter, r *http.Request) {
 			}
 
 			cands, _, err := musicbrainz.MbSearchRecordingsPaged(searchArtist, searchTitle, 5, 0)
-		if err == nil && len(cands) > 0 {
-			best := cands[0]
-			score := musicbrainz.ScoreMatch(searchArtist, searchTitle, best.Artist, best.Title, best.Album)
-			if score >= 0.7 {
-				gone := false
-				store.Update(func(l *store.Library) {
-					current, ok := l.Tracks[trackID]
-					if !ok {
-						gone = true
-						return
-					}
-					// Only fill in missing fields; never overwrite existing metadata
-					// during a genre-enrich run so album IDs (and their covers) stay stable.
-					changed := false
-					if current.Artist == "" && best.Artist != "" {
-						current.Artist = best.Artist
-						changed = true
-					}
-					if current.Title == "" && best.Title != "" {
-						current.Title = best.Title
-						changed = true
-					}
-					if current.Album == "" && best.Album != "" {
-						current.Album = best.Album
-						changed = true
-					}
-					if current.AlbumArtist == "" && best.Artist != "" {
-						current.AlbumArtist = best.Artist
-						changed = true
-					}
-					if changed {
-						if current.Album != "" {
-							current.AlbumID = models.GenerateAlbumID(current.AlbumArtist, current.Album)
-						}
-						current.HasMetadata = true
-						store.DbUpdateTrackMetadata(current.ID, current.Title, current.Artist, current.Album, current.AlbumArtist)
-						appliedMeta++
-					}
-				})
-				if gone {
-					continue
-				}
-			}
-		}
-
-
-		if snapshot.GenreCanonical == "" && snapshot.GenreSource != "manual" && err == nil {
-			if len(cands) > 0 {
+			if err == nil && len(cands) > 0 {
 				best := cands[0]
-				if musicbrainz.ScoreMatch(searchArtist, searchTitle, best.Artist, best.Title, best.Album) >= 0.7 {
-					names, genreErr := musicbrainz.MbLookupRecordingGenres(best.RecordingID)
-					if genreErr != nil {
-						log.Printf("[review-enrich] genre lookup failed for %s: %v", trackID, genreErr)
-					}
-					if len(names) == 0 && best.ArtistID != "" {
-						names, genreErr = musicbrainz.MbLookupArtistGenres(best.ArtistID)
-						if genreErr != nil {
-							log.Printf("[review-enrich] artist genre lookup failed for %s: %v", trackID, genreErr)
+				score := musicbrainz.ScoreMatch(searchArtist, searchTitle, best.Artist, best.Title, best.Album)
+				if score >= 0.7 {
+					gone := false
+					store.Update(func(l *store.Library) {
+						current, ok := l.Tracks[trackID]
+						if !ok {
+							gone = true
+							return
 						}
-					}
-				var canonical []string
-				seen := map[string]bool{}
-				for _, name := range names {
-					for _, g := range models.CanonicalGenres(name) {
-						if !seen[g] {
-							seen[g] = true
-							canonical = append(canonical, g)
+						// Only fill in missing fields; never overwrite existing metadata
+						// during a genre-enrich run so album IDs (and their covers) stay stable.
+						changed := false
+						if current.Artist == "" && best.Artist != "" {
+							current.Artist = best.Artist
+							changed = true
 						}
+						if current.Title == "" && best.Title != "" {
+							current.Title = best.Title
+							changed = true
+						}
+						if current.Album == "" && best.Album != "" {
+							current.Album = best.Album
+							changed = true
+						}
+						if current.AlbumArtist == "" && best.Artist != "" {
+							current.AlbumArtist = best.Artist
+							changed = true
+						}
+						if changed {
+							if current.Album != "" {
+								current.AlbumID = models.GenerateAlbumID(current.AlbumArtist, current.Album)
+							}
+							current.HasMetadata = true
+							store.DbUpdateTrackMetadata(current.ID, current.Title, current.Artist, current.Album, current.AlbumArtist)
+							appliedMeta++
+						}
+					})
+					if gone {
+						continue
 					}
-				}
-				const maxGenres = 3
-				if len(canonical) > maxGenres {
-					canonical = canonical[:maxGenres]
-				}
-				if len(canonical) > 0 {
-					joined := strings.Join(canonical, ", ")
-					if saveGenreResult(trackID, joined, "musicbrainz", time.Now().Unix()) {
-						appliedGenres++
-					}
-				}
-
 				}
 			}
-		}
 
+			if snapshot.GenreCanonical == "" && snapshot.GenreSource != "manual" && err == nil {
+				if len(cands) > 0 {
+					best := cands[0]
+					if musicbrainz.ScoreMatch(searchArtist, searchTitle, best.Artist, best.Title, best.Album) >= 0.7 {
+						names, genreErr := musicbrainz.MbLookupRecordingGenres(best.RecordingID)
+						if genreErr != nil {
+							log.Printf("[review-enrich] genre lookup failed for %s: %v", trackID, genreErr)
+						}
+						if len(names) == 0 && best.ArtistID != "" {
+							names, genreErr = musicbrainz.MbLookupArtistGenres(best.ArtistID)
+							if genreErr != nil {
+								log.Printf("[review-enrich] artist genre lookup failed for %s: %v", trackID, genreErr)
+							}
+						}
+						var canonical []string
+						seen := map[string]bool{}
+						for _, name := range names {
+							for _, g := range models.CanonicalGenres(name) {
+								if !seen[g] {
+									seen[g] = true
+									canonical = append(canonical, g)
+								}
+							}
+						}
+						const maxGenres = 3
+						if len(canonical) > maxGenres {
+							canonical = canonical[:maxGenres]
+						}
+						if len(canonical) > 0 {
+							joined := strings.Join(canonical, ", ")
+							if saveGenreResult(trackID, joined, "musicbrainz", time.Now().Unix()) {
+								appliedGenres++
+							}
+						}
+
+					}
+				}
+			}
 
 			// Phase B: cover — now album may be populated from metadata
 			current = store.GetTrack(trackID)

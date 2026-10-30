@@ -7,6 +7,7 @@ package artcache
 import (
 	"context"
 	"fmt"
+	"musicapp/internal/hideexec"
 	"net/http"
 	"os"
 	"os/exec"
@@ -65,7 +66,7 @@ func Available() bool {
 		if ff == "" {
 			return
 		}
-		out, err := exec.Command(ff, "-hide_banner", "-encoders").CombinedOutput()
+		out, err := hideexec.Command(ff, "-hide_banner", "-encoders").CombinedOutput()
 		available.val = err == nil && strings.Contains(string(out), "libwebp")
 	})
 	return available.val

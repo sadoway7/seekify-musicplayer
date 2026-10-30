@@ -4,6 +4,10 @@
 
 - New Windows desktop app: download `Seekify-Setup.exe` from GitHub Releases, install (per-user, no admin), and Seekify runs in the background with a tray icon — open the player window, start with Windows, restart or shut down from the tray. First launch asks where your music lives.
 - The player window uses its own slim title bar (drag to move, minimize/maximize/close; close keeps the music playing from the tray) and the window frame can be resized from every edge.
+- The window only appears once the app is actually serving — no more black or 404 windows at startup — and a leftover old Seekify process is closed automatically.
+- Helper programs (ffmpeg, yt-dlp, python) no longer flash terminal windows while the app runs in the background.
+- Update checks are silent in the background; the tray's "Check for Updates…" reports clearly, and downloaded updates ask before restarting.
+- The app's version is shown in Settings → About on every client.
 - The installer bundles ffmpeg and yt-dlp, so YouTube ripping works out of the box; the app also updates itself from GitHub.
 - The app interface is now built into the program itself, so the window works no matter where the app runs from.
 - The Docker/server build is unchanged: same binary, same data, one codebase.

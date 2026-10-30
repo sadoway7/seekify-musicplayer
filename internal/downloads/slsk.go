@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"musicapp/internal/hideexec"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -267,7 +267,7 @@ func searchSlsk(query string) ([]slskRawCandidate, error) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), SearchTimeout)
 	defer cancel()
-	c := exec.CommandContext(ctx, python, args...)
+	c := hideexec.CommandContext(ctx, python, args...)
 	// H8: password via env, not argv.
 	c.Env = append(os.Environ(), "SLSK_PASSWORD="+pass)
 	// Serialize Soulseek logins — concurrent sessions from one IP get reset by the server.
@@ -462,13 +462,13 @@ func autoPickSlsk(cands []slskRawCandidate, artist, title string, rawTitle strin
 
 	// Filter to strong matches first, compute health metrics.
 	type candidate struct {
-		idx       int
-		size      int64
-		bitrate   int
-		dur       int
-		format    string
-		filename  string
-		verScore  int
+		idx      int
+		size     int64
+		bitrate  int
+		dur      int
+		format   string
+		filename string
+		verScore int
 	}
 	var strong []candidate
 	for _, c := range cands {
@@ -627,7 +627,7 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 
 	ctx, cancel := context.WithTimeout(context.Background(), DownloadTimeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, python, args...)
+	cmd := hideexec.CommandContext(ctx, python, args...)
 	// H8: password via env, not argv.
 	cmd.Env = append(os.Environ(), "SLSK_PASSWORD="+pass)
 	// C2: process-group so timeout kills aioslsk's children too.
@@ -1033,7 +1033,7 @@ func TestSlskConnection(username, password, shareDir string) (bool, string, erro
 	ctx, cancel := context.WithTimeout(context.Background(), 75*time.Second)
 	defer cancel()
 	var stderr strings.Builder
-	cmd := exec.CommandContext(ctx, python, args...)
+	cmd := hideexec.CommandContext(ctx, python, args...)
 	// H8: password via env, not argv.
 	cmd.Env = append(os.Environ(), "SLSK_PASSWORD="+password)
 	cmd.Stderr = &stderr

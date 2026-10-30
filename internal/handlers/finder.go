@@ -7,11 +7,11 @@ import (
 	"io"
 	"log"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/musicbrainz"
 	"musicapp/internal/store"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -241,7 +241,7 @@ func YoutubeSearchHandler(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ytdlpPath,
+	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		"--dump-json",
 		"--flat-playlist",
 		"--no-warnings",

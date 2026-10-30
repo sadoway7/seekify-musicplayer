@@ -68,6 +68,7 @@ var routeTable = []route{
 	{"/api/shared-queue", handlers.SharedQueueCreateHandler, gateOpen, nil},
 	{"/api/shared-queue/", handlers.SharedQueueGetHandler, gateOpen, nil},
 	{"/api/settings/public", handlers.PublicSettingsHandler, gateOpen, nil},
+	{"/api/version", handlers.VersionHandler, gateOpen, nil},
 
 	// ── Desktop app window controls (404 in server/Docker builds) ──
 	{"/api/window/minimize", handlers.WindowMinimize, gateUser, nil},

@@ -3,6 +3,7 @@
 package downloads
 
 import (
+	"musicapp/internal/hideexec"
 	"os/exec"
 	"strconv"
 )
@@ -23,5 +24,5 @@ func KillProcessTree(cmd *exec.Cmd) {
 	}
 	// ponytail: ignore the error — if the process is already gone, taskkill
 	// returns "process not found" and we don't care.
-	_ = exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(cmd.Process.Pid)).Run()
+	_ = hideexec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(cmd.Process.Pid)).Run()
 }
