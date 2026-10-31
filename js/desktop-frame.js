@@ -9,14 +9,18 @@
   document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.add('desktop-frame');
 
+    var svgMin = '<svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';
+    var svgMax = '<svg viewBox="0 0 12 12"><rect x="1.7" y="1.7" width="8.6" height="8.6" rx="1" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>';
+    var svgClose = '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';
+
     var bar = document.createElement('div');
     bar.id = 'desktop-titlebar';
     bar.innerHTML =
-      '<div class="dt-title"><span>Seekify</span></div>' +
+      '<div class="dt-title"><span class="dt-dot"></span><span>Seekify</span></div>' +
       '<div class="dt-actions">' +
-      '<button class="dt-btn dt-min" title="Minimize">&#x2013;</button>' +
-      '<button class="dt-btn dt-max" title="Maximize">&#x25A1;</button>' +
-      '<button class="dt-btn dt-close" title="Close (stays running in tray)">&#x2715;</button>' +
+      '<button class="dt-btn dt-min" title="Minimize">' + svgMin + '</button>' +
+      '<button class="dt-btn dt-max" title="Maximize">' + svgMax + '</button>' +
+      '<button class="dt-btn dt-close" title="Close (stays running in tray)">' + svgClose + '</button>' +
       '</div>';
 
     function act(kind) {
@@ -29,5 +33,12 @@
     bar.querySelector('.dt-close').addEventListener('click', function () { act('close'); });
 
     document.body.appendChild(bar);
+
+    // LAN address of the web UI for the Home Options menu. Only the desktop
+    // shell gets an answer — the server 404s every other caller, so this
+    // never shows up in a remote user's browser.
+    fetch('/api/desktop/url').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (j && j.url) window.DESKTOP_WEBUI_URL = j.url;
+    }).catch(function () {});
   });
 })();

@@ -1,12 +1,7 @@
 /* Desktop-app custom title bar (only when body.desktop-frame is set —
    the Windows app's window loads the SPA with ?desktop=1). The bar is the
    WebView2 drag region (app-region: drag); buttons opt out with no-drag.
-   Edge resizing stays native — Wails frameless windows keep resize
-   borders on every side. */
-body.desktop-frame {
-  padding-top: 36px;
-}
-
+   Styled from the app theme so it reads as part of Seekify, not OS chrome. */
 #desktop-titlebar {
   position: fixed;
   top: 0;
@@ -16,8 +11,8 @@ body.desktop-frame {
   display: none;
   align-items: center;
   justify-content: space-between;
-  background: #101014;
-  border-bottom: 1px solid #26262e;
+  background: var(--bg, #0a0b0a);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   z-index: 2147483000; /* above modals; the bar must stay grabbable */
   app-region: drag;
   -webkit-app-region: drag;
@@ -28,15 +23,32 @@ body.desktop-frame #desktop-titlebar {
   display: flex;
 }
 
+/* The app canvas is position:fixed at top:0, so body padding does nothing
+   — offset the canvas itself below the bar. */
+body.desktop-frame #app {
+  top: 36px;
+}
+
 #desktop-titlebar .dt-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: 12px;
+  padding-left: 14px;
   font-size: 12px;
-  color: #9a9aa6;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-primary, #fff);
   white-space: nowrap;
   overflow: hidden;
+}
+
+#desktop-titlebar .dt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent, #d4f040);
+  box-shadow: 0 0 8px var(--accent-glow, rgba(212, 240, 64, 0.45));
+  flex: none;
 }
 
 #desktop-titlebar .dt-actions {
@@ -54,17 +66,30 @@ body.desktop-frame #desktop-titlebar {
   justify-content: center;
   background: transparent;
   border: 0;
-  color: #b8b8c2;
-  font-size: 11px;
+  color: var(--text-secondary, #9a9aa6);
   cursor: default;
 }
 
+#desktop-titlebar .dt-btn svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
 #desktop-titlebar .dt-btn:hover {
-  background: #26262e;
-  color: #fff;
+  background: var(--accent-soft, rgba(212, 240, 64, 0.08));
+  color: var(--text-primary, #fff);
 }
 
 #desktop-titlebar .dt-btn.dt-close:hover {
   background: #c42b1c;
   color: #fff;
+}
+
+/* Web UI address row in the Home Options menu (desktop shell only — the
+   row is rendered only when window.DESKTOP_WEBUI_URL is set). */
+.home-menu-item[data-action="copy-webui"] span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
 }

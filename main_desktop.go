@@ -206,7 +206,7 @@ func (d *desktopApp) pickMusicDir() bool {
 	for attempt := 0; attempt < 2; attempt++ {
 		q := d.app.Dialog.Question().
 			SetTitle("Welcome to Seekify").
-			SetMessage("Choose the folder that holds your music library.\nYou can change it later in " + mustCwd() + " → .env")
+			SetMessage("Pick a NEW, EMPTY folder for your music. Seekify renames, retags and moves the files it rips — never point it at a collection you care about; copy your music into the folder instead.\nYou can change it later in " + mustCwd() + " → .env")
 		proceed := make(chan bool, 1)
 		yes := q.AddButton("Choose Folder")
 		yes.OnClick(func() { proceed <- true })
@@ -243,10 +243,20 @@ func mustCwd() string {
 	return wd
 }
 
+// pauseLocalAudio stops playback in THIS window's WebView before hiding it,
+// so closing to the tray doesn't leave the local app playing to nobody.
+// Remote clients (phones, browsers) are untouched — each manages its own.
+func (d *desktopApp) pauseLocalAudio() {
+	if d.window != nil {
+		d.window.ExecJS("if(window.Player&&Player.pause)try{Player.pause()}catch(e){}")
+	}
+}
+
 func (d *desktopApp) setupCloseToTray() {
 	// X button hides to tray; "Shutdown Server" is the real exit.
 	d.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		event.Cancel()
+		d.pauseLocalAudio()
 		d.window.Hide()
 	})
 }
@@ -344,14 +354,21 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 	}
 
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:      "main",
-		Title:     "Seekify",
+		Name:     "main",
+		Title:    "Seekify",
+		Width:    1280,
+		Height:   800,
+		MinWidth: 960,
+		MinHeight: 600,
 		Hidden:    d.startHidden, // autostart stays in the tray until opened
 		Frameless: true,          // custom in-app title bar (js/desktop-frame.js)
 		URL:       url + "?desktop=1",
 		Windows: application.WindowsWindow{
-			// WebView2-native app-region: drag support for the title bar.
-			NonClientRegionSupport: true,
+			NonClientRegionSupport: true, // WebView2-native app-region: drag support for the title bar.
+			// CompositionController hosting: without it Wails skips its own
+			// border hit-testing, so frameless windows only resize from the
+			// DWM caption strip (top edge) on Windows.
+			WebView2CompositionHosting: true,
 		},
 	})
 	d.setupCloseToTray()
@@ -361,7 +378,10 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 	// the hooks function is shared with the CLI build, which has no window.
 	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
 	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
-	handlers.WindowCloseFunc = func() { d.window.Hide() }
+	handlers.WindowCloseFunc = func() {
+		d.pauseLocalAudio() // closing the window must silence the local player
+		d.window.Hide()
+	}
 
 	if d.pendingShow || !d.startHidden {
 		d.showWindow()
