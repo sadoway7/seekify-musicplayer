@@ -2,6 +2,7 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Windows can now be resized down to phone width, where Seekify switches to its mobile layout.
 - Soulseek ripping and tag enrichment now find Python on Windows, and the installer ships the helper scripts — on Docker deployments this stack was already present.
 - The Soulseek setup prompt reads as short, clear lines instead of one block of text.
 - The app's content now sits fully below the desktop title bar (player view, visualizer canvas and side navigation included), and the page no longer shifts on refresh.

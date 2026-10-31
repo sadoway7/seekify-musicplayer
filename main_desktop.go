@@ -365,8 +365,11 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 		Title:    "Seekify",
 		Width:    1280,
 		Height:   800,
-		MinWidth: 960,
-		MinHeight: 600,
+		// Small minimums on purpose: below 768 CSS px the SPA switches to
+		// its phone layout, so a narrow window is a supported way to use
+		// Seekify.
+		MinWidth:  380,
+		MinHeight: 500,
 		Hidden:    d.startHidden, // autostart stays in the tray until opened
 		Frameless: true,          // custom in-app title bar (js/desktop-frame.js)
 		URL:       url + "?desktop=1",
