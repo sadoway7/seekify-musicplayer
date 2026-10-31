@@ -67,13 +67,9 @@ html, body {
   background: linear-gradient(160deg, var(--panel2) 0%, var(--bg) 70%);
   border-right: 1px solid var(--line);
   padding: 42px 22px;
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column; justify-content: center;
 }
-.side-mark {
-  font-size: 22px; font-weight: 700; color: var(--accent);
-  letter-spacing: -0.04em;
-}
-.side-tag { font-size: 13px; color: var(--muted); }
+.side-logo { display: block; width: 150px; margin: 0 auto; }
 
 .content { flex: 1; padding: 40px 36px; overflow-y: auto; }
 .content.wide { padding: 40px 44px; }

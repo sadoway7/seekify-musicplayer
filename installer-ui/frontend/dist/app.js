@@ -1,4 +1,4 @@
-// Seekify Setup — frontend flow. Talks to the Go shell via window.go.main.App
+// Seekify Setup frontend flow. Talks to the Go shell via window.go.main.App
 // (wailsjs shims are bypassed; window.runtime proved unreliable, so window
 // controls also route through bound Go methods).
 (() => {

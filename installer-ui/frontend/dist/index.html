@@ -20,14 +20,13 @@
     <!-- 1. Welcome -->
     <div class="screen active" id="s-welcome">
       <div class="sidebar">
-        <div class="side-mark">SEEKIFY</div>
-        <div class="side-tag">Your music.<br>Your server.</div>
+        <img src="logo.png" alt="Seekify" class="side-logo">
       </div>
       <div class="content">
         <h1>Welcome to Seekify</h1>
-        <p class="lead">A self-hosted music server for Windows. This installer sets up everything — no Python, no ffmpeg downloads, no account needed outside the app.</p>
+        <p class="lead">A self-hosted music server for Windows. One install and everything just works. No account needed outside the app.</p>
         <div class="warnbox">
-          <strong>Before you continue:</strong> Seekify organizes, retags and renames the music files it rips. Point it at a <strong>new, empty folder</strong> — never at a music collection you already care about. Copy your music in instead.
+          <strong>Before you continue:</strong> Seekify organizes, retags and renames the music files it rips. Point it at a <strong>new, empty folder</strong>. Never point it at a music collection you already care about. Copy your music in instead.
         </div>
         <label class="checkrow">
           <input type="checkbox" id="ack">
@@ -52,7 +51,7 @@
           <input type="checkbox" id="desktopicon" checked>
           <span>Create a desktop shortcut</span>
         </label>
-        <div class="note" id="existing-note" hidden>An existing installation was found — it will be updated in place. Your library, settings and music are kept.</div>
+        <div class="note" id="existing-note" hidden>An existing installation was found. It will be updated in place, and your library, settings and music are kept.</div>
       </div>
     </div>
 
@@ -69,7 +68,7 @@
           </div>
         </div>
         <div class="warnbox">
-          Use a <strong>new, empty folder</strong>. Seekify renames, retags and moves the files it rips. Never point this at a collection you already care about — copy your music into the folder instead.
+          Use a <strong>new, empty folder</strong>. Seekify renames, retags and moves the files it rips. Never point this at a collection you already care about. Copy your music into the folder instead.
         </div>
         <div class="note" id="music-note" hidden></div>
       </div>
@@ -89,7 +88,7 @@
     <div class="screen" id="s-finish">
       <div class="content wide">
         <h1>All set</h1>
-        <p class="lead">Seekify is installed. Open it, create your admin account, paste a song link or search — Seekify rips it, tags it and shelves it.</p>
+        <p class="lead">Seekify is installed. Open it, create your admin account, then paste a song link or search for one. Seekify rips it, tags it and shelves it.</p>
         <label class="checkrow">
           <input type="checkbox" id="launch" checked>
           <span>Launch Seekify now</span>
