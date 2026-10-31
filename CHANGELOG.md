@@ -2,8 +2,14 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Artist artwork now loads on its own in search results: a broken lookup meant the app only ever fetched art when you asked for it by hand.
+- Soulseek searches no longer sit behind a long line of downloads: search results start within about one download instead of waiting behind the whole queue, and searches no longer lose part of their two-minute window while waiting for their turn.
+- On wide windows the Listen Again cards no longer grow huge — the row caps at a sensible width.
+- Uninstalling Seekify now also clears the app's history (database, settings, caches) so a reinstall starts fresh. Your music folder is never touched.
+- The installer removes leftover uninstall entries from the old installer, so Windows no longer lists Seekify twice.
+
 - The installer got a working-over: a bigger window, real folder-picking dialogs, a true percentage progress bar, working minimize/close and a Finish button — all in the Seekify look.
-- The uninstaller now stops a running Seekify before removing it, so nothing is left behind. Your music and settings are never touched.
+- The uninstaller now stops a running Seekify before removing it, so nothing is left behind. Your music folder is never touched.
 - Tray → Restart Server works again: the app now closes cleanly and relaunches itself.
 - Soulseek downloads are far more reliable: queue waiting no longer burns the attempt's time budget, peers that make you wait in their upload queue are given a fair window, and interrupted transfers no longer leave partial files in your library (they download to a scratch folder and only move into Artist/Album once fully validated — with a strict size check).
 - The download queue now shows a live progress bar with transferred/total size, and jobs waiting for another Soulseek download honestly say so instead of pretending to download.

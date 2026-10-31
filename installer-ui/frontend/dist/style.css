@@ -101,6 +101,13 @@ em { color: var(--text); font-style: normal; }
 }
 .checkrow input { width: auto; margin-top: 2px; accent-color: var(--accent); }
 
+/* Finish screen: centered and minimal. */
+#s-finish .content {
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center;
+}
+#s-finish .checkrow { justify-content: center; align-items: center; }
+
 .warnbox {
   border: 1px solid rgba(229, 184, 75, .35); background: rgba(229, 184, 75, .07);
   border-radius: 8px;

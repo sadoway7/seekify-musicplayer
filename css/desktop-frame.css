@@ -111,3 +111,13 @@ body.desktop-frame #np-viz-canvas {
   text-overflow: ellipsis;
   max-width: 190px;
 }
+
+/* Large desktop windows: cap the Listen Again grid so the 7-column cards
+   stop growing past ~200px on big monitors. Mobile layout is untouched. */
+@media (min-width: 1500px) {
+  body.desktop-frame .quick-play-grid {
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

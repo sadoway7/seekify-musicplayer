@@ -51,6 +51,13 @@ Source: "..\..\..\scripts\soulseek_dl.py"; DestDir: "{app}\scripts"; Flags: igno
 Source: "..\..\..\scripts\enrich.py"; DestDir: "{app}\scripts"; Flags: ignoreversion
 Source: "..\nsis\THIRD-PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
 
+[Registry]
+; Legacy NSIS-era uninstall entries: the previous installer wrote these and
+; they lingered after switching to the Inno engine, so Windows listed two
+; Seekify entries. deletekey removes the key; a missing key is harmless.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\SeekifySeekify"; ValueType: none; Flags: deletekey
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Uninstall\Seekify"; ValueType: none; Flags: deletekey
+
 [Icons]
 Name: "{group}\Seekify"; Filename: "{app}\{#AppExeName}"
 Name: "{group}\Uninstall Seekify"; Filename: "{uninstallexe}"
@@ -71,9 +78,10 @@ begin
 end;
 
 // Stop a running Seekify when uninstalling, or its exe/tools stay locked and
-// the uninstall leaves files behind. Same quiet taskkill as install. The
-// library itself is never touched: music and %APPDATA%\Seekify (DB, .env)
-// live outside {app} and are not tracked by the uninstaller.
+// the uninstall leaves files behind. Same quiet taskkill as install.
+// Uninstalling also clears the app's history (%APPDATA%\Seekify: DB, .env,
+// caches) and the WebView2 profiles, so a reinstall starts fresh. The music
+// folder itself is NEVER touched: it lives outside {app} and {userappdata}.
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 var
   ResultCode: Integer;
@@ -82,5 +90,8 @@ begin
   begin
     Exec(ExpandConstant('{cmd}'), '/C taskkill /IM seekify.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
     Sleep(500);
+    DelTree(ExpandConstant('{userappdata}\Seekify'), True, True, True);
+    DelTree(ExpandConstant('{userappdata}\seekify.exe'), True, True, True);
+    DelTree(ExpandConstant('{userappdata}\seekify-dbg.exe'), True, True, True);
   end;
 end;
