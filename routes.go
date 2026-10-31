@@ -74,9 +74,11 @@ var routeTable = []route{
 	{"/api/desktop/url", handlers.DesktopURLHandler, gateOpen, nil},
 
 	// ── Desktop app window controls (404 in server/Docker builds) ──
-	{"/api/window/minimize", handlers.WindowMinimize, gateUser, nil},
-	{"/api/window/maximize", handlers.WindowMaximize, gateUser, nil},
-	{"/api/window/close", handlers.WindowClose, gateUser, nil},
+	// gateOpen + in-handler localhost check: whoever is at the machine
+	// (guests included) controls the window; LAN clients get 403.
+	{"/api/window/minimize", handlers.WindowMinimize, gateOpen, nil},
+	{"/api/window/maximize", handlers.WindowMaximize, gateOpen, nil},
+	{"/api/window/close", handlers.WindowClose, gateOpen, nil},
 
 	// ── Finder (search open; ripping actions need a user) ──
 	{"/api/finder/search", handlers.FinderSearchHandler, gateOpen, nil},

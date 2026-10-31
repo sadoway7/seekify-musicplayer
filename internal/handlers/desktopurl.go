@@ -12,13 +12,7 @@ import (
 // devices. Remote clients have no meaningful answer — 404 — which keeps LAN
 // address display out of the browser UI for everyone else.
 func DesktopURLHandler(w http.ResponseWriter, r *http.Request) {
-	host, _, err := net.SplitHostPort(r.Host)
-	if err != nil {
-		host = r.Host
-	}
-	switch strings.ToLower(strings.Trim(host, "[]")) {
-	case "localhost", "127.0.0.1", "::1":
-	default:
+	if !isLocalRequest(r) {
 		http.NotFound(w, r)
 		return
 	}

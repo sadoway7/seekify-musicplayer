@@ -1,6 +1,10 @@
 package handlers
 
-import "net/http"
+import (
+	"net"
+	"net/http"
+	"strings"
+)
 
 // Desktop-shell seams. nil in the CLI/Docker build (no window to control —
 // routes then 404). Wired by the desktop entrypoint, which owns the
@@ -11,9 +15,29 @@ var (
 	WindowCloseFunc    func() // hide to tray — the server keeps running
 )
 
+// isLocalRequest reports whether the request came to a loopback Host. The
+// window controls belong to whoever is at the machine (guests included —
+// a guest session must still be able to minimize/close), but never to
+// LAN clients.
+func isLocalRequest(r *http.Request) bool {
+	host := r.Host
+	if h, _, err := net.SplitHostPort(r.Host); err == nil {
+		host = h
+	}
+	switch strings.ToLower(strings.Trim(host, "[]")) {
+	case "localhost", "127.0.0.1", "::1":
+		return true
+	}
+	return false
+}
+
 func writeWindowAction(w http.ResponseWriter, r *http.Request, fn func()) {
 	if fn == nil {
 		http.NotFound(w, r) // not the desktop build
+		return
+	}
+	if !isLocalRequest(r) {
+		http.Error(w, "forbidden", http.StatusForbidden)
 		return
 	}
 	fn()
