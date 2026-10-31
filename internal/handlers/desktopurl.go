@@ -12,7 +12,7 @@ import (
 // devices. Remote clients have no meaningful answer — 404 — which keeps LAN
 // address display out of the browser UI for everyone else.
 func DesktopURLHandler(w http.ResponseWriter, r *http.Request) {
-	_, host, err := net.SplitHostPort(r.Host)
+	host, _, err := net.SplitHostPort(r.Host)
 	if err != nil {
 		host = r.Host
 	}
@@ -35,6 +35,8 @@ func DesktopURLHandler(w http.ResponseWriter, r *http.Request) {
 
 // lanIPv4 picks a user-facing LAN IPv4: a 192.168.x.x address first, then
 // any other private-range address (10.x, 172.16-31.x), else "".
+// shortcut: first 192.168.* wins, so multi-NIC machines (VMware etc.) may
+// surface a virtual adapter; upgrade when someone reports a wrong address.
 func lanIPv4() string {
 	addrs, err := net.InterfaceAddrs()
 	if err != nil {
