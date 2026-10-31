@@ -76,7 +76,7 @@ func main() {
 
 	d := &desktopApp{}
 
-	app := application.New(application.Options{
+	opts := application.Options{
 		Name: "Seekify",
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "ca.sadoway.seekify",
@@ -85,7 +85,14 @@ func main() {
 			},
 		},
 		Services: []application.Service{application.NewService(d)},
-	})
+	}
+	// Wails clears WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS, so remote devtools
+	// go through the Wails-native option instead. Opt-in only — normal
+	// installs never listen. Pick an uncommon port (e.g. SEEKIFY_DEVTOOLS_PORT=57319).
+	if p := os.Getenv("SEEKIFY_DEVTOOLS_PORT"); p != "" {
+		opts.Windows.AdditionalBrowserArgs = append(opts.Windows.AdditionalBrowserArgs, "--remote-debugging-port="+p)
+	}
+	app := application.New(opts)
 	d.app = app
 
 	// Auto-update from GitHub Releases: SHA256SUMS digest verification,
