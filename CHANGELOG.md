@@ -2,6 +2,8 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Soulseek downloads are far more reliable: queue waiting no longer burns the attempt's time budget, peers that make you wait in their upload queue are given a fair window, and interrupted transfers no longer leave partial files in your library (they download to a scratch folder and only move into Artist/Album once fully validated — with a strict size check).
+- The download queue now shows a live progress bar with transferred/total size, and jobs waiting for another Soulseek download honestly say so instead of pretending to download.
 - New custom installer: a Seekify-styled setup window (welcome → install location → music folder → progress → finish) replaces the plain wizard.
 - The Windows installer is about 60 MB smaller — it now ships a leaner ffmpeg build covering everything Seekify uses (AAC transcode, loudness, FLAC, images).
 - The visualizer no longer plays by default — album art is the default everywhere unless the setting (or you) explicitly picks a visualizer.

@@ -635,6 +635,17 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 		"--query", slskQuery(job),
 		"--out", destDir,
 	}
+	// Transfers land in a private work dir (aioslsk 1.7.1 writes partials
+	// under the final filename), then the script moves the validated file
+	// into destDir — the library never sees a half-written track.
+	workDir, err := os.MkdirTemp("", "seekify-slsk-")
+	if err != nil {
+		return "", res, err
+	}
+	defer os.RemoveAll(workDir)
+	// --timeout keeps Python under DownloadTimeout so it exits cleanly and
+	// removes its own partial instead of being hard-killed mid-write.
+	args = append(args, "--work", workDir, "--timeout", "270")
 	if dlUsername != "" && dlFilename != "" {
 		// Direct download (C6): download the exact file the caller already chose.
 		args = append(args, "--dl-username", dlUsername, "--dl-filename", dlFilename)
@@ -643,6 +654,23 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 		args = append(args, "--dl-candidates", candidatesJSON)
 	}
 
+	// Serialize Soulseek logins — concurrent sessions from one IP get reset by the server.
+	slskLoginMu.Lock()
+	defer slskLoginMu.Unlock()
+
+	// Honest stage while parked: logins are global, so this job may wait
+	// behind others. The first PROGRESS line overwrites it once bytes flow.
+	store.DB.Exec("UPDATE download_jobs SET progress_stage=? WHERE id=?", "Queued behind another download", job.ID)
+
+	// H2: snapshot destDir before download so we can clean new files on failure.
+	// Must be taken AFTER acquiring slskLoginMu: in a bulk rip multiple jobs share
+	// destDir, and a snapshot taken while waiting for the lock goes stale — files
+	// a sibling job completed meanwhile would be treated as "new" and deleted by
+	// our failure cleanup.
+	preSnap := dirSnapshot(destDir)
+
+	// Start the timeout clock only after the lock: it used to include the
+	// queue wait, so parked jobs died seconds into their real transfer.
 	ctx, cancel := context.WithTimeout(context.Background(), DownloadTimeout)
 	defer cancel()
 	cmd := hideexec.CommandContext(ctx, python, args...)
@@ -662,17 +690,6 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 		delete(ActiveJobTime, job.ID)
 		DownloadMu.Unlock()
 	}()
-
-	// Serialize Soulseek logins — concurrent sessions from one IP get reset by the server.
-	slskLoginMu.Lock()
-	defer slskLoginMu.Unlock()
-
-	// H2: snapshot destDir before download so we can clean new files on failure.
-	// Must be taken AFTER acquiring slskLoginMu: in a bulk rip multiple jobs share
-	// destDir, and a snapshot taken while waiting for the lock goes stale — files
-	// a sibling job completed meanwhile would be treated as "new" and deleted by
-	// our failure cleanup.
-	preSnap := dirSnapshot(destDir)
 
 	// Use pipes instead of buffered Output() so we can parse live progress
 	// from stderr (PROGRESS:pct:done:total) and update the job in the DB.

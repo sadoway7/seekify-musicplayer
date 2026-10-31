@@ -524,6 +524,7 @@ Object.assign(UI, {
       + (completed ? (j.audioQuality ? '<span class="queue-job-quality">' + this._esc(j.audioQuality) + '</span>' : '<span>Completed</span>') : (active ? '<span class="queue-elapsed">' + elapsed + '</span>' : (isQueued ? queuePos + '<span class="queue-elapsed">' + elapsed + '</span>' : '<span>' + j.status + '</span>')))
       + (j.source ? '<span class="source-tag source-tag-' + this._esc(j.source) + '">' + (j.source === 'soulseek' ? 'SLSK' : 'YT') + '</span>' : '')
       + (j.progressStage && !isQueued && !completed ? '<span class="queue-stage">' + this._esc(j.progressStage) + '</span>' : '')
+      + (active && j.progressStage && /^\d+%/.test(j.progressStage) ? '<div class="queue-progress"><div style="width:' + parseInt(j.progressStage, 10) + '%"></div></div>' : '')
       + (!completed && j.audioQuality ? '<span class="queue-job-quality">' + this._esc(j.audioQuality) + '</span>' : '')
       + (failed && j.error ? '<span class="queue-job-error">' + this._esc(j.error) + '</span>' : '')
       + (Store.isAdmin && j.userId ? '<span style="font-size:11px;color:var(--accent);background:rgba(212,240,64,.12);padding:2px 7px;border-radius:6px">@' + this._esc((this._adminUserMap && this._adminUserMap[j.userId]) || String(j.userId).slice(0, 8)) + '</span>' : '')

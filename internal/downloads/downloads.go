@@ -1049,9 +1049,9 @@ func finalizeDownload(job *DownloadJob, downloadedPath string, expectedDuration 
 	// signal. ffprobe gives the real length; expectedDuration comes from the
 	// source's own metadata (Soulseek candidate Duration). A clean-disconnect
 	// partial reads as COMPLETE to Soulseek but decodes short — this catches it.
-	// ponytail: 0.8 floor matches the python size check; tighten if false-negs.
+	// ponytail: 0.99 floor matches the python size check; tighten if false-negs.
 	if expectedDuration > 0 && probedDur > 0 {
-		if probedDur < float64(expectedDuration)*0.8 {
+		if probedDur < float64(expectedDuration)*0.99 {
 			os.Remove(audioFile)
 			job.Status = "failed"
 			job.Error = fmt.Sprintf("Truncated: %.0fs vs %ds expected (%.0f%%)", probedDur, expectedDuration, probedDur/float64(expectedDuration)*100)

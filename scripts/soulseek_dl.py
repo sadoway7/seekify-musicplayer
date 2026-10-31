@@ -228,10 +228,11 @@ def clean_corrupt_shares(share_dir: str):
 
 def build_client(args) -> SoulSeekClient:
     # aioslsk writes downloaded files to settings.shares.download (defaults to
-    # CWD!). Pin it to --out so partial/completed files never land in the
-    # caller's working directory. Test mode has no --out; the share dir is a
-    # harmless placeholder there (no download is performed).
-    download_dir = getattr(args, "out", None) or args.share
+    # CWD!). Pin it to --work (in-progress transfers; moved to --out after
+    # validation) so partial files never touch the caller's library folder.
+    # Test mode has no --work/--out; the share dir is a harmless placeholder
+    # there (no download is performed).
+    download_dir = getattr(args, "work", None) or getattr(args, "out", None) or args.share
     settings = Settings(
         credentials=CredentialsSettings(username=args.username, password=args.password),
         network=NetworkSettings(
@@ -281,23 +282,27 @@ async def gather_search(client: SoulSeekClient, query: str, window: float = 30.0
     return getattr(req, "results", []) or []
 
 
-async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, stall_timeout: float = 30) -> bool:
+async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, stall_timeout: float = 30, first_byte_timeout: float = 150) -> bool:
     """Poll until the transfer reaches a finalized state.
 
-    Bails out if no progress for stall_timeout seconds (peer disconnected),
-    but waits indefinitely as long as bytes keep flowing (DJ sets, large FLAC).
+    Peers often park requests in their upload queue before sending anything,
+    so the stall clock only arms on the first real byte (first_byte_timeout
+    covers that wait). Once bytes flow, bail out if no progress for
+    stall_timeout seconds (peer disconnected), but wait indefinitely as long
+    as bytes keep flowing (DJ sets, large FLAC).
     """
     loop = asyncio.get_event_loop()
     total = getattr(transfer, 'filesize', 0) or expected_size
     local_path = getattr(transfer, 'local_path', None)
     last_pct = -1
     last_size = -1
-    last_progress = loop.time()
+    last_progress = None  # armed when the first byte lands
+    started = loop.time()
     while not transfer.is_finalized():
         if total > 0 and local_path:
             try:
                 done = os.path.getsize(local_path)
-                if done != last_size:
+                if done > 0 and done != last_size:
                     last_size = done
                     last_progress = loop.time()
                 pct = min(100, int(done * 100 / total))
@@ -306,7 +311,10 @@ async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, 
                     last_pct = pct
             except OSError:
                 pass
-        if loop.time() - last_progress > stall_timeout:
+        if last_progress is None:
+            if loop.time() - started > first_byte_timeout:
+                return False
+        elif loop.time() - last_progress > stall_timeout:
             return False
         await asyncio.sleep(poll)
     return transfer.state.VALUE == TransferState.COMPLETE
@@ -352,11 +360,13 @@ async def do_download(client: SoulSeekClient, chosen: dict, args) -> int:
         chosen["_error"] = "completed file not found"
         return 2
 
-    # Validate file size against expected — reject truncated files.
+    # Validate file size against expected — reject truncated files (1% fudge
+    # for peer-side size-report rounding; a clean-disconnect partial loses
+    # whole frames and never lands within 1%).
     expected = chosen.get("size", 0)
     if expected > 0:
         actual = os.path.getsize(local_path)
-        if actual < expected * 0.8:
+        if actual < expected * 0.99:
             remove_local(transfer)
             chosen["_error"] = f"file truncated: {actual} bytes vs {expected} expected"
             return 2
@@ -516,6 +526,7 @@ def build_argparser(test_mode: bool = False) -> argparse.ArgumentParser:
     required = not test_mode
     p.add_argument("--query", required=required, help='Search query, e.g. "Artist - Title"')
     p.add_argument("--out", required=required, help="Output directory for downloaded files")
+    p.add_argument("--work", default=None, help="Work directory for in-progress transfers (moved to --out after validation)")
     p.add_argument("--search-only", action="store_true", help="Only search; print candidate array and exit")
     p.add_argument("--select", type=int, default=None, help="(Deprecated) 0-based index of candidate to download (re-searches)")
     p.add_argument("--dl-username", default=None, help="Direct download: sharer's username (downloads that exact file, no re-search)")

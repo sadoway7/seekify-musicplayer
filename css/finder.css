@@ -1183,6 +1183,23 @@
   font-size: 11px;
 }
 
+/* Live download percentage bar (stage text like "45% (3.2MB / 7.1MB)"). */
+.queue-progress {
+  flex-basis: 100%;
+  height: 3px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.queue-progress > div {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+
 .source-tag {
   font-size: 9px;
   font-weight: 700;
