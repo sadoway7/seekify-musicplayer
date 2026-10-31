@@ -155,6 +155,9 @@ Section
     SetOutPath "$INSTDIR\tools"
     File /nonfatal "..\tools\ffmpeg.exe"
     File /nonfatal "..\tools\yt-dlp.exe"
+    # Bundled embedded Python with aioslsk/enrichment packages pre-installed,
+    # so ripping works with no system Python. Recursive copy → $INSTDIR\tools\python.
+    File /r "..\tools\python"
     # Python helpers for Soulseek ripping and enrichment. Plain File (not
     # /nonfatal): the build must fail loudly if these go missing.
     SetOutPath "$INSTDIR\scripts"

@@ -163,8 +163,16 @@ func slskSpeedRanking(usernames []string) map[string]float64 {
 // Soulseek is an optional source: callers must treat "" as "disabled".
 func findSlsk() string {
 	if runtime.GOOS == "windows" {
-		// Windows has no python3 on PATH — python3.exe there is usually the
-		// Store stub. The py launcher and python are the real installs.
+		// Prefer the installer's bundled Python so Soulseek works with no
+		// system Python installed (self-contained setup).
+		if exe, err := os.Executable(); err == nil {
+			bundled := filepath.Join(filepath.Dir(exe), "tools", "python", "python.exe")
+			if _, err := os.Stat(bundled); err == nil {
+				return bundled
+			}
+		}
+		// Fall back to system installs. python3.exe on Windows is usually
+		// the Store stub; the py launcher and python are the real installs.
 		for _, name := range []string{"py", "python", "python3"} {
 			if p := FindBinary(name); p != "" {
 				return p

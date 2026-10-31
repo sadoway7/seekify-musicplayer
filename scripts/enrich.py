@@ -14,13 +14,17 @@ Based on youtune (github.com/jschof1/youtune) approach:
 """
 
 import json
-import fcntl
 import os
 import re
 import sys
 import time
 from pathlib import Path
 from typing import Optional
+
+try:
+    import fcntl
+except ImportError:  # Windows has no flock; the rate file still throttles, just unlocked
+    fcntl = None
 
 try:
     import musicbrainzngs
@@ -103,7 +107,8 @@ def _mb_call(fn, *args, **kwargs):
     rate_file = Path(os.environ.get("MUSICAPP_MB_RATE_FILE", "data/music.db.mb-rate"))
     rate_file.parent.mkdir(parents=True, exist_ok=True)
     with rate_file.open("a+") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+        if fcntl:
+            fcntl.flock(lock, fcntl.LOCK_EX)
         try:
             lock.seek(0)
             try:
@@ -118,7 +123,8 @@ def _mb_call(fn, *args, **kwargs):
             lock.write(str(time.time_ns() + int(_MB_INTERVAL * 1_000_000_000)))
             lock.flush()
         finally:
-            fcntl.flock(lock, fcntl.LOCK_UN)
+            if fcntl:
+                fcntl.flock(lock, fcntl.LOCK_UN)
     return fn(*args, **kwargs)
 
 
