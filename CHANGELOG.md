@@ -2,6 +2,7 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- First boot now asks who can create accounts: just you, signup-with-approval, or self-service signup — before the admin account is created. Changeable later in Settings → Users.
 - Soulseek ripping now works out of the box on Windows — the installer ships its own Python runtime, no system Python or manual installs needed.
 - The music folder is now shown in Settings → Library.
 - Fixed the bottom navigation stretching across the whole window at phone size.

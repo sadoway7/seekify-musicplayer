@@ -363,8 +363,8 @@ const Api = {
     return { ok: res.ok, data };
   },
   async logout() { await fetch('/api/logout', { method: 'POST' }); },
-  async setup(username, password, email) {
-    const res = await fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, email }) });
+  async setup(username, password, email, registrationMode) {
+    const res = await fetch('/api/setup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, email, registration_mode: registrationMode }) });
     const data = await res.json().catch(() => ({ error: 'Setup failed' }));
     return { ok: res.ok, data };
   },

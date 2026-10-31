@@ -72,6 +72,8 @@ const UI = {
     if (sub) sub.textContent = isSetup ? 'Set up your music server'
       : (isRegister ? (Store.registrationMode === 'approval' ? 'An admin must approve your account' : 'Pick a username and password') : '');
     if (emailWrap) emailWrap.classList.toggle('hidden', !isSetup);
+    const regWrap = document.getElementById('auth-regmode-wrap');
+    if (regWrap) regWrap.classList.toggle('hidden', !isSetup);
     if (submit) submit.textContent = isSetup ? 'Create admin' : (isRegister ? 'Register' : 'Log in');
     if (err) { err.textContent = ''; err.classList.add('hidden'); err.classList.remove('success'); }
     if (userInp) userInp.value = '';
@@ -119,7 +121,8 @@ const UI = {
     if (submit) submit.disabled = true;
     let res;
     if (mode === 'setup') {
-      res = await Api.setup(username, password, email);
+      const rm = (document.querySelector('input[name="auth-regmode"]:checked') || {}).value || 'off';
+      res = await Api.setup(username, password, email, rm);
     } else if (mode === 'register') {
       res = await Api.register(username, password);
     } else {

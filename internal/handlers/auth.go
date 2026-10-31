@@ -34,18 +34,29 @@ func SetupHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var body struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
-		Email    string `json:"email"`
+		Username         string `json:"username"`
+		Password         string `json:"password"`
+		Email            string `json:"email"`
+		RegistrationMode string `json:"registration_mode"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)
+		return
+	}
+	switch body.RegistrationMode {
+	case "", "off", "self_service", "approval":
+	default:
+		writeJSONError(w, http.StatusBadRequest, "invalid registration_mode")
 		return
 	}
 	u, err := auth.CreateUser(body.Username, body.Password, auth.RoleAdmin, body.Email)
 	if err != nil {
 		writeJSONError(w, http.StatusBadRequest, err.Error())
 		return
+	}
+	if body.RegistrationMode != "" {
+		// First boot: the chosen signup policy applies from the first login screen on.
+		store.SetSetting("registration_mode", body.RegistrationMode)
 	}
 	if err := store.MigrateLegacyDataTo(u.ID); err != nil {
 		log.Printf("[setup] legacy migration error: %v", err)
