@@ -116,21 +116,20 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
 ./server                            # run; serves on :8081 (PORT env)
 ```
 
-- Entrypoint is `server.go` (func main). There is no `main.go`.
+- Entrypoints: `main_cli.go` (func main, default build) and
+  `main_desktop.go` (behind the `desktop` build tag); shared startup lives
+  in `server.go` `runServer()`. There is no `main.go`.
 - Music dir: `-dir` flag or `MUSIC_DIR` (default `./music`, exe-relative).
   `MEDIA_MUSIC_DIR` adds a secondary read-only library.
-- `.env` is loaded at startup; real environment variables win.
+- `.env` is loaded at startup; real environment variables win. `.env`
+  parsing tolerates UTF-16 (the Windows installer writes it that way).
 - `ADMIN_PASSCODE` / `ADMIN_AUTH_ENABLED` lock the settings screen only —
   never the player or the music.
 - `air` gives live reload (`.air.toml`, dev-only, builds `./tmp/server`).
-- **Windows desktop build** (Wails v3): second entrypoint behind the
-  `desktop` build tag (`main_desktop.go`; CLI lives in `main_cli.go`,
-  shared startup in `server.go` `runServer()`). Nothing desktop-related is
-  visible to the normal build. Local sanity check for desktop changes:
-  `GOOS=windows GOARCH=amd64 go build -tags desktop -mod=vendor .`
-  (CI builds the installer via `wails3 task windows:package` — see
-  `Taskfile.yml` + `build/windows/`; the `windows-installer` GitHub job
-  publishes `Seekify-Setup.exe` + updater assets to GitHub Releases).
+- Desktop-only features (window controls, tray, installer pages) hide
+  behind nil hook funcs (`Window*Func`, `Desktop*Func`) — routes exist in
+  the shared table but 404 in server/Docker builds. Sanity-check desktop
+  changes with `GOOS=windows GOARCH=amd64 go build -tags desktop -mod=vendor .`
 - **Versioning** (`1.1.x`): every push to `main` publishes the next patch
   version automatically (the workflow reads the latest release tag and
   increments; releases accumulate — never delete them, the updater polls
@@ -227,10 +226,11 @@ to an Unraid host on push to `main`; GitHub publishes to GHCR.
 
 ## Where code lives
 
-- Root `package main` (no `main.go`): `server.go` (startup, HTTP server,
-  `wireCrossPackageHooks`), `routes.go` (the declarative route table — paths,
-  handlers, gates, methods), `config.go` (`.env` loading), `extension.go`
-  (embeds the browser extension as a zip).
+- Root `package main`: `main_cli.go` / `main_desktop.go` (entrypoints),
+  `server.go` (startup, HTTP server, `wireCrossPackageHooks`), `routes.go`
+  (the declarative route table — paths, handlers, gates, methods),
+  `config.go` (`.env` loading), `extension.go` (embeds the browser
+  extension as a zip).
 - `internal/handlers/` — HTTP API handlers, largest package: library,
   streaming, playback, transcode, downloads, metadata, collections,
   settings, admin, auth, finder, resolve, cookies, custom covers, users,
