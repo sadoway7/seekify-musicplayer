@@ -97,6 +97,10 @@ Object.assign(UI, {
           : '<div class="home-menu-item" data-action="logout">' + Icons.circle() + '<span>Log out (' + (Store.user.username || '') + ')</span></div>')
       + '<div class="home-menu-divider"></div>'
       + '<div class="home-menu-item" data-action="data-saver"><div class="stoggle' + (Api.dataSaver() ? ' active' : '') + '"><div class="stoggle-track"><div class="stoggle-knob"></div></div></div><span>Save bandwidth</span></div>'
+      // Desktop shell only (set by js/desktop-frame.js); never rendered for
+      // remote browser users. Server-constructed URL, safe to interpolate.
+      + (window.DESKTOP_WEBUI_URL ? '<div class="home-menu-divider"></div>'
+        + '<div class="home-menu-item" data-action="copy-webui" title="Click to copy">' + Icons.circle() + '<span>Web UI: ' + window.DESKTOP_WEBUI_URL + '</span></div>' : '')
       + '</div>'
       + '</div>'
       + '<div class="home-search-bar" id="home-search-bar">'
@@ -450,6 +454,11 @@ Object.assign(UI, {
           const toggle = item.querySelector('.stoggle');
           if (toggle) toggle.classList.toggle('active', actual);
           if (typeof UI !== 'undefined' && UI.showToast) UI.showToast(actual ? 'Data saver on — smaller files, lower quality' : 'Data saver off — best quality');
+        } else if (action === 'copy-webui') {
+          const url = String(window.DESKTOP_WEBUI_URL || '');
+          const copied = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied — open ' + url + ' on any device on your network'); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, copied);
+          else copied();
         } else if (action === 'login') {
           this.showLoginScreen();
         } else if (action === 'register') {

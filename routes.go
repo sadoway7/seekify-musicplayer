@@ -69,6 +69,9 @@ var routeTable = []route{
 	{"/api/shared-queue/", handlers.SharedQueueGetHandler, gateOpen, nil},
 	{"/api/settings/public", handlers.PublicSettingsHandler, gateOpen, nil},
 	{"/api/version", handlers.VersionHandler, gateOpen, nil},
+	// Desktop-only helper: local LAN Web-UI address for the Options menu.
+	// Localhost-only gate lives in the handler; remote clients get a 404.
+	{"/api/desktop/url", handlers.DesktopURLHandler, gateOpen, nil},
 
 	// ── Desktop app window controls (404 in server/Docker builds) ──
 	{"/api/window/minimize", handlers.WindowMinimize, gateUser, nil},
