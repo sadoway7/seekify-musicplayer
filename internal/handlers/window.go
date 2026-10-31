@@ -13,6 +13,7 @@ var (
 	WindowMinimizeFunc func()
 	WindowMaximizeFunc func()
 	WindowCloseFunc    func() // hide to tray — the server keeps running
+	WindowRestartFunc  func() // full restart so a new PORT can take effect
 )
 
 // isLocalRequest reports whether the request came to a loopback Host. The
@@ -57,4 +58,10 @@ func WindowMaximize(w http.ResponseWriter, r *http.Request) {
 // WindowClose hides the window to the tray; playback continues.
 func WindowClose(w http.ResponseWriter, r *http.Request) {
 	writeWindowAction(w, r, WindowCloseFunc)
+}
+
+// WindowRestart restarts the desktop app (server + window) — used after a
+// port change so the new port takes effect.
+func WindowRestart(w http.ResponseWriter, r *http.Request) {
+	writeWindowAction(w, r, WindowRestartFunc)
 }

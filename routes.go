@@ -72,6 +72,9 @@ var routeTable = []route{
 	// Desktop-only helper: local LAN Web-UI address for the Options menu.
 	// Localhost-only gate lives in the handler; remote clients get a 404.
 	{"/api/desktop/url", handlers.DesktopURLHandler, gateOpen, nil},
+	// Desktop-only port read/write for the editable Web UI port. Save is
+	// localhost-gated in the handler; the SPA restarts via /api/window/restart.
+	{"/api/desktop/port", handlers.DesktopPortHandler, gateOpen, nil},
 
 	// ── Desktop app window controls (404 in server/Docker builds) ──
 	// gateOpen + in-handler localhost check: whoever is at the machine
@@ -79,6 +82,7 @@ var routeTable = []route{
 	{"/api/window/minimize", handlers.WindowMinimize, gateOpen, nil},
 	{"/api/window/maximize", handlers.WindowMaximize, gateOpen, nil},
 	{"/api/window/close", handlers.WindowClose, gateOpen, nil},
+	{"/api/window/restart", handlers.WindowRestart, gateOpen, nil},
 
 	// ── Finder (search open; ripping actions need a user) ──
 	{"/api/finder/search", handlers.FinderSearchHandler, gateOpen, nil},

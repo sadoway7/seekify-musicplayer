@@ -392,6 +392,11 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 		d.pauseLocalAudio() // closing the window must silence the local player
 		d.window.Hide()
 	}
+	handlers.WindowRestartFunc = d.restartServer
+	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
+	handlers.DesktopPortSaveFunc = func(port string) error {
+		return desktopconfig.AppendEnvVar(".env", "PORT", port)
+	}
 
 	if d.pendingShow || !d.startHidden {
 		d.showWindow()

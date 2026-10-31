@@ -3,6 +3,58 @@
 // ============================================
 Object.assign(UI, {
 
+  // Editable Web UI port (desktop shell only, admins). Saves to the desktop
+  // .env, then restarts Seekify so the new port takes effect.
+  _showWebUIPortModal() {
+    if (document.getElementById('webui-port-modal')) return;
+    const url = String(window.DESKTOP_WEBUI_URL || '');
+    let cur = '8081';
+    try { cur = new URL(url).port || '8081'; } catch (e) {}
+    const wrap = document.createElement('div');
+    wrap.id = 'webui-port-modal';
+    wrap.className = 'modal-overlay';
+    wrap.innerHTML = '<div class="modal-sheet" style="max-width:400px">'
+      + '<div class="modal-handle"></div>'
+      + '<h3 class="modal-title">Web UI port</h3>'
+      + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.6">'
+      + 'Other devices reach Seekify at <span style="user-select:all">' + url.replace(/:\d+$/, ':' + cur) + '</span>.'
+      + '</div>'
+      + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
+      + '<input id="webui-port-input" class="settings-input" type="number" min="1024" max="65535" value="' + cur + '" inputmode="numeric">'
+      + '<div style="font-size:12px;opacity:.75">Saving requires a restart of Seekify. Playback stops briefly, then the window reopens on the new port.</div>'
+      + '<div id="webui-port-error" hidden style="font-size:13px;color:#e5484d"></div>'
+      + '<div class="settings-actions">'
+      + '<button class="settings-btn" id="webui-port-cancel">Cancel</button>'
+      + '<button class="settings-btn settings-btn-primary" id="webui-port-save">Save &amp; restart</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    const close = () => {
+      wrap.classList.add('modalFadeOut');
+      setTimeout(() => wrap.remove(), 250);
+    };
+    wrap.querySelector('#webui-port-cancel').addEventListener('click', close);
+    wrap.querySelector('#webui-port-save').addEventListener('click', async () => {
+      const port = parseInt(wrap.querySelector('#webui-port-input').value, 10);
+      const err = wrap.querySelector('#webui-port-error');
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+        err.textContent = 'Pick a port between 1024 and 65535.';
+        err.hidden = false;
+        return;
+      }
+      try {
+        let res = await fetch('/api/desktop/port', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ port }) });
+        if (!res.ok) throw new Error(await res.text());
+        await fetch('/api/window/restart', { method: 'POST' });
+        close();
+      } catch (e) {
+        err.textContent = 'Could not save — try again.';
+        err.hidden = false;
+      }
+    });
+  },
+
   homeSkeleton() {
     let html = '<div class="skeleton-home">';
     html += '<div class="skeleton-search"></div>';
@@ -455,10 +507,15 @@ Object.assign(UI, {
           if (toggle) toggle.classList.toggle('active', actual);
           if (typeof UI !== 'undefined' && UI.showToast) UI.showToast(actual ? 'Data saver on — smaller files, lower quality' : 'Data saver off — best quality');
         } else if (action === 'copy-webui') {
-          const url = String(window.DESKTOP_WEBUI_URL || '');
-          const copied = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied — open ' + url + ' on any device on your network'); };
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, copied);
-          else copied();
+          // Admins get the editable port (save restarts Seekify); everyone
+          // else just copies the address.
+          if (Store.isAdmin) { this._showWebUIPortModal(); }
+          else {
+            const url = String(window.DESKTOP_WEBUI_URL || '');
+            const copied = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied — open ' + url + ' on any device on your network'); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, copied);
+            else copied();
+          }
         } else if (action === 'login') {
           this.showLoginScreen();
         } else if (action === 'register') {
