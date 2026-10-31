@@ -2,6 +2,7 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- First-run polish: the music-folder step now leads with a clear question, and the account-creation question sits on its own step with proper radio buttons.
 - The Web UI address in the Options menu is now editable for admins — change the port and Seekify restarts onto it.
 - First boot now asks who can create accounts: just you, signup-with-approval, or self-service signup — before the admin account is created. Changeable later in Settings → Users.
 - Soulseek ripping now works out of the box on Windows — the installer ships its own Python runtime, no system Python or manual installs needed.

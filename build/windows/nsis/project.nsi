@@ -102,16 +102,18 @@ Function MusicFolderPage
     ${If} ${FileExists} "$APPDATA\Seekify\.env"
         Abort # upgrade: keep the existing library untouched
     ${EndIf}
-    !insertmacro MUI_HEADER_TEXT "Music Folder" "Choose a new, empty folder for ripped music"
+    !insertmacro MUI_HEADER_TEXT "Music Folder" "Where should Seekify keep your music?"
     nsDialogs::Create 1018
     Pop $0
-    ${NSD_CreateLabel} 0 0 100% 56u "Seekify saves the music it rips here, and it renames, retags and moves those files.$\r$\n$\r$\nUse a NEW, EMPTY folder — never point this at a collection you already care about. Copy your existing music into the folder instead."
+    ${NSD_CreateLabel} 0 0 100% 14u "Where should Seekify keep your music?"
     Pop $0
-    ${NSD_CreateText} 0 62u 68% 13u "$MUSIC\Seekify"
+    ${NSD_CreateText} 0 22u 68% 14u "$MUSIC\Seekify"
     Pop $MusicFolderTxt
-    ${NSD_CreateBrowseButton} 70% 62u 30% 13u "Browse..."
+    ${NSD_CreateBrowseButton} 70% 22u 30% 14u "Browse..."
     Pop $0
     ${NSD_OnClick} $0 MusicFolderBrowse
+    ${NSD_CreateLabel} 0 46u 100% 56u "Use a NEW, EMPTY folder — Seekify renames, retags and moves the files it rips.$\r$\n$\r$\nNever point this at a collection you already care about. Copy your existing music into the folder instead."
+    Pop $0
     nsDialogs::Show
 FunctionEnd
 

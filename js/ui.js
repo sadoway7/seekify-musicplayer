@@ -56,6 +56,26 @@ const UI = {
     if (ov) ov.classList.add('hidden');
   },
 
+  // Two-stage first boot: stage 1 picks who can create accounts, stage 2
+  // creates the admin account.
+  _applySetupStage() {
+    const stage1 = this._authStage === 1;
+    const title = document.getElementById('auth-title');
+    const sub = document.getElementById('auth-sub');
+    const emailWrap = document.getElementById('auth-email-wrap');
+    const submit = document.getElementById('auth-submit');
+    const userInp = document.getElementById('auth-username');
+    const pwInp = document.getElementById('auth-password');
+    const regWrap = document.getElementById('auth-regmode-wrap');
+    if (title) title.textContent = stage1 ? 'Set up your music server' : 'Create admin account';
+    if (sub) sub.textContent = stage1 ? 'First, choose who can create accounts.' : 'Set up your music server';
+    if (userInp) userInp.classList.toggle('hidden', stage1);
+    if (pwInp) pwInp.classList.toggle('hidden', stage1);
+    if (emailWrap) emailWrap.classList.toggle('hidden', stage1);
+    if (regWrap) regWrap.classList.toggle('hidden', !stage1);
+    if (submit) submit.textContent = stage1 ? 'Next' : 'Create admin';
+  },
+
   _showAuthOverlay(mode) {
     const ov = document.getElementById('auth-overlay');
     if (!ov) return;
@@ -68,6 +88,7 @@ const UI = {
     const pwInp = document.getElementById('auth-password');
     const isSetup = mode === 'setup';
     const isRegister = mode === 'register';
+    this._authStage = isSetup ? 1 : 0;
     if (title) title.textContent = isSetup ? 'Create admin account' : (isRegister ? 'Create account' : 'Log in');
     if (sub) sub.textContent = isSetup ? 'Set up your music server'
       : (isRegister ? (Store.registrationMode === 'approval' ? 'An admin must approve your account' : 'Pick a username and password') : '');
@@ -75,6 +96,7 @@ const UI = {
     const regWrap = document.getElementById('auth-regmode-wrap');
     if (regWrap) regWrap.classList.toggle('hidden', !isSetup);
     if (submit) submit.textContent = isSetup ? 'Create admin' : (isRegister ? 'Register' : 'Log in');
+    if (isSetup) this._applySetupStage();
     if (err) { err.textContent = ''; err.classList.add('hidden'); err.classList.remove('success'); }
     if (userInp) userInp.value = '';
     if (pwInp) pwInp.value = '';
@@ -105,10 +127,22 @@ const UI = {
     const form = document.getElementById('auth-form');
     if (form) form.onsubmit = (e) => { e.preventDefault(); submitHandler(); };
     ov.classList.remove('hidden');
-    if (userInp) setTimeout(() => userInp.focus(), 50);
+    if (isSetup && this._authStage === 1) {
+      const firstRadio = document.querySelector('input[name="auth-regmode"]');
+      if (firstRadio) setTimeout(() => firstRadio.focus(), 50);
+    } else if (userInp) setTimeout(() => userInp.focus(), 50);
   },
 
   async _submitAuth(mode) {
+    // Stage 1 of first boot: remember the choice (radios stay in the DOM,
+    // read at final submit) and show the account fields.
+    if (mode === 'setup' && this._authStage === 1) {
+      this._authStage = 2;
+      this._applySetupStage();
+      const userInp = document.getElementById('auth-username');
+      if (userInp) userInp.focus();
+      return;
+    }
     const username = (document.getElementById('auth-username').value || '').trim();
     const password = document.getElementById('auth-password').value || '';
     const email = (document.getElementById('auth-email').value || '').trim();
