@@ -6,9 +6,12 @@
 (function () {
   if (!/[?&]desktop=1\b/.test(location.search)) return;
 
-  document.addEventListener('DOMContentLoaded', function () {
-    document.body.classList.add('desktop-frame');
+  // Class must land before first paint: added later, the whole page shifts
+  // 36px on every load and the fade-in reads as a bounce. Safe — this script
+  // sits at the end of <body>, so body exists.
+  document.body.classList.add('desktop-frame');
 
+  document.addEventListener('DOMContentLoaded', function () {
     var svgMin = '<svg viewBox="0 0 12 12"><path d="M1 6h10" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';
     var svgMax = '<svg viewBox="0 0 12 12"><rect x="1.7" y="1.7" width="8.6" height="8.6" rx="1" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>';
     var svgClose = '<svg viewBox="0 0 12 12"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>';

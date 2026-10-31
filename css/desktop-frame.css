@@ -29,6 +29,16 @@ body.desktop-frame #app {
   top: 36px;
 }
 
+/* The full-screen player, its fixed visualizer canvas, and the desktop-width
+   nav sidebar are body-level (outside #app) and pin to top:0 — they would
+   slide under the bar. !important: responsive.css forces top:0 !important
+   at desktop widths. */
+body.desktop-frame .now-playing,
+body.desktop-frame #np-viz-canvas,
+body.desktop-frame #tab-bar {
+  top: 36px !important;
+}
+
 #desktop-titlebar .dt-title {
   display: flex;
   align-items: center;

@@ -2,6 +2,9 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- The app's content now sits fully below the desktop title bar (player view, visualizer canvas and side navigation included), and the page no longer shifts on refresh.
+- The window minimize/maximize/close buttons now work without signing in; they stay unreachable from other machines on the network.
+
 - The installer now asks for a NEW, empty music folder before installing and explains that Seekify renames, re-tags and moves the files it rips — upgrades keep your existing library untouched.
 - Closing the app window pauses local playback, so nothing keeps playing to nobody from the tray.
 - In the desktop app, the Options menu shows the address other devices on your network can use to reach the player — click to copy it.
