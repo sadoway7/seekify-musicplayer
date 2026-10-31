@@ -10,6 +10,8 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // Single version source for the installer UI footer. The engine .iss
@@ -200,10 +202,46 @@ func (a *App) applyEnv(musicDir string) error {
 	return nil
 }
 
-func (a *App) GetProgress() map[string]interface{} {
+// ChooseDirectory opens the native folder picker. Returns "" on cancel/error.
+func (a *App) ChooseDirectory(start string) string {
+	p, err := runtime.OpenDirectoryDialog(a.ctx, runtime.OpenDialogOptions{
+		Title:            "Select folder",
+		DefaultDirectory: start,
+	})
+	if err != nil {
+		return ""
+	}
+	return p
+}
+
+// QuitApp / MinimiseApp route the titlebar buttons through Go: the injected
+// window.runtime object proved unreliable in this embedded build.
+func (a *App) QuitApp()     { runtime.Quit(a.ctx) }
+func (a *App) MinimiseApp() { runtime.WindowMinimise(a.ctx) }
+
+// shortcut: expectedInstallBytes approximates the shipped payload (exe
+// 22.5MB + ffmpeg 105MB + yt-dlp 24MB + python 46MB + scripts); re-stamp
+// when setup-engine.iss' file list changes.
+const expectedInstallBytes = 197_462_000
+
+// GetInstallProgress walks the install folder for a true progress bar, plus
+// the engine's done/error state (single poll from the frontend).
+func (a *App) GetInstallProgress() map[string]interface{} {
+	var bytes int64
+	_ = filepath.Walk(a.DefaultDir(), func(_ string, info os.FileInfo, err error) error {
+		if err == nil && info != nil && !info.IsDir() {
+			bytes += info.Size()
+		}
+		return nil
+	})
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	return map[string]interface{}{"done": a.done, "error": a.errStr}
+	return map[string]interface{}{
+		"bytes":    bytes,
+		"expected": expectedInstallBytes,
+		"done":     a.done,
+		"error":    a.errStr,
+	}
 }
 
 // LaunchSeekify starts the freshly installed app (Finish screen checkbox).

@@ -1,5 +1,6 @@
 // Seekify Setup — frontend flow. Talks to the Go shell via window.go.main.App
-// (wailsjs shims are bypassed; window.runtime is injected by Wails v2).
+// (wailsjs shims are bypassed; window.runtime proved unreliable, so window
+// controls also route through bound Go methods).
 (() => {
   const $ = (id) => document.getElementById(id);
   const backend = () => window.go.main.App;
@@ -17,6 +18,7 @@
     back.classList.toggle('hidden', i === 0 || i === 3 || i === 4);
     const next = $('btn-next');
     next.classList.toggle('hidden', i === 3 || i === 4);
+    $('btn-finish').classList.toggle('hidden', i !== 4);
     next.textContent = i === 2 ? 'Install' : 'Next';
     if (i === 0) next.disabled = !$('ack').checked;
     else next.disabled = false;
@@ -38,6 +40,11 @@
     show(idx + 1);
   }
 
+  async function browse(inputId) {
+    const p = await backend().ChooseDirectory($(inputId).value.trim());
+    if (p) $(inputId).value = p;
+  }
+
   async function startInstall() {
     installing = true;
     $('install-error').hidden = true;
@@ -45,12 +52,18 @@
     $('install-status').textContent = 'Copying files…';
     $('bar').classList.add('indeterminate');
     show(3);
-    const ok = backend().StartInstall($('dir').value.trim(), $('musicdir').value.trim(), $('desktopicon').checked);
+    const ok = await backend().StartInstall($('dir').value.trim(), $('musicdir').value.trim(), $('desktopicon').checked);
     if (!ok) return finishError('Installer is already running.');
     pollTimer = setInterval(async () => {
       let p;
-      try { p = await backend().GetProgress(); } catch (e) { return; }
-      if (!p || !p.done) return;
+      try { p = await backend().GetInstallProgress(); } catch (e) { return; }
+      if (!p) return;
+      if (!p.done && p.bytes > 0) {
+        // True progress: installed bytes vs the known payload size.
+        $('bar').classList.remove('indeterminate');
+        $('bar').style.width = Math.min(Math.round((p.bytes / p.expected) * 100), 99) + '%';
+      }
+      if (!p.done) return;
       clearInterval(pollTimer); pollTimer = null;
       $('bar').classList.remove('indeterminate');
       if (p.error) return finishError(p.error);
@@ -75,22 +88,28 @@
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
-    $('btn-min').addEventListener('click', () => window.runtime.WindowMinimise());
+    $('btn-min').addEventListener('click', () => backend().MinimiseApp());
     $('btn-close').addEventListener('click', () => {
       // Closing mid-install would orphan the engine process.
       if (installing) return;
-      window.runtime.Quit();
+      backend().QuitApp();
     });
     $('btn-back').addEventListener('click', () => show(Math.max(0, idx - 1)));
     $('btn-next').addEventListener('click', () => {
       if (idx === 2 && $('btn-next').textContent === 'Retry') { show(2); return; }
       advance();
     });
+    $('btn-finish').addEventListener('click', async () => {
+      if ($('launch').checked) await backend().LaunchSeekify($('dir').value.trim());
+      backend().QuitApp();
+    });
+    $('btn-dir-browse').addEventListener('click', () => browse('dir'));
+    $('btn-music-browse').addEventListener('click', () => browse('musicdir'));
     $('ack').addEventListener('change', () => { $('btn-next').disabled = !$('ack').checked; });
 
     try { info = await backend().GetInfo(); } catch (e) { info = { version: '', existing: false, currentMusic: '' }; }
     $('ver').textContent = 'v' + (info.version || '1.1.7');
-    $('dir').value = backend().DefaultDir();
+    $('dir').value = await backend().DefaultDir();
     // Pre-fill the music folder: existing install keeps its configured
     // folder; fresh installs get a NEW subfolder of the user's Music.
     if (info.currentMusic) {
@@ -99,7 +118,7 @@
       note.textContent = 'This is your current music folder. Change it only if you want the library to move.';
       note.hidden = false;
     } else {
-      $('musicdir').value = backend().DefaultMusic();
+      $('musicdir').value = await backend().DefaultMusic();
     }
     if (info.existing) $('existing-note').hidden = false;
     show(0);

@@ -43,7 +43,10 @@
         <p class="lead">Where should the Seekify program be installed?</p>
         <div class="field">
           <label>Install folder</label>
-          <input type="text" id="dir" spellcheck="false">
+          <div class="inputrow">
+            <input type="text" id="dir" spellcheck="false">
+            <button class="btn browse" id="btn-dir-browse">Browse…</button>
+          </div>
         </div>
         <label class="checkrow">
           <input type="checkbox" id="desktopicon" checked>
@@ -60,7 +63,10 @@
         <p class="lead">Where should Seekify keep your music? Ripped albums are sorted into <em>Artist&nbsp;/&nbsp;Album</em> folders here.</p>
         <div class="field">
           <label>Music folder</label>
-          <input type="text" id="musicdir" spellcheck="false">
+          <div class="inputrow">
+            <input type="text" id="musicdir" spellcheck="false">
+            <button class="btn browse" id="btn-music-browse">Browse…</button>
+          </div>
         </div>
         <div class="warnbox">
           Use a <strong>new, empty folder</strong>. Seekify renames, retags and moves the files it rips. Never point this at a collection you already care about — copy your music into the folder instead.
@@ -96,7 +102,10 @@
   <div class="footer">
     <button class="btn" id="btn-back">Back</button>
     <div class="version" id="ver"></div>
-    <button class="btn primary" id="btn-next">Next</button>
+    <div class="footer-actions">
+      <button class="btn primary" id="btn-next">Next</button>
+      <button class="btn primary hidden" id="btn-finish">Finish</button>
+    </div>
   </div>
 
 <script src="app.js"></script>

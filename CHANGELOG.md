@@ -2,6 +2,9 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- The installer got a working-over: a bigger window, real folder-picking dialogs, a true percentage progress bar, working minimize/close and a Finish button — all in the Seekify look.
+- The uninstaller now stops a running Seekify before removing it, so nothing is left behind. Your music and settings are never touched.
+- Tray → Restart Server works again: the app now closes cleanly and relaunches itself.
 - Soulseek downloads are far more reliable: queue waiting no longer burns the attempt's time budget, peers that make you wait in their upload queue are given a fair window, and interrupted transfers no longer leave partial files in your library (they download to a scratch folder and only move into Artist/Album once fully validated — with a strict size check).
 - The download queue now shows a live progress bar with transferred/total size, and jobs waiting for another Soulseek download honestly say so instead of pretending to download.
 - New custom installer: a Seekify-styled setup window (welcome → install location → music folder → progress → finish) replaces the plain wizard.

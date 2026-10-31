@@ -17,12 +17,12 @@ func main() {
 
 	err := wails.Run(&options.App{
 		Title:            "Seekify Setup",
-		Width:            686,
-		Height:           485,
-		MinWidth:         686,
-		MinHeight:        485,
-		MaxWidth:         686,
-		MaxHeight:        485,
+		Width:            860,
+		Height:           600,
+		MinWidth:         860,
+		MinHeight:        600,
+		MaxWidth:         860,
+		MaxHeight:        600,
 		Frameless:        true,
 		DisableResize:    true,
 		BackgroundColour: &options.RGBA{R: 10, G: 11, B: 10, A: 255},

@@ -69,3 +69,18 @@ begin
     Sleep(500);
   end;
 end;
+
+// Stop a running Seekify when uninstalling, or its exe/tools stay locked and
+// the uninstall leaves files behind. Same quiet taskkill as install. The
+// library itself is never touched: music and %APPDATA%\Seekify (DB, .env)
+// live outside {app} and are not tracked by the uninstaller.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  ResultCode: Integer;
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    Exec(ExpandConstant('{cmd}'), '/C taskkill /IM seekify.exe /F', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+    Sleep(500);
+  end;
+end;
