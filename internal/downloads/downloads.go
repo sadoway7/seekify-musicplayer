@@ -150,9 +150,15 @@ var (
 	orphanFirstSeen = make(map[string]time.Time)
 )
 
-// MaxConcurrentDownloads returns the configured concurrency limit (default 3).
+// MaxConcurrentDownloads returns the configured concurrency limit.
+// Windows desktop installs default higher (local machines tolerate more
+// parallel Soulseek transfers than the conservative server default).
 func MaxConcurrentDownloads() int {
-	n := store.GetSettingInt("download_concurrency", 3)
+	def := 3
+	if runtime.GOOS == "windows" {
+		def = 10
+	}
+	n := store.GetSettingInt("download_concurrency", def)
 	if n < 1 {
 		n = 1
 	}
@@ -184,7 +190,9 @@ func releaseSlot() {
 	DownloadMu.Unlock()
 }
 
-const DownloadTimeout = 10 * time.Minute
+// 5 min: Soulseek peers can leave jobs parked in their queue; without this
+// the transfer burns 10 minutes before the job errors and retries elsewhere.
+const DownloadTimeout = 5 * time.Minute
 const SearchTimeout = 2 * time.Minute
 
 // Bot-backoff and stale-cookie cooldown, adapted from patterns used by other
@@ -1218,7 +1226,12 @@ func ProcessSingleDownload(job *DownloadJob) {
 		return
 	}
 	if source == "soulseek_preferred" {
-		downloadFromSoulseek(job)
+		// A configuration problem (python/script or credentials missing) is not
+		// a Soulseek "failure": falling back would hide the misconfiguration and
+		// every rip would quietly come from YouTube. Keep the reason visible.
+		if downloadFromSoulseek(job) {
+			return
+		}
 		// Soulseek-preferred mode: if Soulseek failed (no results, all peers
 		// unreachable, search timeout after retry), fall back to YouTube so
 		// soulseek-preferred mode doesn't hard-fail tracks YT could supply.
@@ -1430,21 +1443,23 @@ func downloadFromYouTube(job *DownloadJob) bool {
 // downloadFromSoulseek runs the Soulseek flow (auto-pick only; manual picks go
 // through ProcessSlskSelection). It searches, auto-selects on a strong match
 // and downloads that exact candidate by username+filename, else surfaces the
-// picker by populating CandidatesJSON.
-func downloadFromSoulseek(job *DownloadJob) {
+// picker by populating CandidatesJSON. Returns true when a configuration
+// problem (python/script or credentials missing) short-circuited the job —
+// callers must not fall back to YouTube then; the user needs to see the reason.
+func downloadFromSoulseek(job *DownloadJob) bool {
 	if findSlsk() == "" || slskScriptPath() == "" {
 		job.Status = "failed"
 		job.Error = "Soulseek unavailable (python3 or script missing)"
 		job.CompletedAt = time.Now().Format(time.RFC3339)
 		DbUpdateJob(job)
-		return
+		return true
 	}
 	if store.GetSetting("slsk_username", "") == "" || store.GetSetting("slsk_password", "") == "" {
 		job.Status = "failed"
-		job.Error = "Soulseek credentials not configured"
+		job.Error = "Soulseek needs a username AND password (the password is required) — set them in Settings → Downloads"
 		job.CompletedAt = time.Now().Format(time.RFC3339)
 		DbUpdateJob(job)
-		return
+		return true
 	}
 
 	// Auto-pick path: search and either auto-download a strong match or surface
@@ -1469,7 +1484,7 @@ func downloadFromSoulseek(job *DownloadJob) {
 		job.CompletedAt = time.Now().Format(time.RFC3339)
 		DbUpdateJob(job)
 		log.Printf("[download] soulseek search failed for %q after retry: %v", job.SearchQuery, serr)
-		return
+		return false
 	}
 
 	if len(cands) > 0 {
@@ -1500,7 +1515,7 @@ func downloadFromSoulseek(job *DownloadJob) {
 				job.CompletedAt = time.Now().Format(time.RFC3339)
 				DbUpdateJob(job)
 				log.Printf("[download] no strong Soulseek match for %q among %d results", job.SearchQuery, len(cands))
-				return
+				return false
 			}
 			if len(strong) > 8 {
 				strong = strong[:8]
@@ -1511,7 +1526,7 @@ func downloadFromSoulseek(job *DownloadJob) {
 				job.Error = "Failed to encode Soulseek candidates: " + jerr.Error()
 				job.CompletedAt = time.Now().Format(time.RFC3339)
 				DbUpdateJob(job)
-				return
+				return false
 			}
 			job.CandidatesJSON = candJSON
 			job.Status = "needs_selection"
@@ -1519,13 +1534,13 @@ func downloadFromSoulseek(job *DownloadJob) {
 			job.ProgressStage = "Awaiting user selection"
 			DbUpdateJob(job)
 			log.Printf("[download] %d strong Soulseek matches for %q need user pick", len(strong), job.SearchQuery)
-			return
+			return false
 		}
 		job.Status = "failed"
 		job.Error = "No Soulseek results"
 		job.CompletedAt = time.Now().Format(time.RFC3339)
 		DbUpdateJob(job)
-		return
+		return false
 	}
 
 	// Build multi-candidate list. Include ALL candidates (not just strong
@@ -1611,14 +1626,14 @@ func downloadFromSoulseek(job *DownloadJob) {
 			job.CompletedAt = time.Now().Format(time.RFC3339)
 			DbUpdateJob(job)
 			log.Printf("[download] soulseek download failed for %q: %v", job.SearchQuery, err)
-			return
+			return false
 		}
 		expected := expectedDurByFile[peer.Filename]
 		if finalizeDownload(job, audioFile, expected) {
 			if peer.Username != "" {
 				recordSlskSpeed(peer.Username, peer.BytesPerSec)
 			}
-			return
+			return false
 		}
 		// Validation failed — finalizeDownload already marked the job failed
 		// and deleted the corrupt file. Remove it from the list and retry.
@@ -1631,7 +1646,7 @@ func downloadFromSoulseek(job *DownloadJob) {
 		}
 		topCands = remaining
 		if len(topCands) == 0 {
-			return // job already failed by finalizeDownload
+			return false // job already failed by finalizeDownload
 		}
 		candListJSON, _ = json.Marshal(topCands)
 		job.Status = "downloading"
@@ -1640,6 +1655,7 @@ func downloadFromSoulseek(job *DownloadJob) {
 		job.ProgressStage = "Trying next candidate"
 		DbUpdateJob(job)
 	}
+	return false
 }
 
 func SearchYouTubeWithTimeout(query, expectedArtist, expectedTitle string, timeout time.Duration, expectedDurationSec int) ([]YTSearchCandidate, error) {

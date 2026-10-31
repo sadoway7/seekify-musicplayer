@@ -85,7 +85,7 @@ Object.assign(UI, {
       + '</select></div>'
       + '<div id="finder-settings" class="settings-status"></div>'
       + '<div class="settings-field" style="max-width:120px"><label>Concurrent Downloads</label>'
-      + '<input type="text" id="setting-download-concurrency" class="settings-input" placeholder="3" value="3"></div>'
+      + '<input type="text" id="setting-download-concurrency" class="settings-input" placeholder="3" value="'+(/Windows/.test(navigator.userAgent)?10:3)+'"></div>'
       // ── YouTube ──
       + '<div class="settings-subsection-label" style="margin-top:20px">YouTube</div>'
       + '<div class="settings-section-desc">Extract cookies from your browser so YouTube doesn\'t block downloads. One-time setup.</div>'
@@ -1049,7 +1049,7 @@ Object.assign(UI, {
       + '<option value="soulseek">Soulseek only</option>'
       + '</select></div>'
       + '<div class="settings-field" style="max-width:120px"><label>Concurrent Downloads (1-10)</label>'
-      + '<input type="text" id="setting-download-concurrency" class="settings-input" placeholder="3" value="3"></div>';
+      + '<input type="text" id="setting-download-concurrency" class="settings-input" placeholder="3" value="'+(/Windows/.test(navigator.userAgent)?10:3)+'"></div>';
 
     const slskFields = '<div class="settings-section-desc">Soulseek is used as a fallback when YouTube fails, or as the only source. Requires a free Soulseek account and a shared folder (give-to-get). Falls back gracefully if disabled or unconfigured.</div>'
       + st('setting-slsk-enabled', 'Enable Soulseek', 'Use Soulseek as a fallback or primary download source')
