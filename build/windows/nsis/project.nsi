@@ -50,6 +50,11 @@ VIAddVersionKey "ProductName"     "${INFO_PRODUCTNAME}"
 ManifestDPIAware true
 
 !include "MUI.nsh"
+!include "nsDialogs.nsh"
+!include "LogicLib.nsh"
+
+Var MusicFolder
+Var MusicFolderTxt
 
 !define MUI_ICON "..\icon.ico"
 !define MUI_UNICON "..\icon.ico"
@@ -60,6 +65,8 @@ ManifestDPIAware true
 !insertmacro MUI_PAGE_WELCOME # Welcome to the installer page.
 !insertmacro MUI_PAGE_LICENSE "THIRD-PARTY.txt" # Third-party components (ffmpeg GPL, yt-dlp Unlicense)
 !insertmacro MUI_PAGE_DIRECTORY # In which folder install page.
+# Pick a NEW music folder (first installs only; upgrades skip this page).
+Page custom MusicFolderPage MusicFolderPageLeave
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${PRODUCT_EXECUTABLE}"
 !define MUI_FINISHPAGE_RUN_TEXT "Run Seekify now"
 !insertmacro MUI_PAGE_INSTFILES # Installing page.
@@ -84,6 +91,45 @@ ShowInstDetails show # This will always show the installation details.
 
 Function .onInit
    !insertmacro wails.checkArchitecture
+FunctionEnd
+
+# ── Music folder page ──────────────────────────────────────────────────────
+# Seekify rips into the folder the user picks and renames/retags/moves those
+# files, so the page must steer them to a NEW, EMPTY folder and never an
+# existing library. Skipped entirely when this machine already has a Seekify
+# config (.env) — an upgrade must never repoint the existing library.
+Function MusicFolderPage
+    ${If} ${FileExists} "$APPDATA\Seekify\.env"
+        Abort # upgrade: keep the existing library untouched
+    ${EndIf}
+    !insertmacro MUI_HEADER_TEXT "Music Folder" "Choose a new, empty folder for ripped music"
+    nsDialogs::Create 1018
+    Pop $0
+    ${NSD_CreateLabel} 0 0 100% 56u "Seekify saves the music it rips here, and it renames, retags and moves those files.$\r$\n$\r$\nUse a NEW, EMPTY folder — never point this at a collection you already care about. Copy your existing music into the folder instead."
+    Pop $0
+    ${NSD_CreateText} 0 62u 68% 13u "$MUSIC\Seekify"
+    Pop $MusicFolderTxt
+    ${NSD_CreateBrowseButton} 70% 62u 30% 13u "Browse..."
+    Pop $0
+    ${NSD_OnClick} $0 MusicFolderBrowse
+    nsDialogs::Show
+FunctionEnd
+
+Function MusicFolderBrowse
+    ${NSD_GetText} $MusicFolderTxt $MusicFolder
+    nsDialogs::SelectFolderDialog "Choose a NEW, EMPTY music folder" $MusicFolder
+    Pop $0
+    ${If} $0 != "error"
+        ${NSD_SetText} $MusicFolderTxt $0
+    ${EndIf}
+FunctionEnd
+
+Function MusicFolderPageLeave
+    ${NSD_GetText} $MusicFolderTxt $MusicFolder
+    ${If} $MusicFolder == ""
+        MessageBox MB_ICONEXCLAMATION|MB_OK "Pick a folder for your music (or click Back)."
+        Abort
+    ${EndIf}
 FunctionEnd
 
 Section
@@ -111,6 +157,17 @@ Section
 
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
     CreateShortCut "$DESKTOP\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+
+    # First install only: seed %APPDATA%\Seekify\.env with the chosen folder.
+    # Upgrades (page skipped) and existing configs are left untouched.
+    ${If} $MusicFolder != ""
+    ${AndIfNot} ${FileExists} "$APPDATA\Seekify\.env"
+        CreateDirectory $MusicFolder
+        CreateDirectory "$APPDATA\Seekify"
+        FileOpen $0 "$APPDATA\Seekify\.env" w
+        FileWrite $0 "MUSIC_DIR=$MusicFolder$\r$\n"
+        FileClose $0
+    ${EndIf}
 
     !insertmacro wails.associateFiles
     !insertmacro wails.associateCustomProtocols

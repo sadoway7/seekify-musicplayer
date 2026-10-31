@@ -1,10 +1,11 @@
 package main
 
 import (
-	"bufio"
+	"io"
 	"log"
 	"os"
 	"strings"
+	"unicode/utf16"
 )
 
 // loadDotEnv reads a .env file and exports its keys into the process
@@ -19,9 +20,25 @@ func loadDotEnv(path string) {
 	}
 	defer f.Close()
 
-	sc := bufio.NewScanner(f)
-	for sc.Scan() {
-		line := strings.TrimSpace(sc.Text())
+	data, err := io.ReadAll(f)
+	if err != nil {
+		log.Printf("warning: reading .env: %v", err)
+		return
+	}
+
+	// The NSIS installer writes .env as UTF-16LE (Windows "Unicode" build);
+	// detect it by even length + NUL bytes (plain UTF-8 never contains NULs)
+	// and decode before line-splitting.
+	if len(data)%2 == 0 && strings.ContainsRune(string(data[:min(len(data), 256)]), 0) {
+		u16 := make([]uint16, len(data)/2)
+		for i := range u16 {
+			u16[i] = uint16(data[2*i]) | uint16(data[2*i+1])<<8
+		}
+		data = []byte(strings.TrimPrefix(string(utf16.Decode(u16)), "\ufeff"))
+	}
+
+	for _, raw := range strings.Split(string(data), "\n") {
+		line := strings.TrimSpace(raw)
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
@@ -38,8 +55,5 @@ func loadDotEnv(path string) {
 		if _, set := os.LookupEnv(key); !set {
 			os.Setenv(key, val)
 		}
-	}
-	if err := sc.Err(); err != nil {
-		log.Printf("warning: reading .env: %v", err)
 	}
 }

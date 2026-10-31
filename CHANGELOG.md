@@ -2,6 +2,12 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- The installer now asks for a NEW, empty music folder before installing and explains that Seekify renames, re-tags and moves the files it rips — upgrades keep your existing library untouched.
+- Closing the app window pauses local playback, so nothing keeps playing to nobody from the tray.
+- In the desktop app, the Options menu shows the address other devices on your network can use to reach the player — click to copy it.
+- Admins see a one-time prompt to save their Soulseek username on the Rip Search page, with an option to skip; existing setups are not interrupted.
+- Download queue rows show a single spinner instead of spinner plus progress line.
+- The title bar now matches the app's look, and the window opens at a comfortable size (resizable from every edge).
 - Fix: on Windows the app window stayed closed with a "did not start" message — the built-in player page now loads correctly in the desktop app.
 - New Windows desktop app: download `Seekify-Setup.exe` from GitHub Releases, install (per-user, no admin), and Seekify runs in the background with a tray icon — open the player window, start with Windows, restart or shut down from the tray. First launch asks where your music lives.
 - The player window uses its own slim title bar (drag to move, minimize/maximize/close; close keeps the music playing from the tray) and the window frame can be resized from every edge.
