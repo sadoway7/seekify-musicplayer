@@ -2,6 +2,7 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Fixed a download queue stall: after a while, queued items stopped starting. The Soulseek slot can no longer be lost when the queue is momentarily empty, so downloads keep flowing without a restart.
 - Artist artwork now loads on its own in search results: a broken lookup meant the app only ever fetched art when you asked for it by hand.
 - Soulseek searches no longer sit behind a long line of downloads: search results start within about one download instead of waiting behind the whole queue, and searches no longer lose part of their two-minute window while waiting for their turn.
 - On wide windows the Listen Again cards no longer grow huge — the row caps at a sensible width.

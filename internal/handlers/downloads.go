@@ -243,7 +243,9 @@ func DownloadQueueAddHandler(w http.ResponseWriter, r *http.Request) {
 		job.ArtistID = req.ArtistID
 		job.Genre = req.Genre
 		job.Year = req.Year
-		downloads.DbUpdateJob(job)
+		// Persist meta only — a full DbUpdateJob here writes a stale
+		// status='queued' over a job the runner already claimed (double-claim).
+		downloads.DbUpdateJobMeta(job.ID, req.Pipeline, req.RecordingID, req.ReleaseID, req.ArtistID, req.Genre, req.Year)
 	}
 
 	writeJSON(w, job)

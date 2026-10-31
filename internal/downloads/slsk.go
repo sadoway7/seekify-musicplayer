@@ -716,6 +716,7 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 	// last few lines so we can include them in error messages.
 	progressDone := make(chan struct{})
 	var stderrTail []string
+	var stderrMu sync.Mutex
 	go func() {
 		defer close(progressDone)
 		scanner := bufio.NewScanner(stderrPipe)
@@ -735,10 +736,12 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 			} else {
 				log.Printf("[slsk-stderr] %s", line)
 			}
+			stderrMu.Lock()
 			stderrTail = append(stderrTail, line)
 			if len(stderrTail) > 10 {
 				stderrTail = stderrTail[1:]
 			}
+			stderrMu.Unlock()
 		}
 	}()
 
@@ -787,8 +790,12 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 	if waitErr != nil {
 		slskCleanupIncomplete(destDir, preSnap)
 		detail := strings.TrimSpace(string(out))
-		if detail == "" && len(stderrTail) > 0 {
-			detail = strings.Join(stderrTail, "; ")
+		if detail == "" {
+			stderrMu.Lock()
+			if len(stderrTail) > 0 {
+				detail = strings.Join(stderrTail, "; ")
+			}
+			stderrMu.Unlock()
 		}
 		return "", res, fmt.Errorf("soulseek failed: %s", detail)
 	}

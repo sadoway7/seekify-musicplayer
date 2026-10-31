@@ -530,6 +530,14 @@ func DbCreateJob(job *DownloadJob) error {
 	return err
 }
 
+// DbUpdateJobMeta sets cosmetic pipeline fields without touching status.
+// The queue runner may already own the row — writing the whole job back
+// would reset a claimed job to 'queued' and double-claim it.
+func DbUpdateJobMeta(id string, pipeline, recordingID, releaseID, artistID, genre, year string) {
+	store.DB.Exec(`UPDATE download_jobs SET pipeline=?, recording_id=?, release_id=?, artist_id=?, genre=?, year=? WHERE id=?`,
+		pipeline, recordingID, releaseID, artistID, genre, year, id)
+}
+
 func DbUpdateJob(job *DownloadJob) error {
 	_, err := store.DB.Exec(`UPDATE download_jobs SET
 		status = ?, error = ?, source = ?, audio_quality = ?,
@@ -953,11 +961,15 @@ func ProcessDownloadQueue() {
 			return
 		}
 
-		// Find a queued job and atomically claim it.
+		// Find a queued job and atomically claim it. Every exit below this
+		// point holds the Soulseek turn and must release it too — leaking it
+		// rejects every future Soulseek job until restart.
 		jobs, err := DbGetQueuedJobs()
 		if err != nil || len(jobs) == 0 {
-			// No jobs — release the slot and exit.
 			releaseSlot()
+			if slskGated {
+				releaseSlskTurn()
+			}
 			return
 		}
 
@@ -965,17 +977,26 @@ func ProcessDownloadQueue() {
 		res, err := store.DB.Exec(`UPDATE download_jobs SET status='searching' WHERE id=? AND status='queued'`, job.ID)
 		if err != nil {
 			releaseSlot()
+			if slskGated {
+				releaseSlskTurn()
+			}
 			return
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
-			// Someone else claimed it — release slot and loop to try next.
+			// Someone else claimed it — release both and loop to try next.
 			releaseSlot()
+			if slskGated {
+				releaseSlskTurn()
+			}
 			continue
 		}
 
-		// Process this job in a goroutine. The slot is released when
-		// the job finishes (success, failure, or panic).
+		// Process this job in a goroutine. Defers run LIFO: the queue
+		// re-kick is registered first so it fires LAST — after the turn and
+		// slot are released. Otherwise the next runner loses the turn CAS
+		// and the queue waits on the watchdog instead of starting.
 		go func(j *DownloadJob, gated bool) {
+			defer store.SafeGo("process-queue", func() { ProcessDownloadQueue() })
 			defer releaseSlot()
 			if gated {
 				defer releaseSlskTurn()
@@ -990,9 +1011,6 @@ func ProcessDownloadQueue() {
 				}
 			}()
 			ProcessSingleDownload(j)
-
-			// Job finished — kick the queue in case there are more waiting.
-			store.SafeGo("process-queue", func() { ProcessDownloadQueue() })
 		}(job, slskGated)
 
 		time.Sleep(100 * time.Millisecond)
