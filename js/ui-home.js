@@ -16,8 +16,10 @@ Object.assign(UI, {
     wrap.innerHTML = '<div class="modal-sheet" style="max-width:400px">'
       + '<div class="modal-handle"></div>'
       + '<h3 class="modal-title">Web UI port</h3>'
-      + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.6">'
-      + 'Other devices reach Seekify at <span style="user-select:all">' + url.replace(/:\d+$/, ':' + cur) + '</span>.'
+      + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.6">Other devices reach Seekify at:</div>'
+      + '<div style="padding:0 20px;display:flex;align-items:center;gap:8px">'
+      + '<span id="webui-port-url" style="user-select:all;font-size:13px;word-break:break-all;flex:1">' + url.replace(/:\d+$/, ':' + cur) + '</span>'
+      + '<button class="settings-btn" id="webui-port-copy">Copy</button>'
       + '</div>'
       + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
       + '<input id="webui-port-input" class="settings-input" type="number" min="1024" max="65535" value="' + cur + '" inputmode="numeric">'
@@ -35,6 +37,19 @@ Object.assign(UI, {
       setTimeout(() => wrap.remove(), 250);
     };
     wrap.querySelector('#webui-port-cancel').addEventListener('click', close);
+    // Keep the shown address (and what Copy grabs) in sync with the port field,
+    // so copying after editing — even before saving — yields the new address.
+    const addrWith = (port) => url.replace(/:\d+$/, ':' + port);
+    const portInput = wrap.querySelector('#webui-port-input');
+    portInput.addEventListener('input', () => {
+      wrap.querySelector('#webui-port-url').textContent = addrWith(portInput.value.trim() || cur);
+    });
+    wrap.querySelector('#webui-port-copy').addEventListener('click', () => {
+      const addr = addrWith(portInput.value.trim() || cur);
+      const done = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied ' + addr); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(done, done);
+      else done();
+    });
     wrap.querySelector('#webui-port-save').addEventListener('click', async () => {
       const port = parseInt(wrap.querySelector('#webui-port-input').value, 10);
       const err = wrap.querySelector('#webui-port-error');
@@ -152,7 +167,7 @@ Object.assign(UI, {
       // Desktop shell only (set by js/desktop-frame.js); never rendered for
       // remote browser users. Server-constructed URL, safe to interpolate.
       + (window.DESKTOP_WEBUI_URL ? '<div class="home-menu-divider"></div>'
-        + '<div class="home-menu-item" data-action="copy-webui" title="Click to copy">' + Icons.circle() + '<span>Web UI: ' + window.DESKTOP_WEBUI_URL + '</span></div>' : '')
+        + '<div class="home-menu-item" data-action="copy-webui" title="' + (Store.isAdmin ? 'Click to change' : 'Click to copy') + '">' + Icons.circle() + '<span>Web UI: ' + window.DESKTOP_WEBUI_URL + '</span>' + (Store.isAdmin ? '<span style="font-size:11px;opacity:.7;margin-left:6px">edit</span>' : '') + '</div>' : '')
       + '</div>'
       + '</div>'
       + '<div class="home-search-bar" id="home-search-bar">'

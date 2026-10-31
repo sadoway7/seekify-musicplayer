@@ -48,6 +48,9 @@ VIAddVersionKey "ProductName"     "${INFO_PRODUCTNAME}"
 
 # Enable HiDPI support. https://nsis.sourceforge.io/Reference/ManifestDPIAware
 ManifestDPIAware true
+# Solid LZMA: ~30% smaller installer than the zlib default; the only cost
+# is a slightly slower install.
+SetCompressor /SOLID lzma
 
 !include "MUI.nsh"
 !include "nsDialogs.nsh"
