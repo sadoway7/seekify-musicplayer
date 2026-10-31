@@ -1,10 +1,10 @@
 {
 	"fixed": {
-		"file_version": "0.1.0"
+		"file_version": "1.1.7"
 	},
 	"info": {
 		"0409": {
-			"ProductVersion": "0.1.0",
+			"ProductVersion": "1.1.7",
 			"CompanyName": "Seekify",
 			"FileDescription": "Self-hosted music player and ripper",
 			"LegalCopyright": "© 2026 Seekify",
