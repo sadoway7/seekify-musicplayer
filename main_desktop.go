@@ -320,7 +320,10 @@ func (d *desktopApp) setupTray() {
 	})
 	menu.AddSeparator()
 
-	menu.Add("Restart Server").OnClick(func(*application.Context) { d.restartServer() })
+	// go: this callback runs on the UI thread; restartServer blocks on
+	// Shutdown, and the sync call was the one path that failed to relaunch
+	// in the field (the async HTTP path provably works).
+	menu.Add("Restart Server").OnClick(func(*application.Context) { go d.restartServer() })
 	menu.Add("Shutdown Server").OnClick(func(*application.Context) { d.app.Quit() })
 	menu.Update()
 	tray.SetMenu(menu)
@@ -420,9 +423,9 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 }
 
 // restartServer shuts the HTTP server down, then relaunches via a detached
-// helper that waits for this process to exit first — the single-instance
-// mutex dies with us, so the new process starts clean instead of bouncing
-// back as a "second instance".
+// helper after a short delay — the single-instance mutex dies with us, so
+// the new process starts clean instead of bouncing back as a "second
+// instance".
 func (d *desktopApp) restartServer() {
 	if d.srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -439,8 +442,10 @@ func (d *desktopApp) restartServer() {
 		d.app.Quit()
 		return
 	}
-	pid := os.Getpid()
-	script := fmt.Sprintf(`while (Get-Process -Id %d -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 200 }; Start-Process -FilePath '%s'`, pid, exe)
+	// WMI create: the new process is parented to WmiPrvSE, so it survives
+	// this process exiting (and any job object), and there is no PID-reuse
+	// wait loop to hang on. The 1.2s delay covers exit + mutex release.
+	script := fmt.Sprintf(`Start-Sleep -Milliseconds 1200; Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @('%s')`, exe)
 	cmd := exec.Command("powershell", "-NoProfile", "-Command", script)
 	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: 0x00000008} // DETACHED_PROCESS
 	if err := cmd.Start(); err != nil {
