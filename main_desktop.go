@@ -264,7 +264,10 @@ func (d *desktopApp) setupCloseToTray() {
 	d.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
 		event.Cancel()
 		d.pauseLocalAudio()
-		d.window.Hide()
+		// Give the injected pause script a beat to execute before hiding —
+		// an immediate Hide() can beat the async ExecJS, leaving audio running
+		// in a hidden window. 150ms is invisible in practice.
+		time.AfterFunc(150*time.Millisecond, func() { d.window.Hide() })
 	})
 }
 
@@ -307,6 +310,10 @@ func (d *desktopApp) setupTray() {
 				// stay silent (WindowNone) and only prompt when staged.
 				if err := d.app.Updater.CheckAndInstall(context.Background()); err != nil {
 					d.app.Dialog.Error().SetTitle("Update check failed").SetMessage(err.Error()).Show()
+				} else {
+					// No error and no staged-update dialog: the newest
+					// published release is not newer than this build.
+					d.app.Dialog.Info().SetTitle("Up to date").SetMessage("Seekify " + Version + " is the newest version available.").Show()
 				}
 			}()
 		}
@@ -392,10 +399,19 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 		d.pauseLocalAudio() // closing the window must silence the local player
 		d.window.Hide()
 	}
-	handlers.WindowRestartFunc = d.restartServer
+	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
 	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
 	handlers.DesktopPortSaveFunc = func(port string) error {
 		return desktopconfig.AppendEnvVar(".env", "PORT", port)
+	}
+	// Settings → Library → Change location: persist MUSIC_DIR, then restart
+	// so the fresh process rescans the new folder.
+	handlers.LibraryPathSetFunc = func(newPath string) error {
+		if err := desktopconfig.AppendEnvVar(".env", "MUSIC_DIR", newPath); err != nil {
+			return err
+		}
+		go d.restartServer()
+		return nil
 	}
 
 	if d.pendingShow || !d.startHidden {

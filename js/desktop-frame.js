@@ -33,7 +33,12 @@
     bar.querySelector('.dt-max').addEventListener('click', function () { act('maximize'); });
     // Close = hide to tray; the server keeps running. Real exit lives in
     // the tray menu ("Shutdown Server").
-    bar.querySelector('.dt-close').addEventListener('click', function () { act('close'); });
+    bar.querySelector('.dt-close').addEventListener('click', function () {
+      // Pause in-page BEFORE asking the shell to hide: the Go-side ExecJS
+      // pause races with Hide() and may not land once the window is gone.
+      try { if (window.Player && Player.pause) Player.pause(); } catch (e) {}
+      act('close');
+    });
 
     document.body.appendChild(bar);
 

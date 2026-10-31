@@ -2,6 +2,13 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- The music library location can be changed from Settings → Library (desktop app only — Docker/server builds stay read-only).
+- Tray → Check for Updates now tells you when you're already up to date, and restarting Seekify (port change, tray restart) no longer hangs.
+- Closing the app window reliably pauses playback before hiding to the tray.
+- Downloads now time out after 5 minutes instead of 10, so stuck transfers recover faster, and Windows installs run up to 10 parallel downloads by default (servers stay at 3).
+- Soulseek configuration problems (missing Python/script, missing credentials) now stop with a clear error instead of silently falling back to YouTube; the setup prompt requires a password.
+- Rip search results now fetch artist portraits automatically instead of waiting for a right-click.
+- Tab switches are instant again — the full-window cross-fade is gone.
 - First-run polish: the music-folder step now leads with a clear question, and the account-creation question sits on its own step with proper radio buttons.
 - The Web UI address in the Options menu is now editable for admins — change the port and Seekify restarts onto it.
 - First boot now asks who can create accounts: just you, signup-with-approval, or self-service signup — before the admin account is created. Changeable later in Settings → Users.

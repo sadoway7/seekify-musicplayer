@@ -190,6 +190,7 @@ Object.assign(UI, {
     html += '<div class="settings-tab-panel" data-panel="library">'
       + '<div class="settings-subsection-label">Library Location</div>'
       + '<div id="library-path" class="settings-section-desc" style="word-break:break-all">Loading…</div>'
+      + '<div class="settings-actions" style="margin:6px 0 12px"><button class="settings-btn" id="btn-library-path-change" style="display:none">Change location</button></div>'
       + '<div class="settings-actions" style="margin-bottom:12px">'
       + '<button class="settings-btn settings-btn-primary" id="btn-meta-scan">' + Icons.refresh() + '<span>Scan Metadata</span></button>'
       + '<button class="settings-btn" id="btn-meta-review" style="display:none">' + Icons.check() + '<span>Review Pending</span></button>'
@@ -351,6 +352,13 @@ Object.assign(UI, {
 
     this._loadMetadataStatus();
     this._loadLibraryPath();
+
+    const changeBtn = this.els.content.querySelector('#btn-library-path-change');
+    if (changeBtn) changeBtn.addEventListener('click', async () => {
+      let current = '';
+      try { const p = await Api.getLibraryPath(); current = (p && p.path) || ''; } catch (e) {}
+      this._showLibraryPathModal(current);
+    });
 
     this.els.content.querySelectorAll('.stoggle').forEach(el => {
       if (el.dataset.disabled) return;
@@ -1347,9 +1355,58 @@ Object.assign(UI, {
       if (!p || !p.path) { el.textContent = 'Unknown'; return; }
       const extra = p.extra ? Object.keys(p.extra).length : 0;
       el.textContent = p.path + (extra > 0 ? ' (+' + extra + ' secondary)' : '');
+      const changeBtn = document.getElementById('btn-library-path-change');
+      if (changeBtn && window.DESKTOP_WEBUI_URL) changeBtn.style.display = '';
     } catch (e) {
       el.textContent = 'Unavailable';
     }
+  },
+
+  // Desktop-only: point the library at a new folder. The server restarts and
+  // rescans; files aren't moved, favorites/playlists follow the files.
+  _showLibraryPathModal(current) {
+    const wrap = document.createElement('div');
+    wrap.id = 'libpath-modal';
+    wrap.className = 'modal-overlay';
+    wrap.innerHTML = '<div class="modal-sheet" style="max-width:460px">'
+      + '<div class="modal-handle"></div>'
+      + '<h3 class="modal-title">Change music location</h3>'
+      + '<div style="padding:0 20px 8px;font-size:13px;color:var(--text-secondary,#aaa);line-height:1.6">'
+      + 'Full path of the folder that holds your music (e.g. C:\\Users\\you\\Music\\Seekify).<br>'
+      + '<span style="font-size:12px;opacity:.75">Seekify restarts and rescans the new folder. Files are not moved. Favorites and playlists are matched to files, so they can look empty in a new location — switch back to restore them.</span>'
+      + '</div>'
+      + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
+      + '<input id="libpath-input" class="settings-input" spellcheck="false" autocomplete="off">'
+      + '<div id="libpath-error" hidden style="font-size:13px;color:#e5484d"></div>'
+      + '<div class="settings-actions">'
+      + '<button class="settings-btn" id="libpath-cancel">Cancel</button>'
+      + '<button class="settings-btn settings-btn-primary" id="libpath-save">Save &amp; restart</button>'
+      + '</div></div></div>';
+    document.body.appendChild(wrap);
+    const input = wrap.querySelector('#libpath-input');
+    input.value = current || '';
+    const close = () => { wrap.classList.add('modalFadeOut'); setTimeout(() => wrap.remove(), 250); };
+    wrap.querySelector('#libpath-cancel').addEventListener('click', close);
+    wrap.querySelector('#libpath-save').addEventListener('click', async () => {
+      const err = wrap.querySelector('#libpath-error');
+      const p = input.value.trim();
+      if (!p) { err.textContent = 'Enter a folder path.'; err.hidden = false; return; }
+      try {
+        const res = await fetch('/api/library/path', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p }) });
+        if (res.ok) {
+          close();
+          UI.showToast('Music location saved — Seekify is restarting');
+        } else {
+          const data = await res.json().catch(() => null);
+          err.textContent = (data && data.error) || 'Could not save — try again.';
+          err.hidden = false;
+        }
+      } catch (e) {
+        err.textContent = 'Could not save — try again.';
+        err.hidden = false;
+      }
+    });
+    setTimeout(() => input.focus(), 50);
   },
 
   async _loadMetadataStatus() {
