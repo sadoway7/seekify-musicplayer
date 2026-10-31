@@ -34,9 +34,17 @@ body.desktop-frame #app {
    slide under the bar. !important: responsive.css forces top:0 !important
    at desktop widths. */
 body.desktop-frame .now-playing,
-body.desktop-frame #np-viz-canvas,
-body.desktop-frame #tab-bar {
+body.desktop-frame #np-viz-canvas {
   top: 36px !important;
+}
+
+/* The left nav sidebar only exists at desktop widths (responsive.css
+   min-width:768px). At phone widths #tab-bar is the bottom nav with no
+   top edge — pinning its top here would stretch it across the window. */
+@media (min-width: 768px) {
+  body.desktop-frame #tab-bar {
+    top: 36px !important;
+  }
 }
 
 #desktop-titlebar .dt-title {
