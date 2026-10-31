@@ -213,7 +213,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     'uMaxSteps'
   ],
 
-  state: 0,         // default ON (viz); -1 = off, >=0 = shader index
+  state: -1,        // opt-in: album art until the user or server setting picks a visualizer; -1 = off, >=0 = shader index
   gl: null,
   _audioReady: false,
   _audioMode: null,
@@ -342,7 +342,9 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     if (!this._needsServerDefault) return;
     this._needsServerDefault = false;
     const def = Store.defaultNowPlayingView;
-    this.state = def === 'album_art' ? -1 : 0;
+    // Opt-in everywhere: only an explicit 'visualizer' setting turns it on;
+    // album_art (the default) and anything else keep the artwork view.
+    this.state = def === 'visualizer' ? 0 : -1;
     this._applyVisualState();
   },
 
@@ -395,6 +397,10 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
 
   onShowNowPlaying() {
     this._vizVisible = true;
+    // The canvas has zero client size while hidden — re-measure before
+    // starting or the GL viewport keeps the stale hidden dimensions
+    // (visuals draw stretched/cropped after a resize while hidden).
+    if (this.state >= 0 && this.gl) this._resize();
     this._start();
   },
 

@@ -942,6 +942,12 @@ Object.assign(UI, {
         payload.slsk_preferred_format = (document.getElementById('setting-slsk-preferred-format') || {}).value || 'any';
         payload.slsk_min_bitrate = (document.getElementById('setting-slsk-min-bitrate') || {}).value || '192';
       }
+      // A Soulseek username without a password can't log in — block the save
+      // (the download queue rejects every rip without creds anyway).
+      if (payload.slsk_username && !payload.slsk_password) {
+        this._showToast('Soulseek needs a password — enter one before saving');
+        return;
+      }
       const concurrency = document.getElementById('setting-download-concurrency');
       if (concurrency) {
         payload.download_concurrency = concurrency.value || '3';

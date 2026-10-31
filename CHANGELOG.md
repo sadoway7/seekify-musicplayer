@@ -2,6 +2,9 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- The visualizer no longer plays by default — album art is the default everywhere unless the setting (or you) explicitly picks a visualizer.
+- The visualizer canvas no longer draws stretched or cropped after the window is resized while it's hidden.
+- Settings → Downloads now requires a Soulseek password before saving a username.
 - The music library location can be changed from Settings → Library (desktop app only — Docker/server builds stay read-only).
 - Tray → Check for Updates now tells you when you're already up to date, and restarting Seekify (port change, tray restart) no longer hangs.
 - Closing the app window reliably pauses playback before hiding to the tray.
