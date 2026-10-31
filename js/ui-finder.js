@@ -4,6 +4,72 @@
 // ============================================
 Object.assign(UI, {
 
+  // First-run Soulseek setup for admins. Skipped entirely once a username is
+  // saved (existing installs after an update) or the user dismissed it.
+  _maybePromptSoulseek() {
+    if (!Store.isAdmin || Store.isGuest) return;
+    let skipped = false;
+    try { skipped = localStorage.getItem('slsk-prompt-skip') === '1'; } catch (e) {}
+    if (skipped || document.getElementById('slsk-prompt-modal')) return;
+    Api.getSettings().then(s => {
+      if (s && s.slsk_username) return;
+      this._showSlskPrompt();
+    }).catch(() => {});
+  },
+
+  _showSlskPrompt() {
+    const wrap = document.createElement('div');
+    wrap.id = 'slsk-prompt-modal';
+    wrap.className = 'modal-overlay';
+    wrap.innerHTML = '<div class="modal-sheet" style="max-width:420px">'
+      + '<div class="modal-handle"></div>'
+      + '<h3 class="modal-title">Set up Soulseek</h3>'
+      + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.5">'
+      + 'A Soulseek username is required for Soulseek downloads — saving one switches rips to Soulseek with YouTube fallback.'
+      + ' YouTube-only rips need cookies instead: Settings → Downloads.'
+      + '</div>'
+      + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
+      + '<input id="slsk-prompt-user" class="settings-input" placeholder="Soulseek username" autocomplete="off">'
+      + '<input id="slsk-prompt-pass" class="settings-input" type="password" placeholder="Password (optional — add later in Settings)">'
+      + '<div id="slsk-prompt-error" hidden style="font-size:13px;color:#e5484d"></div>'
+      + '<div class="settings-actions">'
+      + '<button class="settings-btn" id="slsk-prompt-skip">Skip</button>'
+      + '<button class="settings-btn settings-btn-primary" id="slsk-prompt-save">Save</button>'
+      + '</div>'
+      + '</div>'
+      + '</div>';
+    document.body.appendChild(wrap);
+    const close = () => {
+      wrap.classList.add('modalFadeOut');
+      setTimeout(() => wrap.remove(), 250);
+    };
+    wrap.querySelector('#slsk-prompt-skip').addEventListener('click', () => {
+      try { localStorage.setItem('slsk-prompt-skip', '1'); } catch (e) {}
+      close();
+    });
+    wrap.querySelector('#slsk-prompt-save').addEventListener('click', async () => {
+      const name = wrap.querySelector('#slsk-prompt-user').value.trim();
+      const pass = wrap.querySelector('#slsk-prompt-pass').value;
+      const err = wrap.querySelector('#slsk-prompt-error');
+      if (!/^[A-Za-z0-9_.-]{3,30}$/.test(name)) {
+        err.textContent = 'Soulseek usernames are 3–30 characters: letters, numbers, dot, dash, underscore.';
+        err.hidden = false;
+        return;
+      }
+      const payload = { slsk_username: name, slsk_enabled: 'true', download_source: 'soulseek_preferred' };
+      if (pass) payload.slsk_password = pass;
+      try {
+        await Api.saveSettings(payload);
+        close();
+        if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Soulseek saved — rips use Soulseek with YouTube fallback');
+        if (pass) Api.testSlskConnect({ username: name, password: pass }).catch(() => {});
+      } catch (e) {
+        err.textContent = 'Could not save — try again, or use Settings → Downloads.';
+        err.hidden = false;
+      }
+    });
+  },
+
   renderFinder() {
     this._viewTrackList = [];
     if (!this._finderType) this._finderType = 'artist';
@@ -67,6 +133,9 @@ Object.assign(UI, {
     }
 
     this.els.content.innerHTML = html;
+
+    // Admin onboarding: prompt for a Soulseek username on first search visit.
+    if (this._finderTab === 'search') this._maybePromptSoulseek();
 
     this.els.content.querySelectorAll('[data-finder-tab]').forEach(chip => {
       chip.addEventListener('click', () => {
