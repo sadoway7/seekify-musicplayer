@@ -2,6 +2,9 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- Soulseek ripping now works out of the box on Windows — the installer ships its own Python runtime, no system Python or manual installs needed.
+- The music folder is now shown in Settings → Library.
+- Fixed the bottom navigation stretching across the whole window at phone size.
 - The installer log no longer shows a harmless "process not found" note on fresh installs.
 - Windows can now be resized down to phone width, where Seekify switches to its mobile layout.
 - Soulseek ripping and tag enrichment now find Python on Windows, and the installer ships the helper scripts — on Docker deployments this stack was already present.

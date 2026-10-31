@@ -188,6 +188,8 @@ Object.assign(UI, {
     const totalReview = (rc.unchecked || 0) + (rc.needs_review || 0) + (rc.reviewed_ok || 0);
     const reviewedPct = totalReview > 0 ? Math.round(((rc.reviewed_ok || 0) / totalReview) * 100) : 0;
     html += '<div class="settings-tab-panel" data-panel="library">'
+      + '<div class="settings-subsection-label">Library Location</div>'
+      + '<div id="library-path" class="settings-section-desc" style="word-break:break-all">Loading…</div>'
       + '<div class="settings-actions" style="margin-bottom:12px">'
       + '<button class="settings-btn settings-btn-primary" id="btn-meta-scan">' + Icons.refresh() + '<span>Scan Metadata</span></button>'
       + '<button class="settings-btn" id="btn-meta-review" style="display:none">' + Icons.check() + '<span>Review Pending</span></button>'
@@ -348,6 +350,7 @@ Object.assign(UI, {
     }
 
     this._loadMetadataStatus();
+    this._loadLibraryPath();
 
     this.els.content.querySelectorAll('.stoggle').forEach(el => {
       if (el.dataset.disabled) return;
@@ -1333,6 +1336,19 @@ Object.assign(UI, {
       }
     } catch (e) {
       if (msg) { msg.textContent = (e && e.message) || 'Failed to update'; msg.style.color = '#ff6b6b'; }
+    }
+  },
+
+  async _loadLibraryPath() {
+    const el = document.getElementById('library-path');
+    if (!el) return;
+    try {
+      const p = await Api.getLibraryPath();
+      if (!p || !p.path) { el.textContent = 'Unknown'; return; }
+      const extra = p.extra ? Object.keys(p.extra).length : 0;
+      el.textContent = p.path + (extra > 0 ? ' (+' + extra + ' secondary)' : '');
+    } catch (e) {
+      el.textContent = 'Unavailable';
     }
   },
 

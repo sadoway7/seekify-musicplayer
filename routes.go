@@ -152,6 +152,7 @@ var routeTable = []route{
 			handlers.SettingsGetHandler(w, r)
 		}
 	}, gateAdmin, nil},
+	{"/api/library/path", handlers.LibraryPathHandler, gateAdmin, nil},
 	{"/api/admin/users", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodGet {
 			handlers.AdminListUsers(w, r)
