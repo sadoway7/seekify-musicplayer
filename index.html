@@ -62,10 +62,11 @@
     .auth-card .auth-mode-switch{display:inline-block;margin-top:14px;font-size:13px;color:var(--accent);text-decoration:none;cursor:pointer}
     .auth-chip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#ccc;cursor:pointer;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.06)}
     .auth-chip:hover{background:rgba(255,255,255,.12)}
-    .auth-regmode-label{font-size:13px;color:var(--text-secondary);margin:4px 0 8px;text-align:left}
+    .auth-regmode-label{font-size:18px;font-weight:700;color:var(--text-primary);margin:2px 0 14px;text-align:center}
     .auth-regmode{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;background:var(--l1);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:8px;cursor:pointer}
     .auth-regmode input{width:auto;margin:2px 0 0;padding:0;background:none;border:none;accent-color:var(--accent)}
     .auth-regmode:hover{border-color:var(--accent)}
+    .auth-regmode:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
     .auth-regmode strong{color:var(--text-primary)}
     .auth-regmode span{color:var(--text-secondary)}
   </style>

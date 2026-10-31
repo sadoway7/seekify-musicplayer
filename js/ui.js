@@ -76,6 +76,13 @@ const UI = {
     if (submit) submit.textContent = stage1 ? 'Next' : 'Create admin';
   },
 
+  _advanceSetupStage() {
+    this._authStage = 2;
+    this._applySetupStage();
+    const userInp = document.getElementById('auth-username');
+    if (userInp) userInp.focus();
+  },
+
   _showAuthOverlay(mode) {
     const ov = document.getElementById('auth-overlay');
     if (!ov) return;
@@ -97,6 +104,13 @@ const UI = {
     if (regWrap) regWrap.classList.toggle('hidden', !isSetup);
     if (submit) submit.textContent = isSetup ? 'Create admin' : (isRegister ? 'Register' : 'Log in');
     if (isSetup) this._applySetupStage();
+    // Clicking any account-type row advances to step 2 (click, not change,
+    // so the already-checked row advances too).
+    if (regWrap) {
+      regWrap.onclick = (e) => {
+        if (isSetup && this._authStage === 1 && e.target.closest('.auth-regmode')) this._advanceSetupStage();
+      };
+    }
     if (err) { err.textContent = ''; err.classList.add('hidden'); err.classList.remove('success'); }
     if (userInp) userInp.value = '';
     if (pwInp) pwInp.value = '';
@@ -137,10 +151,7 @@ const UI = {
     // Stage 1 of first boot: remember the choice (radios stay in the DOM,
     // read at final submit) and show the account fields.
     if (mode === 'setup' && this._authStage === 1) {
-      this._authStage = 2;
-      this._applySetupStage();
-      const userInp = document.getElementById('auth-username');
-      if (userInp) userInp.focus();
+      this._advanceSetupStage();
       return;
     }
     const username = (document.getElementById('auth-username').value || '').trim();
@@ -1486,20 +1497,8 @@ const UI = {
         self.els.content.innerHTML = '<div style="padding:40px;text-align:center;color:#ff6b6b"><div style="font-size:16px;font-weight:600">Error loading page</div><div style="font-size:12px;margin-top:8px;color:#aaa">' + (e.message || e) + '</div></div>';
       }
     };
-    if (document.startViewTransition) {
-      self._useViewTransitions = true;
-      var vt = document.startViewTransition(doRender);
-      // Aborted/superseded transitions reject `ready` (hidden tab, rapid
-      // navigation, re-render mid-capture) — expected, not an error.
-      if (vt && vt.ready) vt.ready.catch(function() {});
-      if (vt && vt.finished) {
-        vt.finished.catch(function() {}).finally(function() { self._useViewTransitions = false; });
-      }
-    } else {
-      self._useViewTransitions = false;
-      doRender();
-      self._fadeIn(self.els.content);
-    }
+    doRender();
+    self._fadeIn(self.els.content);
   },
 
   async renderSearch() {
@@ -1529,9 +1528,9 @@ const UI = {
       return;
     }
 
-    // Load fresh library before rendering the genre grid so enrichment results
-    // appear immediately and view-transition snapshots don't capture stale data.
-    // Same 15s freshness guard as Home — the stats poll still catches bumps.
+    // Load fresh library before rendering the genre grid so enrichment
+    // results appear immediately. Same 15s freshness guard as Home — the
+    // stats poll still catches bumps.
     if (!Store.library || Date.now() - (Store._libAt || 0) > 15000) {
       await Store.refreshLibrary();
     }

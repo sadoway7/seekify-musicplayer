@@ -562,7 +562,6 @@ Object.assign(UI, {
 
   _fadeIn(el) {
     if (!el) return;
-    if (this._useViewTransitions) return;
     el.style.animation = 'none';
     void el.offsetHeight;
     el.style.animation = 'pageFadeIn 0.22s var(--ease-out) forwards';
