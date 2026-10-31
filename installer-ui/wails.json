@@ -1,0 +1,10 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Seekify Setup",
+  "outputfilename": "Seekify-Setup",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:webServerUrl": "",
+  "wailsjsdir": "./frontend"
+}

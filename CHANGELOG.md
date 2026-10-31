@@ -2,6 +2,8 @@
 
 ## 2026-10-30 — Seekify for Windows
 
+- New custom installer: a Seekify-styled setup window (welcome → install location → music folder → progress → finish) replaces the plain wizard.
+- The Windows installer is about 60 MB smaller — it now ships a leaner ffmpeg build covering everything Seekify uses (AAC transcode, loudness, FLAC, images).
 - The visualizer no longer plays by default — album art is the default everywhere unless the setting (or you) explicitly picks a visualizer.
 - The visualizer canvas no longer draws stretched or cropped after the window is resized while it's hidden.
 - Settings → Downloads now requires a Soulseek password before saving a username.
