@@ -25,13 +25,13 @@ Object.assign(UI, {
       + '<div class="modal-handle"></div>'
       + '<h3 class="modal-title">Set up Soulseek</h3>'
       + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.6">'
-      + 'Soulseek downloads need a username.<br>'
+      + 'Soulseek downloads need a username and password.<br>'
       + 'Save one and rips use Soulseek first, YouTube second.<br>'
       + '<span style="font-size:12px;opacity:.75">Prefer YouTube only? Add cookies in Settings → Downloads.</span>'
       + '</div>'
       + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
       + '<input id="slsk-prompt-user" class="settings-input" placeholder="Soulseek username" autocomplete="off">'
-      + '<input id="slsk-prompt-pass" class="settings-input" type="password" placeholder="Password (optional — add later in Settings)">'
+      + '<input id="slsk-prompt-pass" class="settings-input" type="password" placeholder="Password (required)" autocomplete="off">'
       + '<div id="slsk-prompt-error" hidden style="font-size:13px;color:#e5484d"></div>'
       + '<div class="settings-actions">'
       + '<button class="settings-btn" id="slsk-prompt-skip">Skip</button>'
@@ -57,6 +57,11 @@ Object.assign(UI, {
         err.hidden = false;
         return;
       }
+      if (!pass) {
+        err.textContent = 'A Soulseek password is required — accounts are free at slsknet.org.';
+        err.hidden = false;
+        return;
+      }
       const payload = { slsk_username: name, slsk_enabled: 'true', download_source: 'soulseek_preferred' };
       if (pass) payload.slsk_password = pass;
       try {
@@ -68,6 +73,25 @@ Object.assign(UI, {
         err.textContent = 'Could not save — try again, or use Settings → Downloads.';
         err.hidden = false;
       }
+    });
+  },
+
+  // Search-result artist portraits: the initial GET serves a placeholder
+  // until someone fetches real art (Deezer). Results never did, so
+  // placeholders stuck forever. Fire the fetch once per artist per page
+  // load; on success swap the img (cache-buster) to the real image.
+  _fetchArtistArt() {
+    if (!this._artistArtTried) this._artistArtTried = new Set();
+    document.querySelectorAll('#content img[data-artist-art-fetch]').forEach(img => {
+      const name = img.dataset.artistArtFetch;
+      if (!name || this._artistArtTried.has(name)) return;
+      this._artistArtTried.add(name);
+      fetch('/api/artist-art-fetch/' + encodeURIComponent(name), { method: 'POST' })
+        .then(res => res.ok ? res.json() : null)
+        .then(data => {
+          if (data && data.fetched) img.src = Api.artistArtUrl(name) + '?t=' + Date.now();
+        })
+        .catch(() => {});
     });
   },
 
@@ -134,6 +158,10 @@ Object.assign(UI, {
     }
 
     this.els.content.innerHTML = html;
+
+    // Artist search results: fetch real portraits for artists still showing
+    // the placeholder (one Deezer lookup per artist, cached server-side).
+    this._fetchArtistArt();
 
     // Admin onboarding: prompt for a Soulseek username on first search visit.
     if (this._finderTab === 'search') this._maybePromptSoulseek();
