@@ -82,7 +82,7 @@ Object.assign(UI, {
   // load; on success swap the img (cache-buster) to the real image.
   _fetchArtistArt() {
     if (!this._artistArtTried) this._artistArtTried = new Set();
-    document.querySelectorAll('#content img[data-artist-art-fetch]').forEach(img => {
+    this.els.content.querySelectorAll('img[data-artist-art-fetch]').forEach(img => {
       const name = img.dataset.artistArtFetch;
       if (!name || this._artistArtTried.has(name)) return;
       this._artistArtTried.add(name);
