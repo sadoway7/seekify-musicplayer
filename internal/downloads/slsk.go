@@ -283,14 +283,18 @@ func searchSlsk(query string) ([]slskRawCandidate, error) {
 		args = append(args, "--min-bitrate", strconv.Itoa(minBr))
 	}
 
+	// Serialize Soulseek logins — concurrent sessions from one IP get reset by
+	// the server. Lock BEFORE starting the 2-minute clock: a search queued
+	// behind a download must not burn its whole search budget waiting on the
+	// mutex (a mutex wait isn't cancellable by ctx).
+	slskLoginMu.Lock()
+	defer slskLoginMu.Unlock()
+
 	ctx, cancel := context.WithTimeout(context.Background(), SearchTimeout)
 	defer cancel()
 	c := hideexec.CommandContext(ctx, python, args...)
 	// H8: password via env, not argv.
 	c.Env = append(os.Environ(), "SLSK_PASSWORD="+pass)
-	// Serialize Soulseek logins — concurrent sessions from one IP get reset by the server.
-	slskLoginMu.Lock()
-	defer slskLoginMu.Unlock()
 	out, err := c.Output()
 	if ctx.Err() == context.DeadlineExceeded {
 		return nil, fmt.Errorf("soulseek search timed out after %v", SearchTimeout)

@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/google/uuid"
@@ -171,6 +172,20 @@ func MaxConcurrentDownloads() int {
 // tryAcquireSlot returns true if a download slot was acquired.
 // Uses a counting approach instead of a fixed channel so the limit is
 // configurable at runtime.
+// slskTurn admits Soulseek-path jobs one at a time. Every Soulseek session
+// serializes on slskLoginMu anyway, so admitting N at once only parks N-1
+// goroutines (and download slots) on that mutex and starves later searches
+// behind up to MaxConcurrentDownloads × DownloadTimeout of queue.
+var slskTurn int32
+
+func tryClaimSlskTurn() bool {
+	return atomic.CompareAndSwapInt32(&slskTurn, 0, 1)
+}
+
+func releaseSlskTurn() {
+	atomic.StoreInt32(&slskTurn, 0)
+}
+
 func tryAcquireSlot() bool {
 	DownloadMu.Lock()
 	defer DownloadMu.Unlock()
@@ -923,6 +938,21 @@ func ProcessDownloadQueue() {
 			return
 		}
 
+		// Soulseek modes run one job at a time (see slskTurn): if a Soulseek
+		// job is already running, stop here — finishing jobs re-trigger the
+		// queue, so nothing is lost, just honest ordering.
+		slskGated := func() bool {
+			switch getDownloadSource() {
+			case "soulseek", "soulseek_preferred":
+				return true
+			}
+			return false
+		}()
+		if slskGated && !tryClaimSlskTurn() {
+			releaseSlot()
+			return
+		}
+
 		// Find a queued job and atomically claim it.
 		jobs, err := DbGetQueuedJobs()
 		if err != nil || len(jobs) == 0 {
@@ -945,8 +975,11 @@ func ProcessDownloadQueue() {
 
 		// Process this job in a goroutine. The slot is released when
 		// the job finishes (success, failure, or panic).
-		go func(j *DownloadJob) {
+		go func(j *DownloadJob, gated bool) {
 			defer releaseSlot()
+			if gated {
+				defer releaseSlskTurn()
+			}
 			defer func() {
 				if r := recover(); r != nil {
 					log.Printf("[download] PANIC in ProcessSingleDownload for %s: %v", j.ID, r)
@@ -960,7 +993,7 @@ func ProcessDownloadQueue() {
 
 			// Job finished — kick the queue in case there are more waiting.
 			store.SafeGo("process-queue", func() { ProcessDownloadQueue() })
-		}(job)
+		}(job, slskGated)
 
 		time.Sleep(100 * time.Millisecond)
 	}
