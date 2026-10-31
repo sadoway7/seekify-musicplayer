@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -158,10 +159,19 @@ func slskSpeedRanking(usernames []string) map[string]float64 {
 	return ranking
 }
 
-// findSlsk returns the path to a python3 executable (searching PATH and the
-// same well-known install locations FindYtDlp checks), or "" if absent.
+// findSlsk returns the path to a python executable, or "" if absent.
 // Soulseek is an optional source: callers must treat "" as "disabled".
 func findSlsk() string {
+	if runtime.GOOS == "windows" {
+		// Windows has no python3 on PATH — python3.exe there is usually the
+		// Store stub. The py launcher and python are the real installs.
+		for _, name := range []string{"py", "python", "python3"} {
+			if p := FindBinary(name); p != "" {
+				return p
+			}
+		}
+		return ""
+	}
 	return FindBinary("python3",
 		"/opt/homebrew/bin/python3",
 		"/usr/local/bin/python3",
@@ -239,7 +249,7 @@ func slskCleanTitle(title string) string {
 func searchSlsk(query string) ([]slskRawCandidate, error) {
 	python := findSlsk()
 	if python == "" {
-		return nil, fmt.Errorf("python3 not found")
+		return nil, fmt.Errorf("Python not found")
 	}
 	script := slskScriptPath()
 	if script == "" {
@@ -591,7 +601,7 @@ func runSlskDownloadMulti(job *DownloadJob, candidatesJSON, displayName string) 
 func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSON string) (path string, res slskDownloadResult, err error) {
 	python := findSlsk()
 	if python == "" {
-		return "", res, fmt.Errorf("python3 not found")
+		return "", res, fmt.Errorf("Python not found")
 	}
 	script := slskScriptPath()
 	if script == "" {
@@ -1017,7 +1027,7 @@ type slskTestResult struct {
 func TestSlskConnection(username, password, shareDir string) (bool, string, error) {
 	python := findSlsk()
 	if python == "" {
-		return false, "python3 not found", nil
+		return false, "Python not found", nil
 	}
 	script := slskScriptPath()
 	if script == "" {

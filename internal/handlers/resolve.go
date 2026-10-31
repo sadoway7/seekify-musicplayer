@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 )
@@ -106,7 +107,13 @@ func cleanChannelArtist(artist string) string {
 }
 
 func findPython3() string {
-	for _, p := range []string{"python3", "/usr/bin/python3", "/usr/local/bin/python3", "/opt/homebrew/bin/python3"} {
+	names := []string{"python3", "/usr/bin/python3", "/usr/local/bin/python3", "/opt/homebrew/bin/python3"}
+	if runtime.GOOS == "windows" {
+		// Windows has no python3 on PATH — python3.exe there is usually the
+		// Store stub; the py launcher and python are the real installs.
+		names = []string{"py", "python", "python3"}
+	}
+	for _, p := range names {
 		if path, err := exec.LookPath(p); err == nil {
 			return path
 		}

@@ -153,6 +153,11 @@ Section
     SetOutPath "$INSTDIR\tools"
     File /nonfatal "..\tools\ffmpeg.exe"
     File /nonfatal "..\tools\yt-dlp.exe"
+    # Python helpers for Soulseek ripping and enrichment. Plain File (not
+    # /nonfatal): the build must fail loudly if these go missing.
+    SetOutPath "$INSTDIR\scripts"
+    File "..\..\..\scripts\soulseek_dl.py"
+    File "..\..\..\scripts\enrich.py"
     SetOutPath $INSTDIR
 
     CreateShortcut "$SMPROGRAMS\${INFO_PRODUCTNAME}.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
