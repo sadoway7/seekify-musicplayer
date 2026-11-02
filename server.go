@@ -361,6 +361,9 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	store.RegisterWorker("cover-fetch", "Fetches missing album covers from MusicBrainz", "Startup + every 24h", func() {
 		musicbrainz.FetchMissingCovers()
 	})
+	store.RegisterWorker("integrity-scan", "Decode-checks every track and flags corrupt downloads in Needs Review", "10 min after startup + every 24h", func() {
+		review.StartIntegrityScan()
+	})
 	store.RegisterWorker("artist-art-fetch", "Fetches missing artist art from Deezer", "Startup + every 24h", func() {
 		musicbrainz.FetchMissingArtistArt()
 	})
@@ -391,6 +394,21 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		go watched.StartWatchScheduler()
 		go downloads.DownloadWatchdog()
 		go review.StartReviewScheduler()
+
+		// Scheduled integrity pass: 10 minutes after boot, then daily. This
+		// is what catches corrupt downloads automatically — decode-checking
+		// every track and flagging failures in Needs Review — instead of
+		// waiting for someone to press the scan button. Idempotent: tracks
+		// already flagged corrupt_audio are skipped.
+		go func() {
+			time.Sleep(10 * time.Minute)
+			for {
+				if store.GetSettingBool("integrity_scan_enabled", true) {
+					runWorker("integrity-scan", func() { review.StartIntegrityScan() })
+				}
+				time.Sleep(24 * time.Hour)
+			}
+		}()
 
 		// Confess in the logs whether art WebP derivatives will be produced on
 		// this deployment (needs an ffmpeg with libwebp; otherwise originals are

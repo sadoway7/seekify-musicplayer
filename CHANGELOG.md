@@ -2,6 +2,7 @@
 
 ## 2026-11-01 — Windows fixes, round one
 
+- Corrupt downloads are now caught automatically: about 10 minutes after startup (and daily after that) Seekify decode-checks every track and flags broken files in Needs Review, instead of waiting for a manual scan.
 - Several features that silently did nothing on Windows now find the tools bundled with the app: cold audio conversion for browsers that need it, YouTube cookie extraction, optimized WebP cover images, download integrity checks and duration backfill. The installer also ships ffprobe now, which those checks use.
 
 ## 2026-10-30 — Seekify for Windows

@@ -1783,18 +1783,25 @@ func IntegrityScanHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, `{"error":"ffmpeg not installed"}`, http.StatusServiceUnavailable)
 		return
 	}
-
-	// Guard: only one integrity scan at a time.
-	integrityMu.Lock()
-	if integrityActive {
-		integrityMu.Unlock()
+	if !StartIntegrityScan() {
 		http.Error(w, `{"error":"scan already running"}`, http.StatusConflict)
 		return
 	}
+	writeJSON(w, map[string]bool{"started": true})
+}
+
+// StartIntegrityScan launches a library-wide decode check (one at a time)
+// and reports whether it started. Used by the manual Needs Review button
+// AND the scheduled background pass — corrupt downloads surface in Needs
+// Review automatically instead of waiting for someone to click scan.
+func StartIntegrityScan() bool {
+	integrityMu.Lock()
+	if integrityActive {
+		integrityMu.Unlock()
+		return false
+	}
 	integrityActive = true
 	integrityMu.Unlock()
-
-	writeJSON(w, map[string]bool{"started": true})
 
 	store.SafeGo("review-integrity", func() {
 		defer func() {
@@ -1855,6 +1862,7 @@ func IntegrityScanHandler(w http.ResponseWriter, r *http.Request) {
 
 		log.Printf("[review-integrity] done: %d/%d flagged corrupt, %d skipped", corrupt, len(items), skipped)
 	})
+	return true
 }
 
 // flagTrack merges a flag into a track's existing review flags and marks it
