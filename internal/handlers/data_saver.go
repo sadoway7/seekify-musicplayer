@@ -72,7 +72,10 @@ func syncDataSaverArt() {
 	if !artcache.Available() {
 		return
 	}
-	images := filepath.Join(filepath.Dir(store.DBPath), "images")
+	// Cover writers put originals in MusicDir/images (streaming.go,
+	// custom_cover.go, musicbrainz/art.go) — reading beside the DB found a
+	// directory that never exists, so this pass prepared zero images.
+	images := filepath.Join(store.MusicDir, "images")
 	prepared := 0
 	for _, class := range []struct{ dir, name string }{
 		{images, "covers"},
