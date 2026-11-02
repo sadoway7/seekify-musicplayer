@@ -103,11 +103,12 @@ Object.assign(UI, {
     if (!this._finderTab) this._finderTab = 'search';
     if (this._downloadPollTimer) { clearInterval(this._downloadPollTimer); this._downloadPollTimer = null; }
 
-    if (Store.isGuest && (this._finderTab === 'bulk' || this._finderTab === 'downloads')) this._finderTab = 'search';
+    if (Store.isGuest && (this._finderTab === 'bulk' || this._finderTab === 'downloads' || this._finderTab === 'playlists')) this._finderTab = 'search';
     let html = '<div class="lib-sticky-header">'
       + '<div class="lib-tabs">'
       + '<button class="lib-tab' + (this._finderTab === 'search' ? ' active' : '') + '" data-finder-tab="search">Rip Search</button>'
       + (Store.isGuest ? '' : '<button class="lib-tab' + (this._finderTab === 'downloads' ? ' active' : '') + '" data-finder-tab="downloads">Downloads</button>')
+      + (Store.isGuest ? '' : '<button class="lib-tab' + (this._finderTab === 'playlists' ? ' active' : '') + '" data-finder-tab="playlists">Playlists</button>')
       + '</div>'
       + (this._finderTab === 'downloads' ? '' : '');
 
@@ -124,6 +125,25 @@ Object.assign(UI, {
         + '<span id="bulk-import-count" style="font-size:13px;color:var(--text3);margin-left:8px"></span>'
         + '</div>'
         + '<div id="bulk-import-result"></div>'
+        + '</div>';
+    } else if (this._finderTab === 'playlists') {
+      // The import/watch logic (_doPlaylistImport, _loadWatchedPlaylists)
+      // always existed but this markup was never rendered — the whole
+      // feature was unreachable from the UI.
+      html += '</div>'
+        + '<div class="bulk-import-content" style="padding:16px">'
+        + '<div class="settings-section-desc">Paste a YouTube playlist URL to import its tracks. Watch it and new videos are downloaded automatically.</div>'
+        + '<input id="playlist-url-input" class="settings-input" style="margin:12px 0" placeholder="https://www.youtube.com/playlist?list=..." autocomplete="off">'
+        + '<div class="settings-field settings-field-toggle" style="margin-bottom:12px">'
+        + '<label>Watch this playlist</label>'
+        + '<input type="checkbox" id="watch-playlist-toggle" class="settings-toggle" checked>'
+        + '</div>'
+        + '<div class="settings-actions">'
+        + '<button class="settings-btn settings-btn-primary" id="btn-import-playlist">' + Icons.download() + '<span>Import Playlist</span></button>'
+        + '</div>'
+        + '<div id="playlist-import-result"></div>'
+        + '<div class="settings-section-desc" style="margin-top:22px">Watched playlists</div>'
+        + '<div id="watched-playlists"></div>'
         + '</div>';
     } else {
       const typeLabel = { artist: 'Artists', recording: 'Songs', release: 'Albums' }[this._finderType] || 'Artists';
@@ -279,6 +299,11 @@ Object.assign(UI, {
       const msg = '<strong>' + this._esc(result.name || 'Playlist') + '</strong>: ' + total + ' tracks found' + (queued > 0 ? ', ' + queued + ' downloading' : '') + (inLib > 0 ? ', ' + inLib + ' already in library' : '');
       if (resultEl) resultEl.innerHTML = '<div class="playlist-import-success">' + msg + '</div>';
       input.value = '';
+      // "Watch this playlist" registers it for automatic refresh after the
+      // one-time import lands (the toggle was previously read but unused).
+      if (watchToggle && watchToggle.checked) {
+        try { await Api.watchPlaylist(url); } catch (e) {}
+      }
       this._loadWatchedPlaylists();
       this._pollDownloadBadge();
       this._showToast(queued > 0 ? queued + ' tracks added' : (total > 0 ? total + ' tracks imported' : 'Playlist imported'));
