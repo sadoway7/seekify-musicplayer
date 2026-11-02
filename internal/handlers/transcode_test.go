@@ -478,6 +478,9 @@ func TestCoverHandlerWebPDerivative(t *testing.T) {
 		t.Skip("ffmpeg lacks libwebp — runtime serves originals (graceful path)")
 	}
 	setupTranscodeTestDB(t)
+	// Production builds the cover cache in server.go before serving; the
+	// test harness bypasses that path, so mirror the init here.
+	store.CoverCache = make(map[string][]byte)
 	setupRealFLAC(t) // reuses the library-swap helper; source name unused
 
 	// Real JPEG cover on disk for album "album".

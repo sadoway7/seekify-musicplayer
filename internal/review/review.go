@@ -13,7 +13,6 @@ import (
 	"musicapp/internal/store"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime/debug"
 	"strconv"
@@ -852,7 +851,7 @@ func probeTrackDuration(filePath string) int {
 	if _, err := os.Stat(fullPath); err != nil {
 		return 0
 	}
-	ffprobePath, _ := exec.LookPath("ffprobe")
+	ffprobePath := downloads.FindFfprobe()
 	if ffprobePath == "" {
 		return 0
 	}

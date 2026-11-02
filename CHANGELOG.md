@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-01 — Windows fixes, round one
+
+- Several features that silently did nothing on Windows now find the tools bundled with the app: cold audio conversion for browsers that need it, YouTube cookie extraction, optimized WebP cover images, download integrity checks and duration backfill. The installer also ships ffprobe now, which those checks use.
+
 ## 2026-10-30 — Seekify for Windows
 
 - Fixed a download queue stall: after a while, queued items stopped starting. The Soulseek slot can no longer be lost when the queue is momentarily empty, so downloads keep flowing without a restart.

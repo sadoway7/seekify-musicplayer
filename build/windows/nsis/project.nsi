@@ -159,6 +159,7 @@ Section
     # so a local build without them still produces an installer).
     SetOutPath "$INSTDIR\tools"
     File /nonfatal "..\tools\ffmpeg.exe"
+    File /nonfatal "..\tools\ffprobe.exe"
     File /nonfatal "..\tools\yt-dlp.exe"
     # Bundled embedded Python with aioslsk/enrichment packages pre-installed,
     # so ripping works with no system Python. Recursive copy → $INSTDIR\tools\python.

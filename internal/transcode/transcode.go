@@ -74,22 +74,11 @@ func CachePathAt(trackID, bitrate string) string {
 	return filepath.Join(cacheDir(), trackID+"-"+bitrate+".m4a")
 }
 
-// findFfmpeg locates the ffmpeg binary (PATH first, then common install dirs).
-func findFfmpeg() string {
-	if p, err := exec.LookPath("ffmpeg"); err == nil {
-		return p
-	}
-	for _, p := range []string{
-		"/opt/homebrew/bin/ffmpeg",
-		"/usr/local/bin/ffmpeg",
-		"/usr/bin/ffmpeg",
-	} {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return ""
-}
+// findFfmpeg locates the ffmpeg binary for the foreground transcode path.
+// Delegates to downloads.FindFfmpeg so the Windows desktop install finds the
+// bundled copy (tools\ next to the exe, %APPDATA%\Seekify\bin) — this lookup
+// used to know only PATH and Unix dirs, so cold transcodes failed there.
+func findFfmpeg() string { return downloads.FindFfmpeg() }
 
 // IsReady reports whether a fresh cached transcode exists for the source
 // file. Fresh = cache mtime >= source mtime, so re-downloaded/re-tagged

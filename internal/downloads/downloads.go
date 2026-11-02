@@ -334,6 +334,17 @@ func FindFfmpeg() string {
 	}, windowsToolFallbacks("ffmpeg")...)...)
 }
 
+// FindFfprobe mirrors FindFfmpeg: the installer ships ffprobe.exe beside
+// ffmpeg.exe in tools\, so integrity checks and duration probes must look
+// in the same Windows fallback locations.
+func FindFfprobe() string {
+	return FindBinary("ffprobe", append([]string{
+		"/opt/homebrew/bin/ffprobe",
+		"/usr/local/bin/ffprobe",
+		"/usr/bin/ffprobe",
+	}, windowsToolFallbacks("ffprobe")...)...)
+}
+
 // toolFallbackPaths returns the Windows desktop tool locations in lookup
 // order: the writable copy in %APPDATA%\Seekify\bin FIRST (so yt-dlp -U
 // self-updates take effect — spec), then the installer's read-only tools
@@ -2145,7 +2156,7 @@ func DecodeCheckAudio(filePath string) (errorCount int, firstErr string) {
 }
 
 func ValidateAudioIntegrity(filePath string) (bool, string, float64) {
-	ffprobePath, _ := exec.LookPath("ffprobe")
+	ffprobePath := FindFfprobe()
 	if ffprobePath == "" {
 		return true, "", 0
 	}
@@ -2209,7 +2220,7 @@ func ValidateAudioIntegrity(filePath string) (bool, string, float64) {
 }
 
 func TagAudioFile(filePath, artist, title, album string, trackNum, trackTotal int) {
-	ffmpegPath, _ := exec.LookPath("ffmpeg")
+	ffmpegPath := FindFfmpeg()
 	if ffmpegPath == "" {
 		return
 	}
@@ -2256,7 +2267,7 @@ func SanitizeFilename(name string) string {
 }
 
 func ProbeAudioQuality(filePath string) string {
-	ffprobePath, _ := exec.LookPath("ffprobe")
+	ffprobePath := FindFfprobe()
 	if ffprobePath == "" {
 		return ""
 	}

@@ -10,7 +10,6 @@ import (
 	"musicapp/internal/hideexec"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -72,18 +71,11 @@ func Available() bool {
 	return available.val
 }
 
-// findFfmpeg locates the ffmpeg binary (PATH first, then common install dirs).
-func findFfmpeg() string {
-	if p, err := exec.LookPath("ffmpeg"); err == nil {
-		return p
-	}
-	for _, p := range []string{"/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg"} {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return ""
-}
+// findFfmpeg locates the ffmpeg binary for WebP derivative conversion.
+// Delegates to downloads.FindFfmpeg: on Windows desktop installs the bundled
+// copy lives in tools\ / %APPDATA%\Seekify\bin, which bare LookPath misses —
+// derivatives were silently off there.
+func findFfmpeg() string { return downloads.FindFfmpeg() }
 
 // artSem bounds concurrent WebP conversions. Without it, the first gallery
 // view after a deploy spawns one ffmpeg per cold cover — a hundred-process

@@ -10,7 +10,6 @@ import (
 	"musicapp/internal/store"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -126,7 +125,9 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ytdlpPath, _ := exec.LookPath("yt-dlp")
+	// FindYtDlp (not bare LookPath): the desktop installer ships yt-dlp.exe in
+	// tools\, which PATH does not contain — extraction used to 500 there.
+	ytdlpPath := downloads.FindYtDlp()
 	if ytdlpPath == "" {
 		http.Error(w, `{"error":"yt-dlp not found"}`, http.StatusInternalServerError)
 		return
