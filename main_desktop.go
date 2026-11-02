@@ -112,6 +112,10 @@ func main() {
 	gh, err := github.New(github.Config{
 		Repository:    UpdateRepository,
 		ChecksumAsset: "SHA256SUMS",
+		// Windows releases are BETA for now (user decision): include
+		// prereleases in update checks — GitHub's /releases/latest skips
+		// them otherwise. Flip this off when the beta flag is lifted.
+		Prerelease: true,
 	})
 	if err != nil {
 		log.Printf("[desktop] updater provider: %v", err)
