@@ -146,8 +146,8 @@ Object.assign(UI, {
         + '<div id="watched-playlists"></div>'
         + '</div>';
     } else {
-      const typeLabel = { artist: 'Artists', recording: 'Songs', release: 'Albums' }[this._finderType] || 'Artists';
-      const placeholderBy = { artist: 'Search by artist...', recording: 'Search by song...', release: 'Search by album...' }[this._finderType] || 'Search by artist...';
+      const typeLabel = { artist: 'Artists', recording: 'Songs', release: 'Albums', youtube: 'YouTube' }[this._finderType] || 'Artists';
+      const placeholderBy = { artist: 'Search by artist...', recording: 'Search by song...', release: 'Search by album...', youtube: 'Search YouTube...' }[this._finderType] || 'Search by artist...';
       const typeMenu = '<div class="finder-type-dropdown">'
         + '<button class="finder-type-toggle" data-finder-type-toggle aria-label="Search type" aria-haspopup="true" aria-expanded="false">'
         + '<span>' + typeLabel + '</span>' + Icons.chevronDown()
@@ -157,6 +157,7 @@ Object.assign(UI, {
         + '<button class="finder-type-option' + (this._finderType === 'recording' ? ' active' : '') + '" data-finder-type="recording" role="menuitem">Songs</button>'
         + '<button class="finder-type-option' + (this._finderType === 'release' ? ' active' : '') + '" data-finder-type="release" role="menuitem">Albums</button>'
         + (!Store.isGuest ? '<button class="finder-type-option" data-finder-type="bulk" role="menuitem">Bulk upload</button>' : '')
+        + (!Store.isGuest ? '<button class="finder-type-option' + (this._finderType === 'youtube' ? ' active' : '') + '" data-finder-type="youtube" role="menuitem">YouTube</button>' : '')
         + '</div>'
         + '</div>';
       html += '<div class="search-container finder-search-container">'
