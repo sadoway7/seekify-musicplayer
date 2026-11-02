@@ -359,9 +359,15 @@ func (d *desktopApp) showWindow() {
 	d.window.Focus()
 	if d.pendingReload {
 		// The user closed this window earlier: come back to a fresh page,
-		// not the exact mid-song state they left behind.
+		// not the exact mid-song state they left behind. The reload must
+		// wait a beat — an immediate ExecJS races the webview resuming
+		// from a hidden state and silently does nothing.
 		d.pendingReload = false
-		d.window.ExecJS("location.reload()")
+		time.AfterFunc(300*time.Millisecond, func() {
+			if d.window != nil {
+				d.window.ExecJS("location.reload()")
+			}
+		})
 	}
 }
 
