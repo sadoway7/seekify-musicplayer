@@ -255,6 +255,16 @@ func slskCleanTitle(title string) string {
 // searchSlsk runs the script in --search-only mode and returns the raw
 // candidates python prints. Respects SearchTimeout (2m).
 func searchSlsk(query string) ([]slskRawCandidate, error) {
+	// Single-session mode: the daemon answers searches from the one login.
+	if err := ensureSlskDaemon(); err == nil {
+		if cands, err := slskdSearch(query); err == nil {
+			return cands, nil
+		} else if err != errSlskDaemonUnavailable {
+			return nil, fmt.Errorf("soulseek search failed: %s", err.Error())
+		}
+	} else if err != errSlskDaemonUnavailable {
+		return nil, fmt.Errorf("soulseek search failed: %s", err.Error())
+	}
 	python := findSlsk()
 	if python == "" {
 		return nil, fmt.Errorf("Python not found")
@@ -659,6 +669,26 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 
 	ctx, cancel := context.WithTimeout(context.Background(), DownloadTimeout)
 	defer cancel()
+
+	// Single-session mode: hand the job to the daemon (one login, N
+	// concurrent transfers in that session). Falls back to the one-shot
+	// spawn below only when the daemon cannot run (missing Python/script).
+	if slskdAvailable() {
+		if err := ensureSlskDaemon(); err == nil {
+			cands := candidatesJSON
+			if dlUsername != "" && dlFilename != "" {
+				cands = `[{"username":` + strconv.Quote(dlUsername) + `,"filename":` + strconv.Quote(dlFilename) + `,"size":0}]`
+			}
+			ev, derr := slskdDownload(job, cands, destDir, workDir, "any", 0, ctx.Done())
+			if derr == nil {
+				res.Path = ev.Path
+				return res.Path, res, nil
+			}
+			slskCleanupIncomplete(destDir, preSnap)
+			return "", res, derr
+		}
+	}
+
 	cmd := hideexec.CommandContext(ctx, python, args...)
 	// H8: password via env, not argv.
 	cmd.Env = append(os.Environ(), "SLSK_PASSWORD="+pass)
