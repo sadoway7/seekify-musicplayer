@@ -3,6 +3,14 @@
 // ============================================
 Object.assign(UI, {
 
+  // Rescan the library from the Options menu. POST /api/scan is admin-gated;
+  // the scan itself is additive (new/changed files only).
+  _rescanLibrary() {
+    Api.scan()
+      .then(() => { if (UI.showToast) UI.showToast('Library rescan started'); })
+      .catch(() => { if (UI.showToast) UI.showToast('Rescan failed — are you an admin?'); });
+  },
+
   // Editable Web UI port (desktop shell only, admins). Saves to the desktop
   // .env, then restarts Seekify so the new port takes effect.
   _showWebUIPortModal() {

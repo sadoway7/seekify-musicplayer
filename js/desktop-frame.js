@@ -46,7 +46,15 @@
     // shell gets an answer — the server 404s every other caller, so this
     // never shows up in a remote user's browser.
     fetch('/api/desktop/url').then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-      if (j && j.url) window.DESKTOP_WEBUI_URL = j.url;
+      if (!j || !j.url) return;
+      window.DESKTOP_WEBUI_URL = j.url;
+      // The answer lands after the first paint, so re-render the view that
+      // shows the Web UI row (Home Options) or the Change-location button
+      // (Settings) — otherwise both stay missing until the user navigates.
+      try {
+        if (window.UI && UI.renderHome && Store.currentView === 'home') UI.renderHome();
+        else if (window.UI && UI.renderSettings && Store.currentView === 'settings') UI.renderSettings(true);
+      } catch (e) {}
     }).catch(function () {});
   });
 })();

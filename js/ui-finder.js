@@ -705,7 +705,7 @@ Object.assign(UI, {
         badge.className = 'finder-status-badge finder-in-library';
         badge.textContent = 'In Library';
         btn.replaceWith(badge);
-      } else if (this._isQueued(artist, title)) {
+      } else if (this._isQueued(btn.dataset.artist, btn.dataset.title)) {
         const badge = document.createElement('span');
         badge.className = 'finder-status-badge finder-in-queue';
         badge.textContent = 'Queued';
