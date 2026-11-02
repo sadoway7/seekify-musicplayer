@@ -22,10 +22,10 @@ import (
 	"musicapp/internal/store"
 )
 
-// slskLoginMu serializes Soulseek sessions. Each python process logs in
-// independently — multiple concurrent logins from one IP get the server to
-// reset the connection. Only one Soulseek session at a time.
-var slskLoginMu sync.Mutex
+// Soulseek sessions run in PARALLEL (user decision): each python process
+// logs in independently and the Soulseek server may reset concurrent logins
+// from one IP, but observed deployed behavior ran multiple peers at once and
+// the user accepted that trade-off. Bounded only by MaxConcurrentDownloads.
 
 // slskRawCandidate mirrors ONE candidate object printed by
 // `soulseek_dl.py --search-only` on stdout (a JSON array of these).
@@ -282,13 +282,6 @@ func searchSlsk(query string) ([]slskRawCandidate, error) {
 	if minBr := store.GetSettingInt("slsk_min_bitrate", 0); minBr > 0 {
 		args = append(args, "--min-bitrate", strconv.Itoa(minBr))
 	}
-
-	// Serialize Soulseek logins — concurrent sessions from one IP get reset by
-	// the server. Lock BEFORE starting the 2-minute clock: a search queued
-	// behind a download must not burn its whole search budget waiting on the
-	// mutex (a mutex wait isn't cancellable by ctx).
-	slskLoginMu.Lock()
-	defer slskLoginMu.Unlock()
 
 	ctx, cancel := context.WithTimeout(context.Background(), SearchTimeout)
 	defer cancel()
@@ -658,23 +651,12 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 		args = append(args, "--dl-candidates", candidatesJSON)
 	}
 
-	// Serialize Soulseek logins — concurrent sessions from one IP get reset by the server.
-	slskLoginMu.Lock()
-	defer slskLoginMu.Unlock()
-
-	// Honest stage while parked: logins are global, so this job may wait
-	// behind others. The first PROGRESS line overwrites it once bytes flow.
-	store.DB.Exec("UPDATE download_jobs SET progress_stage=? WHERE id=?", "Queued behind another download", job.ID)
-
-	// H2: snapshot destDir before download so we can clean new files on failure.
-	// Must be taken AFTER acquiring slskLoginMu: in a bulk rip multiple jobs share
-	// destDir, and a snapshot taken while waiting for the lock goes stale — files
-	// a sibling job completed meanwhile would be treated as "new" and deleted by
-	// our failure cleanup.
+	// H2: snapshot destDir before download so we can clean new files on
+	// failure. Must be taken before the transfer starts: in a bulk rip
+	// multiple jobs share destDir, and a late snapshot would treat files a
+	// sibling job completed meanwhile as "new" and delete them on failure.
 	preSnap := dirSnapshot(destDir)
 
-	// Start the timeout clock only after the lock: it used to include the
-	// queue wait, so parked jobs died seconds into their real transfer.
 	ctx, cancel := context.WithTimeout(context.Background(), DownloadTimeout)
 	defer cancel()
 	cmd := hideexec.CommandContext(ctx, python, args...)

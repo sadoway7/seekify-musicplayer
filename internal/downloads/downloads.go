@@ -953,34 +953,16 @@ func ProcessDownloadQueue() {
 
 		// Try to acquire a concurrency slot. Non-blocking: if all slots are
 		// busy, return and let the watchdog re-trigger when a slot frees.
+		// Soulseek jobs are NOT specially gated: they run in parallel like
+		// everything else (user decision), bounded by these same slots.
 		if !tryAcquireSlot() {
 			return
 		}
 
-		// Soulseek modes run one job at a time (see slskTurn): if a Soulseek
-		// job is already running, stop here — finishing jobs re-trigger the
-		// queue, so nothing is lost, just honest ordering.
-		slskGated := func() bool {
-			switch getDownloadSource() {
-			case "soulseek", "soulseek_preferred":
-				return true
-			}
-			return false
-		}()
-		if slskGated && !tryClaimSlskTurn() {
-			releaseSlot()
-			return
-		}
-
-		// Find a queued job and atomically claim it. Every exit below this
-		// point holds the Soulseek turn and must release it too — leaking it
-		// rejects every future Soulseek job until restart.
+		// Find a queued job and atomically claim it.
 		jobs, err := DbGetQueuedJobs()
 		if err != nil || len(jobs) == 0 {
 			releaseSlot()
-			if slskGated {
-				releaseSlskTurn()
-			}
 			return
 		}
 
@@ -988,30 +970,20 @@ func ProcessDownloadQueue() {
 		res, err := store.DB.Exec(`UPDATE download_jobs SET status='searching' WHERE id=? AND status='queued'`, job.ID)
 		if err != nil {
 			releaseSlot()
-			if slskGated {
-				releaseSlskTurn()
-			}
 			return
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
-			// Someone else claimed it — release both and loop to try next.
+			// Someone else claimed it — release the slot and loop.
 			releaseSlot()
-			if slskGated {
-				releaseSlskTurn()
-			}
 			continue
 		}
 
 		// Process this job in a goroutine. Defers run LIFO: the queue
-		// re-kick is registered first so it fires LAST — after the turn and
-		// slot are released. Otherwise the next runner loses the turn CAS
-		// and the queue waits on the watchdog instead of starting.
-		go func(j *DownloadJob, gated bool) {
+		// re-kick is registered first so it fires LAST — after the slot is
+		// released — so the next runner sees a free slot immediately.
+		go func(j *DownloadJob) {
 			defer store.SafeGo("process-queue", func() { ProcessDownloadQueue() })
 			defer releaseSlot()
-			if gated {
-				defer releaseSlskTurn()
-			}
 			defer func() {
 				if r := recover(); r != nil {
 					log.Printf("[download] PANIC in ProcessSingleDownload for %s: %v", j.ID, r)
@@ -1022,7 +994,7 @@ func ProcessDownloadQueue() {
 				}
 			}()
 			ProcessSingleDownload(j)
-		}(job, slskGated)
+		}(job)
 
 		time.Sleep(100 * time.Millisecond)
 	}
