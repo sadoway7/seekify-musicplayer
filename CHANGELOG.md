@@ -2,6 +2,7 @@
 
 ## 2026-11-01 — Windows fixes, round one
 
+- Windows releases are BETA for now: they come from the windows-desktop branch, are published on GitHub Releases as prereleases, and update themselves within the beta channel until the Windows version is stable. Once stable, a test branch will verify merging back into main.
 - Corrupt downloads are now caught automatically: about 10 minutes after startup (and daily after that) Seekify decode-checks every track and flags broken files in Needs Review, instead of waiting for a manual scan.
 - Several features that silently did nothing on Windows now find the tools bundled with the app: cold audio conversion for browsers that need it, YouTube cookie extraction, optimized WebP cover images, download integrity checks and duration backfill. The installer also ships ffprobe now, which those checks use.
 
