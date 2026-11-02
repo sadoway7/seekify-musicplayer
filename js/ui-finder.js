@@ -239,10 +239,6 @@ Object.assign(UI, {
 
     if (this._finderQuery) {
       this._renderFinderResults();
-      // Artist search results: fetch real portraits for rows still showing
-      // the placeholder. Must run AFTER results render — the earlier call
-      // site scanned the DOM before any rows existed, so nothing was found.
-      this._fetchArtistArt();
     }
 
     this._clearPollTimers();
@@ -1008,6 +1004,11 @@ Object.assign(UI, {
     container.innerHTML = html;
     this._fadeIn(container);
     this._bindFinderResults();
+    // Artist search results: fetch real portraits for rows still showing
+    // the placeholder. Must run here — after the rows exist in the DOM.
+    // The previous call sites ran before this, matched nothing, and the
+    // whole feature silently did nothing.
+    this._fetchArtistArt();
   },
 
   _bindFinderResults() {
