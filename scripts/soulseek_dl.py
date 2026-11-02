@@ -523,7 +523,7 @@ def build_argparser(test_mode: bool = False) -> argparse.ArgumentParser:
     p.add_argument("--username", required=True, help="Soulseek username")
     p.add_argument("--password", default=None, help="Soulseek password (or set SLSK_PASSWORD env var; env var preferred so it doesn't show in ps)")
     p.add_argument("--share", required=True, help="Directory to share (must exist/be shareable)")
-    required = not test_mode
+    required = not (test_mode or "--daemon" in sys.argv)
     p.add_argument("--query", required=required, help='Search query, e.g. "Artist - Title"')
     p.add_argument("--out", required=required, help="Output directory for downloaded files")
     p.add_argument("--work", default=None, help="Work directory for in-progress transfers (moved to --out after validation)")
@@ -536,7 +536,96 @@ def build_argparser(test_mode: bool = False) -> argparse.ArgumentParser:
     p.add_argument("--format", choices=["flac", "mp3", "any"], default="any", help="Preferred format filter for auto-pick (default any)")
     p.add_argument("--timeout", type=int, default=None, help="Overall timeout in seconds (overrides defaults)")
     p.add_argument("--test", action="store_true", help="Login-only smoke test (no search/download)")
+    p.add_argument("--daemon", action="store_true", help="Persistent session: one login, JSON-lines protocol on stdin (search/download/cancel), events on stdout")
+    p.add_argument("--concurrency", type=int, default=3, help="Daemon mode: max simultaneous downloads in the one session")
     return p
+
+
+async def run_daemon(args) -> int:
+    """Single-session mode (the fix for per-track login churn): ONE client,
+    logged in once, handles search/download/cancel actions from stdin JSON
+    lines and emits JSON events on stdout. Concurrent downloads run as
+    asyncio tasks against aioslsk's transfer manager — real parallelism
+    inside one login, no per-track processes, no slsknet login resets."""
+    import asyncio as _asyncio
+
+    os.makedirs(args.share, exist_ok=True)
+    try:
+        clean_corrupt_shares(args.share)
+    except Exception:
+        pass
+
+    client = build_client(args)
+    try:
+        await client.start()
+        await client.login()
+    except Exception as e:
+        emit_error(f"auth/network: {e}")
+        return 3
+
+    emit({"event": "ready", "username": args.username})
+    tasks = {}
+
+    async def run_job(job_id: str, line: dict):
+        try:
+            action = line.get("action")
+            if action == "search":
+                items = await gather_search(client, line.get("query", ""))
+                emit({"id": job_id, "event": "results", "payload": items})
+            elif action == "download":
+                job_args = argparse.Namespace(**vars(args))
+                job_args.out = line.get("out") or args.out
+                job_args.work = line.get("work")
+                job_args.format = line.get("format", "any")
+                job_args.min_bitrate = int(line.get("min_bitrate", 0) or 0)
+                candidates = line.get("candidates") or []
+                if not candidates:
+                    # No Go-side candidates: search and auto-pick here.
+                    items = await gather_search(client, line.get("query", ""))
+                    candidates = items
+                chosen = pick_candidate(candidates, job_args.format, job_args.min_bitrate)
+                if chosen is None:
+                    emit({"id": job_id, "event": "error", "message": "no suitable candidate"})
+                    return
+                rc = await do_download(client, chosen, job_args)
+                if rc == 0:
+                    emit({"id": job_id, "event": "done", "path": chosen.get("path", "")})
+                else:
+                    emit({"id": job_id, "event": "error", "message": chosen.get("_error", "download failed")})
+            elif action == "cancel":
+                emit({"id": job_id, "event": "error", "message": "cancelled"})
+        except Exception as e:
+            emit({"id": job_id, "event": "error", "message": str(e)})
+
+    loop = _asyncio.get_event_loop()
+    while True:
+        line = await loop.run_in_executor(None, sys.stdin.readline)
+        if not line:
+            break  # stdin closed: parent is shutting us down
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        job_id = str(msg.get("id", ""))
+        if msg.get("action") == "ping":
+            emit({"id": job_id, "event": "pong"})
+            continue
+        if len(tasks) >= max(1, int(args.concurrency)):
+            emit({"id": job_id, "event": "error", "message": "busy: concurrency cap reached"})
+            continue
+        tasks[job_id] = _asyncio.create_task(run_job(job_id, msg))
+        tasks[job_id].add_done_callback(lambda t, k=job_id: tasks.pop(k, None))
+    # stdin closed — stop in-flight work cleanly
+    for t in list(tasks.values()):
+        t.cancel()
+    try:
+        await client.stop()
+    except Exception:
+        pass
+    return 0
 
 
 def main() -> None:
@@ -560,7 +649,18 @@ def main() -> None:
     else:
         timeout = 600.0
 
-    coro = run_test(args) if args.test else run(args)
+    if args.daemon:
+        coro = run_daemon(args)
+    else:
+        coro = run_test(args) if args.test else run(args)
+
+    if args.daemon:
+        # Long-lived: no overall timeout; per-action budgets live in the helpers.
+        try:
+            rc = asyncio.run(coro)
+        except KeyboardInterrupt:
+            rc = 0
+        return rc
 
     # Clean corrupt share files before connecting — a single bad FLAC crashes
     # aioslsk's mutagen scanner and prevents login entirely.
