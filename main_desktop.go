@@ -40,9 +40,12 @@ type desktopApp struct {
 	srv            *http.Server
 	errCh          <-chan error
 	port           string
-	startHidden    bool // autostart: stay in tray until the user opens us
-	pendingShow    bool // tray clicked before the window existed
+	startHidden    bool  // autostart: stay in tray until the user opens us
+	pendingShow    bool  // tray clicked before the window existed
 	creatingWindow int32 // atomic: one window creator at a time
+
+	pendingReload     bool // reopened window starts fresh after a close-to-tray
+	shutdownRequested bool // tray Shutdown / restart: ShouldQuit returns true
 }
 
 func main() {
@@ -79,6 +82,10 @@ func main() {
 
 	opts := application.Options{
 		Name: "Seekify",
+		// Closing the last window must NOT quit the app: the server keeps
+		// running headless behind the tray icon. Only an explicit Shutdown
+		// (tray menu, or a restart relaunch) sets shutdownRequested.
+		ShouldQuit: func() bool { return d.shutdownRequested },
 		SingleInstance: &application.SingleInstanceOptions{
 			UniqueID: "ca.sadoway.seekify",
 			OnSecondInstanceLaunch: func(_ application.SecondInstanceData) {
@@ -254,14 +261,26 @@ func mustCwd() string {
 	return wd
 }
 
+// pauseLocalAudio stops playback in THIS window's WebView before hiding it,
+// so closing doesn't leave the local app playing to nobody. Remote clients
+// (phones, browsers) are untouched — each manages its own. The guard must be
+// `typeof Player`: app globals are top-level consts, invisible on window.
+func (d *desktopApp) pauseLocalAudio() {
+	if d.window != nil {
+		d.window.ExecJS("if(typeof Player!=='undefined'&&Player.pause)try{Player.pause()}catch(e){}")
+	}
+}
+
 func (d *desktopApp) setupCloseToTray() {
-	// X button CLOSES the window for real — music dies with it (the window
-	// is just a viewer into the running server; the user was explicit about
-	// this). The server keeps running behind the tray icon; "Shutdown
-	// Server" in the tray is the real exit. showWindow() recreates a fresh
-	// viewer window on demand.
+	// X hides the window to the tray; the server keeps running. Music is
+	// paused first (destroying the window instead fought Wails' own
+	// quit-when-last-window-closes behavior and killed the whole app).
+	// "Shutdown Server" in the tray is the real exit.
 	d.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
-		d.window = nil
+		d.pauseLocalAudio()
+		event.Cancel()
+		d.window.Hide()
+		d.pendingReload = true // reopened window starts fresh
 	})
 }
 
@@ -318,7 +337,10 @@ func (d *desktopApp) setupTray() {
 	// Shutdown, and the sync call was the one path that failed to relaunch
 	// in the field (the async HTTP path provably works).
 	menu.Add("Restart Server").OnClick(func(*application.Context) { go d.restartServer() })
-	menu.Add("Shutdown Server").OnClick(func(*application.Context) { d.app.Quit() })
+	menu.Add("Shutdown Server").OnClick(func(*application.Context) {
+		d.shutdownRequested = true
+		d.app.Quit()
+	})
 	menu.Update()
 	tray.SetMenu(menu)
 
@@ -327,18 +349,20 @@ func (d *desktopApp) setupTray() {
 
 func (d *desktopApp) showWindow() {
 	if d.window == nil {
-		// No window: either the server is still starting (boot) or the
-		// user closed the viewer. Either way the ready-poll recreates a
-		// fresh window — instantly when the server is already up.
-		if d.startHidden {
-			d.pendingShow = true // created hidden; show right after
-		}
-		go d.waitServerReadyThenCreateWindow()
+		// Server still starting — remember the request; the window shows
+		// itself as soon as it exists (unless --hidden).
+		d.pendingShow = true
 		return
 	}
 	d.window.Restore()
 	d.window.Show()
 	d.window.Focus()
+	if d.pendingReload {
+		// The user closed this window earlier: come back to a fresh page,
+		// not the exact mid-song state they left behind.
+		d.pendingReload = false
+		d.window.ExecJS("location.reload()")
+	}
 }
 
 // waitServerReadyThenCreateWindow polls until THIS server answers 200 on /,
@@ -380,10 +404,10 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 	}
 
 	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:     "main",
-		Title:    "Seekify",
-		Width:    1280,
-		Height:   800,
+		Name:   "main",
+		Title:  "Seekify",
+		Width:  1280,
+		Height: 800,
 		// Small minimums on purpose: below 768 CSS px the SPA switches to
 		// its phone layout, so a narrow window is a supported way to use
 		// Seekify.
@@ -408,9 +432,13 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
 	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
 	handlers.WindowCloseFunc = func() {
+		// Same semantics as the title-bar X: pause local audio, hide to
+		// tray, mark the session for a fresh reload on reopen.
+		d.pauseLocalAudio()
 		if d.window != nil {
-			d.window.Close() // real close — music dies with the window
+			d.window.Hide()
 		}
+		d.pendingReload = true
 	}
 	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
 	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
@@ -437,6 +465,8 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 // the new process starts clean instead of bouncing back as a "second
 // instance".
 func (d *desktopApp) restartServer() {
+	// A restart is an explicit exit: ShouldQuit must allow it.
+	d.shutdownRequested = true
 	if d.srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
