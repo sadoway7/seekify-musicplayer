@@ -27,6 +27,7 @@ Object.assign(UI, {
       + '<div style="padding:0 20px 8px;font-size:14px;color:var(--text-secondary,#aaa);line-height:1.6">'
       + 'Soulseek downloads need a username and password.<br>'
       + 'Save one and rips use Soulseek first, YouTube second.<br>'
+      + 'No account yet? Register a free one at <strong>soulseek.net</strong>, then enter it here.<br>'
       + '<span style="font-size:12px;opacity:.75">Prefer YouTube only? Add cookies in Settings → Downloads.</span>'
       + '</div>'
       + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
