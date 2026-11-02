@@ -21,7 +21,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"syscall"
 	"time"
 
@@ -168,7 +167,10 @@ func (d *desktopApp) ServiceStartup(_ context.Context, _ application.ServiceOpti
 		// Port already taken is almost always a zombie Seekify from an
 		// earlier version still serving (possibly 404s). Kill the other
 		// instances (never ourselves) and try once more before giving up.
-		if strings.Contains(err.Error(), "bind: address already in use") && runtime.GOOS == "windows" {
+		// runServer now binds synchronously, so the error actually arrives
+		// here (it used to vanish down errCh); errors.Is matches the
+		// Windows errno (WSAEADDRINUSE), not the Linux error text.
+		if errors.Is(err, syscall.EADDRINUSE) && runtime.GOOS == "windows" {
 			pid := os.Getpid()
 			script := fmt.Sprintf(`Get-Process seekify -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne %d } | Stop-Process -Force`, pid)
 			kill := exec.Command("powershell", "-NoProfile", "-Command", script)

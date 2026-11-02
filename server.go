@@ -17,6 +17,7 @@ import (
 	"musicapp/internal/store"
 	"musicapp/internal/transcode"
 	"musicapp/internal/watched"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -24,6 +25,7 @@ import (
 	"runtime/debug"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -118,6 +120,15 @@ func gzipMiddleware(next http.Handler) http.Handler {
 // error for pre-listen failures (bad MUSIC_DIR etc.) — the CLI Fatalf's on
 // it like it always did; the desktop shows it in a dialog instead of dying
 // silently.
+// dirFlag is registered at package scope: re-registering flags on a second
+// runServer call (desktop port-conflict retry) panics with "flag redefined".
+var dirFlag = flag.String("dir", "", "Path to music directory")
+
+// startBackgroundOnce guards watcher/watchdog/scheduler startup so a second
+// runServer call (desktop port-conflict retry) never double-starts them —
+// the first set is still running.
+var startBackgroundOnce sync.Once
+
 func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	// Load .env first so every env-based knob (MUSIC_DIR, PORT, ...) sees it.
 	// Real env vars still win; missing file is a silent no-op.
@@ -127,7 +138,6 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	logBuf := store.InitLogCapture()
 	log.SetOutput(io.MultiWriter(os.Stderr, logBuf))
 
-	dirFlag := flag.String("dir", "", "Path to music directory")
 	flag.Parse()
 
 	store.MusicDir = *dirFlag
@@ -364,95 +374,95 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		handlers.SyncDataSaverAssets()
 	})
 
-	runWorker := func(name string, body func()) {
-		store.SafeGo(name, func() {
-			store.WorkerStart(name)
-			defer store.WorkerDone(name, nil)
-			body()
-		})
-	}
-	runWorker("cover-fetch", func() { musicbrainz.FetchMissingCovers() })
-	runWorker("artist-art-fetch", func() { musicbrainz.FetchMissingArtistArt() })
-	go scanner.StartWatcher()
-	go watched.StartWatchScheduler()
-	go downloads.DownloadWatchdog()
-	go review.StartReviewScheduler()
-
-	// Confess in the logs whether art WebP derivatives will be produced on
-	// this deployment (needs an ffmpeg with libwebp; otherwise originals are
-	// served and this feature is a silent no-op).
-	log.Printf("[artcache] WebP derivatives: %v", artcache.Available())
-
-	// Daily art refresh: the startup fetch is one-shot, and a transient
-	// failure at boot (or art enabled later) previously left placeholders
-	// until the next restart or manual trigger. Both fetchers have their own
-	// overlap guards, so an early run just coalesces.
-	go func() {
-		t := time.NewTicker(24 * time.Hour)
-		for range t.C {
-			if store.GetSettingBool("cover_fetch_enabled", true) {
-				runWorker("cover-fetch", func() { musicbrainz.FetchMissingCovers() })
-			}
-			if store.GetSettingBool("artist_art_fetch_enabled", true) {
-				runWorker("artist-art-fetch", func() { musicbrainz.FetchMissingArtistArt() })
-			}
-		}
-	}()
-
-	// Cleanup owns its schedule — it previously piggybacked on the watcher
-	// tick, so disabling the watcher silently stopped cleanup too.
-	go func() {
-		t := time.NewTicker(5 * time.Minute)
-		for range t.C {
-			store.SafeGo("cleanup-tick", func() {
-				store.WorkerStart("cleanup")
-				defer store.WorkerDone("cleanup", nil)
-				scanner.PruneMissingTracks()
-				scanner.PruneSharedDirTracks()
-				scanner.PruneTruncatedTracks()
-				store.DedupTracks()
+	// A second runServer call (desktop port-conflict retry) must not
+	// double-start the watcher, watchdog, schedulers and tickers —
+	// the first set is still running (see startBackgroundOnce).
+	startBackgroundOnce.Do(func() {
+		runWorker := func(name string, body func()) {
+			store.SafeGo(name, func() {
+				store.WorkerStart(name)
+				defer store.WorkerDone(name, nil)
+				body()
 			})
 		}
-	}()
+		runWorker("cover-fetch", func() { musicbrainz.FetchMissingCovers() })
+		runWorker("artist-art-fetch", func() { musicbrainz.FetchMissingArtistArt() })
+		go scanner.StartWatcher()
+		go watched.StartWatchScheduler()
+		go downloads.DownloadWatchdog()
+		go review.StartReviewScheduler()
 
-	// Transcode cache: purge stale/oversized entries every 30 minutes. The
-	// cache lives in data/transcode/ and is keyed by track ID + source mtime,
-	// so re-downloaded files invalidate their entry automatically.
-	go func() {
-		t := time.NewTicker(30 * time.Minute)
-		for range t.C {
-			store.SafeGo("transcode-prune", func() { transcode.PruneCache() })
-		}
-	}()
+		// Confess in the logs whether art WebP derivatives will be produced on
+		// this deployment (needs an ffmpeg with libwebp; otherwise originals are
+		// served and this feature is a silent no-op).
+		log.Printf("[artcache] WebP derivatives: %v", artcache.Available())
 
-	// Data Saver preparation: one slow background pass on a configurable
-	// interval keeps every track's compact audio copy and every image's WebP
-	// derivative ready and removes copies whose track was deleted. Never runs
-	// in the boot chain above (the library must be loaded before orphan
-	// removal is safe). The interval setting is re-read each cycle, so a new
-	// value applies after the current sleep.
-	go func() {
-		for {
-			hours := 6
-			if n, err := strconv.Atoi(store.GetSetting("data_saver_interval_hours", "6")); err == nil && n >= 1 {
-				hours = n
+		// Daily art refresh: the startup fetch is one-shot, and a transient
+		// failure at boot (or art enabled later) previously left placeholders
+		// until the next restart or manual trigger. Both fetchers have their own
+		// overlap guards, so an early run just coalesces.
+		go func() {
+			t := time.NewTicker(24 * time.Hour)
+			for range t.C {
+				if store.GetSettingBool("cover_fetch_enabled", true) {
+					runWorker("cover-fetch", func() { musicbrainz.FetchMissingCovers() })
+				}
+				if store.GetSettingBool("artist_art_fetch_enabled", true) {
+					runWorker("artist-art-fetch", func() { musicbrainz.FetchMissingArtistArt() })
+				}
 			}
-			time.Sleep(time.Duration(hours) * time.Hour)
-			store.SafeGo("data-saver-tick", func() {
-				handlers.SyncDataSaverAssets()
-				transcode.RemoveOrphanCopies()
-			})
-		}
-	}()
+		}()
+
+		// Cleanup owns its schedule — it previously piggybacked on the watcher
+		// tick, so disabling the watcher silently stopped cleanup too.
+		go func() {
+			t := time.NewTicker(5 * time.Minute)
+			for range t.C {
+				store.SafeGo("cleanup-tick", func() {
+					store.WorkerStart("cleanup")
+					defer store.WorkerDone("cleanup", nil)
+					scanner.PruneMissingTracks()
+					scanner.PruneSharedDirTracks()
+					scanner.PruneTruncatedTracks()
+					store.DedupTracks()
+				})
+			}
+		}()
+
+		// Transcode cache: purge stale/oversized entries every 30 minutes. The
+		// cache lives in data/transcode/ and is keyed by track ID + source mtime,
+		// so re-downloaded files invalidate their entry automatically.
+		go func() {
+			t := time.NewTicker(30 * time.Minute)
+			for range t.C {
+				store.SafeGo("transcode-prune", func() { transcode.PruneCache() })
+			}
+		}()
+
+		// Data Saver preparation: one slow background pass on a configurable
+		// interval keeps every track's compact audio copy and every image's WebP
+		// derivative ready and removes copies whose track was deleted. Never runs
+		// in the boot chain above (the library must be loaded before orphan
+		// removal is safe). The interval setting is re-read each cycle, so a new
+		// value applies after the current sleep.
+		go func() {
+			for {
+				hours := 6
+				if n, err := strconv.Atoi(store.GetSetting("data_saver_interval_hours", "6")); err == nil && n >= 1 {
+					hours = n
+				}
+				time.Sleep(time.Duration(hours) * time.Hour)
+				store.SafeGo("data-saver-tick", func() {
+					handlers.SyncDataSaverAssets()
+					transcode.RemoveOrphanCopies()
+				})
+			}
+		}()
+	})
 
 	mux := http.NewServeMux()
 
 	registerRoutes(mux)
-
-	// Dev-only waveform playground (no auth; serves a static page).
-	mux.HandleFunc("/waveform-test", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "waveform-test.html")
-	})
 
 	var handler http.Handler = mux
 	handler = auth.SessionLoad(handler)
@@ -503,6 +513,13 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		IdleTimeout:       120 * time.Second,
 	}
 	errCh := make(chan error, 1)
-	go func() { errCh <- srv.ListenAndServe() }()
+	// Bind synchronously so "port already in use" reaches the caller as a
+	// return error — the desktop's zombie-kill retry depends on seeing it
+	// (async ListenAndServe sent it down errCh where nothing could retry).
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return nil, nil, fmt.Errorf("could not listen on %s: %w", addr, err)
+	}
+	go func() { errCh <- srv.Serve(ln) }()
 	return srv, errCh, nil
 }
