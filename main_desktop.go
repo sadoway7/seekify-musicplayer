@@ -123,6 +123,13 @@ func main() {
 	}); err != nil {
 		log.Printf("[desktop] updater init: %v", err)
 	} else {
+		// First update check right away — CheckInterval only fires AFTER the
+		// interval, so without this a daily user (20 min/day sessions) would
+		// never see an update notice. Stages in the background; the
+		// EventUpdateReady handler below asks before restarting.
+		go func() {
+			_ = app.Updater.CheckAndInstall(context.Background())
+		}()
 		// Update staged in the background → ask before restarting.
 		app.Event.On(updater.EventUpdateReady, func(*application.CustomEvent) {
 			q := app.Dialog.Question().
