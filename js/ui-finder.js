@@ -160,10 +160,6 @@ Object.assign(UI, {
 
     this.els.content.innerHTML = html;
 
-    // Artist search results: fetch real portraits for artists still showing
-    // the placeholder (one Deezer lookup per artist, cached server-side).
-    this._fetchArtistArt();
-
     // Admin onboarding: prompt for a Soulseek username on first search visit.
     if (this._finderTab === 'search') this._maybePromptSoulseek();
 
@@ -243,6 +239,10 @@ Object.assign(UI, {
 
     if (this._finderQuery) {
       this._renderFinderResults();
+      // Artist search results: fetch real portraits for rows still showing
+      // the placeholder. Must run AFTER results render — the earlier call
+      // site scanned the DOM before any rows existed, so nothing was found.
+      this._fetchArtistArt();
     }
 
     this._clearPollTimers();
