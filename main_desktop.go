@@ -21,6 +21,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -34,13 +35,14 @@ import (
 var trayIcon []byte
 
 type desktopApp struct {
-	app         *application.App
-	window      *application.WebviewWindow
-	srv         *http.Server
-	errCh       <-chan error
-	port        string
-	startHidden bool // autostart: stay in tray until the user opens us
-	pendingShow bool // tray clicked before the window existed
+	app            *application.App
+	window         *application.WebviewWindow
+	srv            *http.Server
+	errCh          <-chan error
+	port           string
+	startHidden    bool // autostart: stay in tray until the user opens us
+	pendingShow    bool // tray clicked before the window existed
+	creatingWindow int32 // atomic: one window creator at a time
 }
 
 func main() {
@@ -252,24 +254,14 @@ func mustCwd() string {
 	return wd
 }
 
-// pauseLocalAudio stops playback in THIS window's WebView before hiding it,
-// so closing to the tray doesn't leave the local app playing to nobody.
-// Remote clients (phones, browsers) are untouched — each manages its own.
-func (d *desktopApp) pauseLocalAudio() {
-	if d.window != nil {
-		d.window.ExecJS("if(window.Player&&Player.pause)try{Player.pause()}catch(e){}")
-	}
-}
-
 func (d *desktopApp) setupCloseToTray() {
-	// X button hides to tray; "Shutdown Server" is the real exit.
+	// X button CLOSES the window for real — music dies with it (the window
+	// is just a viewer into the running server; the user was explicit about
+	// this). The server keeps running behind the tray icon; "Shutdown
+	// Server" in the tray is the real exit. showWindow() recreates a fresh
+	// viewer window on demand.
 	d.window.RegisterHook(events.Common.WindowClosing, func(event *application.WindowEvent) {
-		event.Cancel()
-		d.pauseLocalAudio()
-		// Give the injected pause script a beat to execute before hiding —
-		// an immediate Hide() can beat the async ExecJS, leaving audio running
-		// in a hidden window. 150ms is invisible in practice.
-		time.AfterFunc(150*time.Millisecond, func() { d.window.Hide() })
+		d.window = nil
 	})
 }
 
@@ -335,9 +327,13 @@ func (d *desktopApp) setupTray() {
 
 func (d *desktopApp) showWindow() {
 	if d.window == nil {
-		// Server still starting — remember the request; the window shows
-		// itself as soon as it exists (unless --hidden).
-		d.pendingShow = true
+		// No window: either the server is still starting (boot) or the
+		// user closed the viewer. Either way the ready-poll recreates a
+		// fresh window — instantly when the server is already up.
+		if d.startHidden {
+			d.pendingShow = true // created hidden; show right after
+		}
+		go d.waitServerReadyThenCreateWindow()
 		return
 	}
 	d.window.Restore()
@@ -350,6 +346,17 @@ func (d *desktopApp) showWindow() {
 // before the server listens left it on WebView2's connection-error page
 // (which never retries) — the original "black 404 window".
 func (d *desktopApp) waitServerReadyThenCreateWindow() {
+	// One creator at a time: tray Open and second-instance launch can both
+	// land here, and two windows named "main" would fight over the mutex
+	// profile. Losers just return — the winner's window serves everyone.
+	if !atomic.CompareAndSwapInt32(&d.creatingWindow, 0, 1) {
+		return
+	}
+	defer atomic.StoreInt32(&d.creatingWindow, 0)
+	if d.window != nil {
+		d.showWindow()
+		return
+	}
 	url := "http://localhost:" + d.port + "/"
 	deadline := time.Now().Add(30 * time.Second)
 	ready := false
@@ -401,8 +408,9 @@ func (d *desktopApp) waitServerReadyThenCreateWindow() {
 	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
 	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
 	handlers.WindowCloseFunc = func() {
-		d.pauseLocalAudio() // closing the window must silence the local player
-		d.window.Hide()
+		if d.window != nil {
+			d.window.Close() // real close — music dies with the window
+		}
 	}
 	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
 	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.

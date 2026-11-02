@@ -31,12 +31,14 @@
     }
     bar.querySelector('.dt-min').addEventListener('click', function () { act('minimize'); });
     bar.querySelector('.dt-max').addEventListener('click', function () { act('maximize'); });
-    // Close = hide to tray; the server keeps running. Real exit lives in
-    // the tray menu ("Shutdown Server").
+    // Close = real window close; the server keeps running in the tray.
+    // Real exit lives in the tray menu ("Shutdown Server").
     bar.querySelector('.dt-close').addEventListener('click', function () {
       // Pause in-page BEFORE asking the shell to hide: the Go-side ExecJS
       // pause races with Hide() and may not land once the window is gone.
-      try { if (window.Player && Player.pause) Player.pause(); } catch (e) {}
+      // NOTE: window.Player is undefined — app globals are top-level consts,
+      // not window properties. The old window.Player guard never fired.
+      try { if (typeof Player !== 'undefined' && Player.pause) Player.pause(); } catch (e) {}
       act('close');
     });
 
