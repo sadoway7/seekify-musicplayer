@@ -11,6 +11,7 @@
 - The window only appears once the app is actually serving — no more black or 404 windows at startup — and a leftover old Seekify process is closed automatically.
 - Helper programs (ffmpeg, yt-dlp, python) no longer flash terminal windows while the app runs in the background.
 - Update checks are silent in the background; the tray's "Check for Updates…" reports clearly, and downloaded updates ask before restarting.
+- If "Restart now" cannot apply a downloaded update, Seekify now says why and points to the installer instead of closing the prompt and doing nothing.
 - The app's version is shown in Settings → About on every client.
 - The installer bundles ffmpeg and yt-dlp, so YouTube ripping works out of the box; the app also updates itself from GitHub.
 - The app interface is now built into the program itself, so the window works no matter where the app runs from.

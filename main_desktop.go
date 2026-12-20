@@ -108,13 +108,29 @@ func main() {
 	}); err != nil {
 		log.Printf("[desktop] updater init: %v", err)
 	} else {
+		// Background checks are silent on screen but not in the log: a
+		// failed check, download or verify is otherwise invisible.
+		app.Event.On(updater.EventError, func(e *application.CustomEvent) {
+			log.Printf("[desktop] updater: %v", e.Data)
+		})
 		// Update staged in the background → ask before restarting.
 		app.Event.On(updater.EventUpdateReady, func(*application.CustomEvent) {
+			log.Printf("[desktop] updater: update staged (running %s)", Version)
 			q := app.Dialog.Question().
 				SetTitle("Seekify update ready").
 				SetMessage("An update has been downloaded. Restart Seekify now to apply it?")
 			yes := q.AddButton("Restart now")
-			yes.OnClick(func() { _ = app.Updater.Restart(context.Background()) })
+			yes.OnClick(func() {
+				// This error used to be discarded: the dialog closed, nothing
+				// restarted, and the same prompt came back on the next check.
+				if err := app.Updater.Restart(context.Background()); err != nil {
+					log.Printf("[desktop] updater: restart into update failed: %v", err)
+					app.Dialog.Error().SetTitle("Update not applied").
+						SetMessage("Seekify could not restart into the downloaded update.\n\n" + err.Error() +
+							"\n\nTo update now, download Seekify-Setup.exe from\nhttps://github.com/" + UpdateRepository + "/releases").
+						Show()
+				}
+			})
 			cancel := q.AddButton("Later")
 			cancel.OnClick(func() {})
 			q.SetCancelButton(cancel)
