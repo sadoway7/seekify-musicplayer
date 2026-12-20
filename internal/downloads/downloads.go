@@ -9,6 +9,7 @@ import (
 	"log"
 	"math"
 	"math/rand"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/models"
 	"musicapp/internal/musicbrainz"
 	"musicapp/internal/scanner"
@@ -352,9 +353,9 @@ func NicedFfmpegCommandContext(ctx context.Context, args ...string) *exec.Cmd {
 		return nil
 	}
 	if runtime.GOOS == "windows" {
-		return exec.CommandContext(ctx, ffmpeg, args...)
+		return hideexec.CommandContext(ctx, ffmpeg, args...)
 	}
-	return exec.CommandContext(ctx, "nice", append([]string{"-n", "19", ffmpeg}, args...)...)
+	return hideexec.CommandContext(ctx, "nice", append([]string{"-n", "19", ffmpeg}, args...)...)
 }
 
 // YtCommonArgs returns yt-dlp flags shared by every stream-resolving command:
@@ -389,7 +390,7 @@ func YtCommonArgs() []string {
 // and the standard download timeout. Returns combined output, error, and
 // whether it timed out (and was killed).
 func runDownloadCmd(jobID, ytdlpPath string, args []string) (output string, err error, timedOut bool) {
-	cmd := exec.Command(ytdlpPath, args...)
+	cmd := hideexec.Command(ytdlpPath, args...)
 	// Put yt-dlp in its own process group so we can kill the whole tree
 	// (ffmpeg/aria2c children). Without this, killing yt-dlp orphans its
 	// children which hold the stdout pipe open and block CombinedOutput forever.
@@ -1670,7 +1671,7 @@ func SearchYouTubeScored(ctx context.Context, query, expectedArtist, expectedTit
 
 	sleepIfBotted()
 
-	cmd := exec.CommandContext(ctx, ytdlpPath,
+	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		"--dump-json",
 		"--flat-playlist",
 		"--no-warnings",
@@ -1681,7 +1682,7 @@ func SearchYouTubeScored(ctx context.Context, query, expectedArtist, expectedTit
 		return nil, fmt.Errorf("yt-dlp search failed: %w", err)
 	}
 
-	musicOutput, musicErr := exec.CommandContext(ctx, ytdlpPath,
+	musicOutput, musicErr := hideexec.CommandContext(ctx, ytdlpPath,
 		"--dump-json",
 		"--flat-playlist",
 		"--no-warnings",
@@ -2063,7 +2064,7 @@ func DecodeCheckAudio(filePath string) (errorCount int, firstErr string) {
 	// -f null - decodes every frame and discards it; stderr holds errors only.
 	// Exit code is unreliable for decode errors (ffmpeg often exits 0 with
 	// stderr errors), so we inspect stderr instead.
-	out, _ := exec.CommandContext(ctx, ffmpegPath, "-v", "error", "-i", filePath, "-f", "null", "-").CombinedOutput()
+	out, _ := hideexec.CommandContext(ctx, ffmpegPath, "-v", "error", "-i", filePath, "-f", "null", "-").CombinedOutput()
 	s := strings.TrimSpace(string(out))
 	if s == "" {
 		return 0, ""
@@ -2084,7 +2085,7 @@ func ValidateAudioIntegrity(filePath string) (bool, string, float64) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ffprobePath,
+	cmd := hideexec.CommandContext(ctx, ffprobePath,
 		"-v", "error",
 		"-show_entries", "format=duration,size:stream=codec_type",
 		"-of", "json",
@@ -2164,7 +2165,7 @@ func TagAudioFile(filePath, artist, title, album string, trackNum, trackTotal in
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ffmpegPath, args...)
+	cmd := hideexec.CommandContext(ctx, ffmpegPath, args...)
 	if err := cmd.Run(); err != nil {
 		log.Printf("[download] WARNING: tag write failed for %s: %v", filePath, err)
 		os.Remove(tmpFile)
@@ -2195,7 +2196,7 @@ func ProbeAudioQuality(filePath string) string {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ffprobePath,
+	cmd := hideexec.CommandContext(ctx, ffprobePath,
 		"-v", "quiet",
 		"-select_streams", "a:0",
 		"-show_entries", "stream=codec_name,bit_rate,sample_rate,bits_per_raw_sample",

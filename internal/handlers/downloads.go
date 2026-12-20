@@ -10,11 +10,11 @@ import (
 	"log"
 	"musicapp/internal/auth"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/scanner"
 	"musicapp/internal/store"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -571,7 +571,7 @@ func PreviewAudioHandler(w http.ResponseWriter, r *http.Request) {
 
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ytdlpPath,
+	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		append(downloads.YtCommonArgs(),
 			"-f", "bestaudio[protocol=https]/bestaudio/best",
 			"-g", "--no-warnings",

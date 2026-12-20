@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"musicapp/internal/hideexec"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -154,7 +155,9 @@ func parseOutTime(v string) (float64, bool) {
 // Returns ("", err) if ffmpeg is absent or the transcode fails — callers
 // fall back to serving the raw file. Runs at normal priority: callers on the
 // foreground playback path (StreamHandler blocks on it) need the CPU.
-func Ensure(trackID, sourcePath string) (string, error) { return ensure(trackID, sourcePath, "", false) }
+func Ensure(trackID, sourcePath string) (string, error) {
+	return ensure(trackID, sourcePath, "", false)
+}
 
 // EnsureAt is Ensure for a client-requested bitrate (e.g. 128k data-saver
 // streams). Same foreground priority: the requesting play is blocked on it.
@@ -178,7 +181,9 @@ func EnsureLowAt(trackID, sourcePath, bitrate string) (string, error) {
 // EnsureLow is Ensure at background CPU priority. Used by ingest warming and
 // the backfill: the copy it makes serves legacy fmt=aac clients at the
 // server default bitrate.
-func EnsureLow(trackID, sourcePath string) (string, error) { return ensure(trackID, sourcePath, "", true) }
+func EnsureLow(trackID, sourcePath string) (string, error) {
+	return ensure(trackID, sourcePath, "", true)
+}
 
 func ensure(trackID, sourcePath, bitrate string, lowPriority bool) (string, error) {
 	return ensureContext(context.Background(), trackID, sourcePath, bitrate, lowPriority)
@@ -262,7 +267,7 @@ func ensureContext(ctx context.Context, trackID, sourcePath, bitrate string, low
 		"-i", sourcePath,
 		"-vn",
 		"-c:a", "aac",
-		"-b:a", bitrate+"k",
+		"-b:a", bitrate + "k",
 		"-movflags", "+faststart",
 		// Explicit muxer: the temp filename has no recognized extension, so
 		// ffmpeg can't infer the container from it.
@@ -280,7 +285,7 @@ func ensureContext(ctx context.Context, trackID, sourcePath, bitrate string, low
 			return "", fmt.Errorf("ffmpeg not found")
 		}
 	} else {
-		cmd = exec.CommandContext(ctx, ff, args...)
+		cmd = hideexec.CommandContext(ctx, ff, args...)
 	}
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {

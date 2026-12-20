@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/store"
 	"net/http"
 	"os"
@@ -141,7 +142,7 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	// --skip-download triggers cookie extraction + metadata only (no video download).
 	// "Me at the zoo" is the first YouTube video — always available, minimal work.
-	cmd := exec.CommandContext(ctx, ytdlpPath,
+	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		"--cookies-from-browser", req.Browser,
 		"--cookies", tmpFile,
 		"--skip-download",

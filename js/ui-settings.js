@@ -312,6 +312,7 @@ Object.assign(UI, {
       + '<img class="settings-about-logo" src="/icon.png" alt="">'
       + '<div class="settings-about-name">Seekify</div>'
       + '<div class="settings-about-tag" style="color:var(--text3);font-size:13px">Personal music library with MusicBrainz integration</div>'
+      + '<div class="settings-about-version" id="about-version" style="color:var(--text3);font-size:12px">Version …</div>'
       + '<a class="settings-about-link" href="https://github.com/sadoway7/seekify-musicplayer" target="_blank" rel="noopener noreferrer">View project on GitHub</a>'
       + '</div>'
       + '</div>';
@@ -319,6 +320,14 @@ Object.assign(UI, {
     html += '</div>'; // close settings-tab-content
 
     this.els.content.innerHTML = html;
+
+    // --- About: running build version (any client, any port) ---
+    const aboutVersion = this.els.content.querySelector('#about-version');
+    if (aboutVersion) {
+      fetch('/api/version').then(r => r.json()).then(v => {
+        aboutVersion.textContent = 'Version ' + (v.version || 'unknown');
+      }).catch(() => { aboutVersion.textContent = 'Version unknown'; });
+    }
 
     // --- Section dropdown switching (admin) ---
     const settingsSectionSelect = this.els.content.querySelector('#settings-section-select');

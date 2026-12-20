@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"log"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"musicapp/internal/store"
-	"os/exec"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -122,7 +122,7 @@ func ExtractYouTubePlaylistTracks(playlistURL string) (string, []PlaylistTrackIn
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, ytdlpPath,
+	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		"--dump-json",
 		"--flat-playlist",
 		"--no-warnings",
@@ -258,8 +258,8 @@ func StartWatchScheduler() {
 					}
 				}()
 				store.WorkerStart("watched-playlists")
-			RefreshAllWatchedPlaylists()
-			store.WorkerDone("watched-playlists", nil)
+				RefreshAllWatchedPlaylists()
+				store.WorkerDone("watched-playlists", nil)
 			}()
 		}
 	}()

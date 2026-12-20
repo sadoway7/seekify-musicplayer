@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"musicapp/internal/downloads"
+	"musicapp/internal/hideexec"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -171,7 +172,7 @@ func EnrichWithPython(audioFile string, job *downloads.DownloadJob) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, pythonPath, scriptPath, "enrich", audioFile, string(metaJSON))
+	cmd := hideexec.CommandContext(ctx, pythonPath, scriptPath, "enrich", audioFile, string(metaJSON))
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		log.Printf("[v2-enrich] Python enrich failed: %v — %s", err, string(output))
