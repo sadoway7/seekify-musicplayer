@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19 — Sharing large queues
+
+- Sharing a big queue from the queue panel no longer fails with a bare "Share failed" — a Favorites list of more than 500 songs was being refused. Queues up to 10,000 tracks can now be shared, and if a share is ever refused the message says why.
+
 ## 2026-10-30 — Seekify for Windows
 
 - New Windows desktop app: download `Seekify-Setup.exe` from GitHub Releases, install (per-user, no admin), and Seekify runs in the background with a tray icon — open the player window, start with Windows, restart or shut down from the tray. First launch asks where your music lives.

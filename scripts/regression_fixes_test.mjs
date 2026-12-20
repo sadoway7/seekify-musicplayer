@@ -131,4 +131,31 @@ function check(cond, msg) {
     'F29 control: same-track drag still seeks to the released position');
 }
 
+// ---- Queue share: the panel says why the server refused, not a bare
+// "Share failed" (a 557-track Favorites queue used to fail with no clue) ----
+
+{
+  const UI = new Function(uiSrc + '; return UI;')();
+  const shareBtn = fakeElement();
+  globalThis.document.querySelector = (sel) => (sel === '.queue-share-btn' ? shareBtn : fakeElement());
+  globalThis.Player = { queue: [{ id: 'a' }, { id: 'b' }] };
+  const toasts = [];
+  UI.showToast = (m) => toasts.push(m);
+  UI.els = { queueList: fakeElement() };
+  UI._bindQueuePanel();
+
+  globalThis.Api = { shareQueue: async () => { throw new Error('Too many tracks to share (10001) — the limit is 10000'); } };
+  await shareBtn.click();
+  await new Promise(r => setTimeout(r, 10));
+  check(toasts.length === 1 && toasts[0] === 'Too many tracks to share (10001) — the limit is 10000',
+    'Share: the queue panel surfaces the server\'s reason for refusing');
+
+  // Control: an error with no message still falls back to the generic toast.
+  globalThis.Api = { shareQueue: async () => { throw {}; } };
+  await shareBtn.click();
+  await new Promise(r => setTimeout(r, 10));
+  check(toasts.length === 2 && toasts[1] === 'Share failed',
+    'Share control: message-less failures still show "Share failed"');
+}
+
 console.log(pass + ' regression checks passed');
