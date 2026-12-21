@@ -77,7 +77,9 @@ jobs:
         run: |
           mkdir -p build/windows/tools
           curl -fsSL "$FFMPEG_URL" -o /tmp/ffmpeg.zip
-          unzip -j /tmp/ffmpeg.zip "*/bin/ffmpeg.exe" -d build/windows/tools
+          # windows-latest dropped unzip (runner image 20261213); 7-Zip ships on it.
+          # `e` flattens paths and `-r` recurses — the same result the unzip glob gave.
+          7z e -y /tmp/ffmpeg.zip -obuild/windows/tools -r ffmpeg.exe
           curl -fsSL -o build/windows/tools/yt-dlp.exe \
             "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp.exe"
           ls -la build/windows/tools
