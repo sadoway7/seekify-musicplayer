@@ -57,6 +57,8 @@ jobs:
       # yt-dlp: official standalone exe.
       FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
       YTDLP_VERSION: "2026.10.26"
+      # Release tags are copied here so the GitLab -> GitHub mirror has nothing to delete.
+      GITLAB_REPO_URL: https://git.sadoway.ca/sadoway/musicapp.git
     steps:
       - uses: actions/checkout@v4
 
@@ -133,9 +135,21 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           # Every push to main becomes its own kept release (1.1.x history).
           # The newest published release is what the in-app updater polls.
+          #
+          # GitLab mirrors this repo to GitHub, and that mirror deletes any
+          # GitHub tag GitLab itself doesn't have — which turns the release into
+          # a draft and makes the updater see "up to date". So the tag is copied
+          # to GitLab first, and nothing is published unless that is possible.
+          if [ -z "$GITLAB_TOKEN" ]; then
+            echo "::error::The GITLAB_TOKEN secret is not set. Without it the release tag cannot be copied to GitLab, and the push mirror would delete it (unpublishing the release) on the next push to main."
+            exit 1
+          fi
+          git tag -f "v$SEEKIFY_VERSION" "$GITHUB_SHA"
+          git push "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO_URL#https://}" "refs/tags/v$SEEKIFY_VERSION"
           gh release create "v$SEEKIFY_VERSION" \
             --title "Seekify $SEEKIFY_VERSION" \
             --notes "Windows build $SEEKIFY_VERSION from ${GITHUB_SHA:0:7} $(date -u +%Y-%m-%d). Download Seekify-Setup.exe, run it, and Seekify lives in your tray. The app updates itself from the newest release." \
