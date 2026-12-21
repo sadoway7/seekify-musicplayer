@@ -98,7 +98,11 @@ jobs:
             if [[ "$LAST" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
               V="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3]+1))"
             else
-              V="1.1.0"
+              # Never invent a number: a default lower than what users already run
+              # would never be offered by the in-app updater. Publish with an
+              # explicit version instead (workflow_dispatch, "version" input).
+              echo "::error::No previous release found, so the next version cannot be computed. Re-run this workflow with an explicit 'version' input (e.g. 1.1.12)."
+              exit 1
             fi
           fi
           echo "SEEKIFY_VERSION=$V" >> "$GITHUB_ENV"
