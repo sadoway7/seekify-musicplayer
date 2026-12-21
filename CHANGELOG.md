@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-21 — Windows app: the window opens
+
+- The Windows app never showed its window. On Windows the server answered "not found" for its own pages, so after 30 seconds the app reported "The Seekify server did not start correctly" and "Open Seekify" had nothing to show. Every earlier Windows build had this; it is fixed.
+- Tray: a new "Open in Browser" item, and "Check for Updates…" now says when you are already up to date instead of staying silent.
+
 ## 2026-12-19 — Sharing large queues
 
 - Sharing a big queue from the queue panel no longer fails with a bare "Share failed" — a Favorites list of more than 500 songs was being refused. Queues up to 10,000 tracks can now be shared, and if a share is ever refused the message says why.

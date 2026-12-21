@@ -21,6 +21,7 @@
 - Settings → About shows the running version.
 - Windows app: ffmpeg, yt-dlp and python no longer flash terminal windows; the window opens only once the app is actually serving.
 - Windows app: if an update can't be applied, Seekify now says why and points to the installer instead of doing nothing.
+- Windows app: fixed the window never opening — the app could not load its own pages on Windows and gave up after 30 seconds. "Open Seekify" and "Restart Server" work again, there is a new "Open in Browser" tray item, and "Check for Updates…" now reports when you are already up to date.
 
 2026-10-30
 - New: Windows desktop app — install Seekify on a PC from the GitHub releases page and it runs in the background with a tray icon (start with Windows, restart or shut down from the tray). Server/Docker users are unaffected.
@@ -141,7 +142,7 @@
 2026-06
 - Early beta</Changes>
   <Date>2026-08-10</Date>
-  <LastUpdate>1797885378</LastUpdate>
+  <LastUpdate>1797889566</LastUpdate>
   <MinVer>6.1</MinVer>
   <License>MIT</License>
   <Screenshot>https://raw.githubusercontent.com/sadoway7/seekify-musicplayer/main/docs/screenshots/01-home-library.jpg</Screenshot>
