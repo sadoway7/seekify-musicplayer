@@ -334,6 +334,7 @@ func (d *desktopApp) setupTray() {
 
 	menu := d.app.NewMenu()
 	menu.Add("Open Seekify").OnClick(func(*application.Context) { d.showWindow() })
+	menu.Add("Open in Browser").OnClick(func(*application.Context) { handlers.OpenBrowser(d.url()) })
 	menu.AddSeparator()
 
 	autoOn := false
