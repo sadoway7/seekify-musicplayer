@@ -363,10 +363,15 @@ func (d *desktopApp) setupTray() {
 	updateItem.OnClick(func(*application.Context) {
 		if d.app.Updater != nil {
 			go func() {
-				// Manual check gives explicit feedback; background checks
-				// stay silent (WindowNone) and only prompt when staged.
-				if err := d.app.Updater.CheckAndInstall(context.Background()); err != nil {
+				// Manual check gives explicit feedback; background checks stay
+				// silent (WindowNone) and only prompt when staged. A check that
+				// finds nothing must say so too — it used to end in silence.
+				switch err := d.app.Updater.CheckAndInstall(context.Background()); {
+				case err != nil:
 					d.app.Dialog.Error().SetTitle("Update check failed").SetMessage(err.Error()).Show()
+				case d.app.Updater.State() == updater.StateUpToDate:
+					d.app.Dialog.Info().SetTitle("Seekify is up to date").
+						SetMessage("You are on the latest version (" + Version + ").").Show()
 				}
 			}()
 		}
