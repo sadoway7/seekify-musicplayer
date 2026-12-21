@@ -153,8 +153,9 @@ jobs:
             echo "::error::The GITLAB_TOKEN secret is not set. Without it the release tag cannot be copied to GitLab, and the push mirror would delete it (unpublishing the release) on the next push to main."
             exit 1
           fi
-          git tag -f "v$SEEKIFY_VERSION" "$GITHUB_SHA"
-          git push "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO_URL#https://}" "refs/tags/v$SEEKIFY_VERSION"
+          # Created on GitLab straight from the commit, with no local tag: gh refuses
+          # to create a release for a tag that exists locally but not on the remote.
+          git push "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO_URL#https://}" "$GITHUB_SHA:refs/tags/v$SEEKIFY_VERSION"
           gh release create "v$SEEKIFY_VERSION" \
             --title "Seekify $SEEKIFY_VERSION" \
             --notes "Windows build $SEEKIFY_VERSION from ${GITHUB_SHA:0:7} $(date -u +%Y-%m-%d). Download Seekify-Setup.exe, run it, and Seekify lives in your tray. The app updates itself from the newest release." \
