@@ -41,7 +41,7 @@ type desktopApp struct {
 	errCh       <-chan error
 	port        string
 	startHidden bool // autostart: stay in tray until the user opens us
-	pendingShow bool // tray clicked before the window existed
+	openFailed  bool // server never answered: "Open Seekify" opens the browser instead
 }
 
 func main() {
@@ -203,8 +203,68 @@ func (d *desktopApp) ServiceStartup(_ context.Context, _ application.ServiceOpti
 		}
 	}()
 
-	go d.waitServerReadyThenCreateWindow()
+	// The window is created here — on the main thread, before the event loop
+	// starts, the way every startup window is — but only once this server
+	// answers: WebView2 never retries a navigation that meets a closed port,
+	// so a window born earlier shows its connection error for good.
+	if !d.serverReady(15 * time.Second) {
+		d.openFailed = true
+		d.app.Dialog.Error().SetTitle("Seekify").
+			SetMessage("The Seekify server did not start correctly.\nIf another Seekify is running, close it (tray → Shutdown Server, or Task Manager) and try again.\n\nUntil then, Seekify is still reachable in a browser:\n" + d.url()).Show()
+		return nil
+	}
+	d.createWindow()
 	return nil
+}
+
+// url is this app's own page.
+func (d *desktopApp) url() string { return "http://localhost:" + d.port + "/" }
+
+// serverReady reports whether our own server answers 200 on its page before
+// the timeout. Every probe is bounded, so one hung request cannot outlast it.
+func (d *desktopApp) serverReady(timeout time.Duration) bool {
+	client := &http.Client{Timeout: 2 * time.Second}
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		resp, err := client.Get(d.url()) //nolint:gosec // fixed localhost URL
+		if err == nil {
+			ok := resp.StatusCode == http.StatusOK
+			resp.Body.Close()
+			if ok {
+				return true
+			}
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	return false
+}
+
+// createWindow builds the player window. Must run before the event loop
+// starts (see ServiceStartup): it is what makes this an ordinary startup
+// window rather than one assembled from a background goroutine.
+func (d *desktopApp) createWindow() {
+	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:  "main",
+		Title: "Seekify",
+		// The framework shows a non-hidden startup window itself, once the
+		// first page has rendered (no empty frame). An autostarted app stays
+		// in the tray until "Open Seekify".
+		Hidden:    d.startHidden,
+		Frameless: true, // custom in-app title bar (js/desktop-frame.js)
+		URL:       d.url() + "?desktop=1",
+		Windows: application.WindowsWindow{
+			// WebView2-native app-region: drag support for the title bar.
+			NonClientRegionSupport: true,
+		},
+	})
+	d.setupCloseToTray()
+	// Window-control seams for the custom title bar buttons (SPA calls
+	// /api/window/*; these routes 404 in server/Docker builds where the
+	// funcs stay nil). Wired here rather than wireCrossPackageHooks because
+	// the hooks function is shared with the CLI build, which has no window.
+	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
+	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
+	handlers.WindowCloseFunc = func() { d.window.Hide() }
 }
 
 func (d *desktopApp) ServiceShutdown() error {
@@ -322,66 +382,17 @@ func (d *desktopApp) setupTray() {
 
 func (d *desktopApp) showWindow() {
 	if d.window == nil {
-		// Server still starting — remember the request; the window shows
-		// itself as soon as it exists (unless --hidden).
-		d.pendingShow = true
+		// No window was ever made because the server never answered. The
+		// page may still be reachable, and "Open Seekify" must not be a
+		// dead button: hand the user a browser instead of doing nothing.
+		if d.openFailed {
+			handlers.OpenBrowser(d.url())
+		}
 		return
 	}
 	d.window.Restore()
 	d.window.Show()
 	d.window.Focus()
-}
-
-// waitServerReadyThenCreateWindow polls until THIS server answers 200 on /,
-// then creates the window with its URL in one shot. Creating the window
-// before the server listens left it on WebView2's connection-error page
-// (which never retries) — the original "black 404 window".
-func (d *desktopApp) waitServerReadyThenCreateWindow() {
-	url := "http://localhost:" + d.port + "/"
-	deadline := time.Now().Add(30 * time.Second)
-	ready := false
-	for time.Now().Before(deadline) {
-		resp, err := http.Get(url) //nolint:gosec // fixed localhost URL
-		if err == nil {
-			// Require OUR app (200), not a zombie's 404 page: the window
-			// must never render someone else's error.
-			ready = resp.StatusCode == http.StatusOK
-			resp.Body.Close()
-			if ready {
-				break
-			}
-		}
-		time.Sleep(200 * time.Millisecond)
-	}
-	if !ready {
-		d.app.Dialog.Error().SetTitle("Seekify").
-			SetMessage("The Seekify server did not start correctly.\nIf another Seekify is running, close it (tray → Shutdown Server, or Task Manager) and try again.").Show()
-		return
-	}
-
-	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:      "main",
-		Title:     "Seekify",
-		Hidden:    d.startHidden, // autostart stays in the tray until opened
-		Frameless: true,          // custom in-app title bar (js/desktop-frame.js)
-		URL:       url + "?desktop=1",
-		Windows: application.WindowsWindow{
-			// WebView2-native app-region: drag support for the title bar.
-			NonClientRegionSupport: true,
-		},
-	})
-	d.setupCloseToTray()
-	// Window-control seams for the custom title bar buttons (SPA calls
-	// /api/window/*; these routes 404 in server/Docker builds where the
-	// funcs stay nil). Wired here rather than wireCrossPackageHooks because
-	// the hooks function is shared with the CLI build, which has no window.
-	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
-	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
-	handlers.WindowCloseFunc = func() { d.window.Hide() }
-
-	if d.pendingShow || !d.startHidden {
-		d.showWindow()
-	}
 }
 
 // restartServer shuts the HTTP server down, then relaunches via a detached
