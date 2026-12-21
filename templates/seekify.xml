@@ -16,6 +16,12 @@
   <Category>MediaApp:Music</Category>
   <Changes>Changelog
 
+2026-12-21
+- Sharing a big playlist or queue now works — a Favorites list with several hundred songs used to fail with "Share failed". If a share is ever refused, the message says why.
+- Settings → About shows the running version.
+- Windows app: ffmpeg, yt-dlp and python no longer flash terminal windows; the window opens only once the app is actually serving.
+- Windows app: if an update can't be applied, Seekify now says why and points to the installer instead of doing nothing.
+
 2026-10-30
 - New: Windows desktop app — install Seekify on a PC from the GitHub releases page and it runs in the background with a tray icon (start with Windows, restart or shut down from the tray). Server/Docker users are unaffected.
 
@@ -135,7 +141,7 @@
 2026-06
 - Early beta</Changes>
   <Date>2026-08-10</Date>
-  <LastUpdate>1793394493</LastUpdate>
+  <LastUpdate>1797885378</LastUpdate>
   <MinVer>6.1</MinVer>
   <License>MIT</License>
   <Screenshot>https://raw.githubusercontent.com/sadoway7/seekify-musicplayer/main/docs/screenshots/01-home-library.jpg</Screenshot>
