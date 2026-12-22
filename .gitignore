@@ -27,6 +27,7 @@ __pycache__/
 # Scratch / verification artifacts
 internal/store/tmpverify/
 internal/store/dedup_verify_test.go
+docs/screenshots/U*.png
 
 # Local runtime artifacts
 server-local.log
@@ -35,6 +36,8 @@ server-local.log
 bin/
 *.syso
 build/windows/tools/
+build/windows/inno/dist/
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 build/windows/nsis/webview2bootstrapper.exe
 
 # Local test builds (served to Sadoway via the OpenCode file panel)
