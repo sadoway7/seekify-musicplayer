@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21 - Version in the tray menu
+
+- **Windows:** Right-clicking the tray icon now shows a Version line with the installed version number.
+
 ## 2026-12-21 - Release notes on GitHub
 
 - **All:** Replaced long dashes in the app text and release notes with plain hyphens.

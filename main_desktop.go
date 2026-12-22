@@ -409,6 +409,9 @@ func (d *desktopApp) setupTray() {
 	menu.Add("Open Seekify").OnClick(func(*application.Context) { d.showWindow() })
 	menu.Add("Open in Browser").OnClick(func(*application.Context) { handlers.OpenBrowser(d.url()) })
 	menu.AddSeparator()
+	// Informational only, so it is greyed out instead of a dead button.
+	menu.Add("Version " + Version).SetEnabled(false)
+	menu.AddSeparator()
 
 	autoOn := false
 	if d.app.Autostart != nil {
