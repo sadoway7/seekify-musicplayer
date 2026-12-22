@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-21 — Windows app: the window opens
+
+- The Windows app never showed its window. On Windows the server answered "not found" for its own pages, so after 30 seconds the app reported "The Seekify server did not start correctly" and "Open Seekify" had nothing to show. Every earlier Windows build had this; it is fixed.
+- Tray: a new "Open in Browser" item, and "Check for Updates…" now says when you are already up to date instead of staying silent.
+
+## 2026-12-19 — Sharing large queues
+
+- Sharing a big queue from the queue panel no longer fails with a bare "Share failed" — a Favorites list of more than 500 songs was being refused. Queues up to 10,000 tracks can now be shared, and if a share is ever refused the message says why.
+
 ## 2026-11-01 — Windows fixes, round one
 
 - Windows releases are BETA for now: they come from the windows-desktop branch, are published on GitHub Releases as prereleases, and update themselves within the beta channel until the Windows version is stable. Once stable, a test branch will verify merging back into main.
@@ -57,6 +66,7 @@
 - The window only appears once the app is actually serving — no more black or 404 windows at startup — and a leftover old Seekify process is closed automatically.
 - Helper programs (ffmpeg, yt-dlp, python) no longer flash terminal windows while the app runs in the background.
 - Update checks are silent in the background; the tray's "Check for Updates…" reports clearly, and downloaded updates ask before restarting.
+- If "Restart now" cannot apply a downloaded update, Seekify now says why and points to the installer instead of closing the prompt and doing nothing.
 - The app's version is shown in Settings → About on every client.
 - The installer bundles ffmpeg and yt-dlp, so YouTube ripping works out of the box; the app also updates itself from GitHub.
 - The app interface is now built into the program itself, so the window works no matter where the app runs from.

@@ -15,7 +15,7 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	pathpkg "path"
+	"path"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -145,12 +145,12 @@ func serveEmbedded(w http.ResponseWriter, r *http.Request, path string) bool {
 }
 
 func SpaHandler(w http.ResponseWriter, r *http.Request) {
-	// URL-space cleaning: filepath.Clean converts "/" to "\" on Windows,
-	// which silently broke every whitelist comparison below (all static
-	// paths 404'd in the desktop build).
-	path := pathpkg.Clean(r.URL.Path)
-	if path == "/" {
-		path = "/index.html"
+	// A URL path is slash-separated on every OS. filepath.Clean turns "/" into
+	// "\" on Windows: nothing below matched, every page was a 404, and the
+	// desktop app — which waits for a 200 on "/" — never showed its window.
+	urlPath := path.Clean(r.URL.Path)
+	if urlPath == "/" {
+		urlPath = "/index.html"
 	}
 
 	q := r.URL.Query()
@@ -241,24 +241,31 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	// ponytail: static-asset whitelist — blocks /data/, /.env, /vendor/, etc.
 	// Root-level PNGs (icon.png, favicon-*.png, apple-touch-icon.png, icon-192.png)
 	// are allowed; nested PNGs under /data/ etc. are not (no "/" in path).
-	isRootPng := strings.HasSuffix(path, ".png") && !strings.Contains(strings.TrimPrefix(path, "/"), "/")
-	allowed := path == "/index.html" ||
-		path == "/favicon.ico" || path == "/manifest.webmanifest" || isRootPng ||
-		strings.HasPrefix(path, "/css/") || strings.HasPrefix(path, "/js/") ||
-		strings.HasPrefix(path, "/img/") || strings.HasPrefix(path, "/assets/") ||
-		strings.HasPrefix(path, "/extension/")
+	isRootPng := strings.HasSuffix(urlPath, ".png") && !strings.Contains(strings.TrimPrefix(urlPath, "/"), "/")
+	allowed := urlPath == "/index.html" ||
+		urlPath == "/favicon.ico" || urlPath == "/manifest.webmanifest" || isRootPng ||
+		strings.HasPrefix(urlPath, "/css/") || strings.HasPrefix(urlPath, "/js/") ||
+		strings.HasPrefix(urlPath, "/img/") || strings.HasPrefix(urlPath, "/assets/") ||
+		strings.HasPrefix(urlPath, "/extension/")
 	if !allowed {
 		http.NotFound(w, r)
 		return
 	}
 
-	fullPath := filepath.Join(".", path)
+	// Localize makes the OS path and refuses anything that is not a plain
+	// relative slash path — a backslash on Windows included, which would
+	// otherwise resolve ".." segments hidden behind the whitelisted prefix.
+	fullPath, err := filepath.Localize(strings.TrimPrefix(urlPath, "/"))
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
 	info, err := os.Stat(fullPath)
 	if err != nil || info.IsDir() {
 		// No disk copy: embedded SPA first (desktop build), then the SPA
 		// route fallback — serve index.html so client-side routing renders
 		// for whitelisted paths whose file simply isn't on disk.
-		if serveEmbedded(w, r, path) {
+		if serveEmbedded(w, r, urlPath) {
 			return
 		}
 		html, err := readIndexHTML()

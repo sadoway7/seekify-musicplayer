@@ -107,7 +107,9 @@ done, walk this list and say which entries applied:
   see it. A one-way door is a bug.
 - **Docs.** README.md is user-facing; CHANGELOG.md gets every user-facing
   change; `templates/seekify.xml` `<Changes>` renders publicly in Unraid
-  (see Shipping for sanitization rules).
+  (see Shipping for sanitization rules). Both changelogs are updated in the
+  same change as the code — the CA one plus a `<LastUpdate>` bump, or the
+  Unraid panel keeps showing the previous notes.
 
 ## Dev environment
 
@@ -126,14 +128,32 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
 - `ADMIN_PASSCODE` / `ADMIN_AUTH_ENABLED` lock the settings screen only —
   never the player or the music.
 - `air` gives live reload (`.air.toml`, dev-only, builds `./tmp/server`).
+- **Windows desktop build** (Wails v3): second entrypoint behind the
+  `desktop` build tag (`main_desktop.go`; CLI lives in `main_cli.go`,
+  shared startup in `server.go` `runServer()`). Nothing desktop-related is
+  visible to the normal build. Local sanity check for desktop changes:
+  `GOOS=windows GOARCH=amd64 go build -tags desktop -mod=vendor .`
+  (CI builds the installer via `wails3 task windows:package` - see
+  `Taskfile.yml` + `build/windows/`; the `windows-installer` GitHub job
+  publishes `Seekify-Setup.exe` + updater assets to GitHub Releases).
+  Nothing here can run Windows: a desktop change is build/vet-verified only
+  unless a `_windows_test.go` covers its logic - keep those diffs small.
+  URL paths in handlers use `path.Clean`, never `filepath`: on Windows
+  `filepath.Clean("/")` is `\`, which made every page a 404 so the desktop
+  window never opened, invisibly to every Linux test
+  (`TestSpaHandlerDoesNotCleanURLPathsWithFilepath` guards the source).
 - Desktop-only features (window controls, tray, installer pages) hide
-  behind nil hook funcs (`Window*Func`, `Desktop*Func`) — routes exist in
-  the shared table but 404 in server/Docker builds. Sanity-check desktop
-  changes with `GOOS=windows GOARCH=amd64 go build -tags desktop -mod=vendor .`
+  behind nil hook funcs (`Window*Func`, `Desktop*Func`) - routes exist in
+  the shared table but 404 in server/Docker builds.
 - **Versioning** (`1.1.x`): every push to `main` publishes the next patch
   version automatically (the workflow reads the latest release tag and
   increments; releases accumulate — never delete them, the updater polls
-  the newest). Minor/major bumps happen ONLY when Sadoway asks: dispatch
+  the newest). GitLab mirrors `main` to GitHub and that mirror syncs tags
+  both ways: it deletes any GitHub tag GitLab lacks, which turns that
+  release into a draft and blinds the updater. So the release job copies its
+  tag to GitLab before publishing and refuses to publish without the
+  `GITLAB_TOKEN` Actions secret (project access token `github-release-tags`,
+  expires 2027-12-20). Minor/major bumps happen ONLY when Sadoway asks: dispatch
   the workflow with an explicit `version` input (e.g. `1.2.0`) or edit
   nothing else — agents must not invent version schemes. New agents: you
   do nothing version-related; merge to main and CI numbers it. The SPA is
@@ -191,6 +211,9 @@ go test ./...                 # must pass
   changed`.
 - Every user-facing change (bug fix, feature, UX) gets one line at the top
   of the current CHANGELOG.md block — same commit or immediately after.
+- Release-job facts: `windows-latest` has no `unzip` (use `7z`); `gh release
+  create` refuses a tag that exists locally in the checkout, so the job
+  pushes `<sha>:refs/tags/<name>` to GitLab instead of running `git tag`.
 - **Unraid CA `<Changes>` is public.** The `<Changes>` field in
   `templates/seekify.xml` renders in the in-Unraid Community Apps panel.
   Never put security-specific details there (path traversal, auth,

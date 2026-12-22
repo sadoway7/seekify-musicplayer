@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -97,5 +98,49 @@ func TestPlaylistPutSharedReadOnly(t *testing.T) {
 	}
 	if len(updated.TrackIDs) != 2 || updated.TrackIDs[0] != "t1" || updated.TrackIDs[1] != "t2" {
 		t.Fatalf("own playlist track rewrite not applied: %v", updated.TrackIDs)
+	}
+}
+
+// Sharing a favorites-sized queue must succeed. The old 500-track cap
+// rejected a 557-track Favorites queue with a bare 400, which the SPA showed
+// as an unexplained "Share failed".
+func TestSharedQueueCreateLargeQueue(t *testing.T) {
+	req, _ := setupCollectionsTest(t)
+
+	ids := make([]string, 557)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("%012x", i)
+	}
+	body, _ := json.Marshal(map[string][]string{"trackIds": ids})
+
+	rec := callHandler(t, SharedQueueCreateHandler, req(http.MethodPost, "/api/shared-queue", string(body)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("POST 557-track queue: status = %d, want 200 (body: %s)", rec.Code, rec.Body.String())
+	}
+	var created struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &created); err != nil || created.ID == "" {
+		t.Fatalf("POST response = %q, want an id", rec.Body.String())
+	}
+
+	// The visitor side must get the same queue back, in order.
+	got, err := store.DbGetSharedQueue(created.ID)
+	if err != nil || len(got) != len(ids) || got[0] != ids[0] || got[len(ids)-1] != ids[len(ids)-1] {
+		t.Fatalf("saved queue = %d tracks (err %v), want %d in order", len(got), err, len(ids))
+	}
+
+	// The cap still holds, and says so in the JSON error the SPA surfaces.
+	tooMany := make([]string, 10001)
+	for i := range tooMany {
+		tooMany[i] = fmt.Sprintf("%012x", i)
+	}
+	body, _ = json.Marshal(map[string][]string{"trackIds": tooMany})
+	rec = callHandler(t, SharedQueueCreateHandler, req(http.MethodPost, "/api/shared-queue", string(body)))
+	var rejected struct {
+		Error string `json:"error"`
+	}
+	if rec.Code != http.StatusBadRequest || json.Unmarshal(rec.Body.Bytes(), &rejected) != nil || !strings.Contains(rejected.Error, "Too many tracks") {
+		t.Fatalf("POST over-cap queue: status = %d body = %q, want 400 with a JSON error saying why", rec.Code, rec.Body.String())
 	}
 }

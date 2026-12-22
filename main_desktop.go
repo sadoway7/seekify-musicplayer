@@ -21,7 +21,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -35,15 +34,13 @@ import (
 var trayIcon []byte
 
 type desktopApp struct {
-	app            *application.App
-	window         *application.WebviewWindow
-	srv            *http.Server
-	errCh          <-chan error
-	port           string
-	startHidden    bool  // autostart: stay in tray until the user opens us
-	pendingShow    bool  // tray clicked before the window existed
-	creatingWindow int32 // atomic: one window creator at a time
-
+	app               *application.App
+	window            *application.WebviewWindow
+	srv               *http.Server
+	errCh             <-chan error
+	port              string
+	startHidden       bool // autostart: stay in tray until the user opens us
+	openFailed        bool // server never answered: "Open Seekify" opens the browser instead
 	pendingReload     bool // reopened window starts fresh after a close-to-tray
 	shutdownRequested bool // tray Shutdown / restart: ShouldQuit returns true
 }
@@ -127,6 +124,11 @@ func main() {
 	}); err != nil {
 		log.Printf("[desktop] updater init: %v", err)
 	} else {
+		// Background checks are silent on screen but not in the log: a
+		// failed check, download or verify is otherwise invisible.
+		app.Event.On(updater.EventError, func(e *application.CustomEvent) {
+			log.Printf("[desktop] updater: %v", e.Data)
+		})
 		// First update check right away — CheckInterval only fires AFTER the
 		// interval, so without this a daily user (20 min/day sessions) would
 		// never see an update notice. Stages in the background; the
@@ -136,11 +138,22 @@ func main() {
 		}()
 		// Update staged in the background → ask before restarting.
 		app.Event.On(updater.EventUpdateReady, func(*application.CustomEvent) {
+			log.Printf("[desktop] updater: update staged (running %s)", Version)
 			q := app.Dialog.Question().
 				SetTitle("Seekify update ready").
 				SetMessage("An update has been downloaded. Restart Seekify now to apply it?")
 			yes := q.AddButton("Restart now")
-			yes.OnClick(func() { _ = app.Updater.Restart(context.Background()) })
+			yes.OnClick(func() {
+				// This error used to be discarded: the dialog closed, nothing
+				// restarted, and the same prompt came back on the next check.
+				if err := app.Updater.Restart(context.Background()); err != nil {
+					log.Printf("[desktop] updater: restart into update failed: %v", err)
+					app.Dialog.Error().SetTitle("Update not applied").
+						SetMessage("Seekify could not restart into the downloaded update.\n\n" + err.Error() +
+							"\n\nTo update now, download Seekify-Setup.exe from\nhttps://github.com/" + UpdateRepository + "/releases").
+						Show()
+				}
+			})
 			cancel := q.AddButton("Later")
 			cancel.OnClick(func() {})
 			q.SetCancelButton(cancel)
@@ -150,9 +163,9 @@ func main() {
 	}
 
 	// The window is created only after the server answers (see
-	// waitServerReadyThenCreateWindow) — creating it earlier makes WebView2
-	// render its connection error before the server exists, and it never
-	// retries. Tray and updater work without a window.
+	// ServiceStartup) — creating it earlier makes WebView2 render its
+	// connection error before the server exists, and it never retries.
+	// Tray and updater work without a window.
 	d.port = port
 
 	d.startHidden = hidden
@@ -216,8 +229,100 @@ func (d *desktopApp) ServiceStartup(_ context.Context, _ application.ServiceOpti
 		}
 	}()
 
-	go d.waitServerReadyThenCreateWindow()
+	// The window is created here — on the main thread, before the event loop
+	// starts, the way every startup window is — but only once this server
+	// answers: WebView2 never retries a navigation that meets a closed port,
+	// so a window born earlier shows its connection error for good.
+	if !d.serverReady(15 * time.Second) {
+		d.openFailed = true
+		d.app.Dialog.Error().SetTitle("Seekify").
+			SetMessage("The Seekify server did not start correctly.\nIf another Seekify is running, close it (tray → Shutdown Server, or Task Manager) and try again.\n\nUntil then, Seekify is still reachable in a browser:\n" + d.url()).Show()
+		return nil
+	}
+	d.createWindow()
 	return nil
+}
+
+// url is this app's own page.
+func (d *desktopApp) url() string { return "http://localhost:" + d.port + "/" }
+
+// serverReady reports whether our own server answers 200 on its page before
+// the timeout. Every probe is bounded, so one hung request cannot outlast it.
+func (d *desktopApp) serverReady(timeout time.Duration) bool {
+	client := &http.Client{Timeout: 2 * time.Second}
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		resp, err := client.Get(d.url()) //nolint:gosec // fixed localhost URL
+		if err == nil {
+			ok := resp.StatusCode == http.StatusOK
+			resp.Body.Close()
+			if ok {
+				return true
+			}
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	return false
+}
+
+// createWindow builds the player window. Must run before the event loop
+// starts (see ServiceStartup): it is what makes this an ordinary startup
+// window rather than one assembled from a background goroutine.
+func (d *desktopApp) createWindow() {
+	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
+		Name:   "main",
+		Title:  "Seekify",
+		Width:  1280,
+		Height: 800,
+		// Small minimums on purpose: below 768 CSS px the SPA switches to
+		// its phone layout, so a narrow window is a supported way to use
+		// Seekify.
+		MinWidth:  380,
+		MinHeight: 500,
+		// The framework shows a non-hidden startup window itself, once the
+		// first page has rendered (no empty frame). An autostarted app stays
+		// in the tray until "Open Seekify".
+		Hidden:    d.startHidden,
+		Frameless: true, // custom in-app title bar (js/desktop-frame.js)
+		URL:       d.url() + "?desktop=1",
+		Windows: application.WindowsWindow{
+			NonClientRegionSupport: true, // WebView2-native app-region: drag support for the title bar.
+			// CompositionController hosting: without it Wails skips its own
+			// border hit-testing, so frameless windows only resize from the
+			// DWM caption strip (top edge) on Windows.
+			WebView2CompositionHosting: true,
+		},
+	})
+	d.setupCloseToTray()
+	// Window-control seams for the custom title bar buttons (SPA calls
+	// /api/window/*; these routes 404 in server/Docker builds where the
+	// funcs stay nil). Wired here rather than wireCrossPackageHooks because
+	// the hooks function is shared with the CLI build, which has no window.
+	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
+	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
+	handlers.WindowCloseFunc = func() {
+		// Same semantics as the title-bar X: pause local audio, hide to
+		// tray, mark the session for a fresh reload on reopen.
+		d.pauseLocalAudio()
+		if d.window != nil {
+			d.window.Hide()
+		}
+		d.pendingReload = true
+	}
+	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
+	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
+	handlers.DesktopPortSaveFunc = func(port string) error {
+		return desktopconfig.AppendEnvVar(".env", "PORT", port)
+	}
+	// Settings → Library → Change location: persist MUSIC_DIR, then restart
+	// so the fresh process rescans the new folder.
+	handlers.LibraryPathSetFunc = func(newPath string) error {
+		if err := desktopconfig.AppendEnvVar(".env", "MUSIC_DIR", newPath); err != nil {
+			return err
+		}
+		go d.restartServer()
+		return nil
+	}
 }
 
 func (d *desktopApp) ServiceShutdown() error {
@@ -302,6 +407,7 @@ func (d *desktopApp) setupTray() {
 
 	menu := d.app.NewMenu()
 	menu.Add("Open Seekify").OnClick(func(*application.Context) { d.showWindow() })
+	menu.Add("Open in Browser").OnClick(func(*application.Context) { handlers.OpenBrowser(d.url()) })
 	menu.AddSeparator()
 
 	autoOn := false
@@ -330,14 +436,15 @@ func (d *desktopApp) setupTray() {
 	updateItem.OnClick(func(*application.Context) {
 		if d.app.Updater != nil {
 			go func() {
-				// Manual check gives explicit feedback; background checks
-				// stay silent (WindowNone) and only prompt when staged.
-				if err := d.app.Updater.CheckAndInstall(context.Background()); err != nil {
+				// Manual check gives explicit feedback; background checks stay
+				// silent (WindowNone) and only prompt when staged. A check that
+				// finds nothing must say so too — it used to end in silence.
+				switch err := d.app.Updater.CheckAndInstall(context.Background()); {
+				case err != nil:
 					d.app.Dialog.Error().SetTitle("Update check failed").SetMessage(err.Error()).Show()
-				} else {
-					// No error and no staged-update dialog: the newest
-					// published release is not newer than this build.
-					d.app.Dialog.Info().SetTitle("Up to date").SetMessage("Seekify " + Version + " is the newest version available.").Show()
+				case d.app.Updater.State() == updater.StateUpToDate:
+					d.app.Dialog.Info().SetTitle("Seekify is up to date").
+						SetMessage("You are on the latest version (" + Version + ").").Show()
 				}
 			}()
 		}
@@ -360,9 +467,12 @@ func (d *desktopApp) setupTray() {
 
 func (d *desktopApp) showWindow() {
 	if d.window == nil {
-		// Server still starting — remember the request; the window shows
-		// itself as soon as it exists (unless --hidden).
-		d.pendingShow = true
+		// No window was ever made because the server never answered. The
+		// page may still be reachable, and "Open Seekify" must not be a
+		// dead button: hand the user a browser instead of doing nothing.
+		if d.openFailed {
+			handlers.OpenBrowser(d.url())
+		}
 		return
 	}
 	d.window.Restore()
@@ -379,101 +489,6 @@ func (d *desktopApp) showWindow() {
 				d.window.ExecJS("location.reload()")
 			}
 		})
-	}
-}
-
-// waitServerReadyThenCreateWindow polls until THIS server answers 200 on /,
-// then creates the window with its URL in one shot. Creating the window
-// before the server listens left it on WebView2's connection-error page
-// (which never retries) — the original "black 404 window".
-func (d *desktopApp) waitServerReadyThenCreateWindow() {
-	// One creator at a time: tray Open and second-instance launch can both
-	// land here, and two windows named "main" would fight over the mutex
-	// profile. Losers just return — the winner's window serves everyone.
-	if !atomic.CompareAndSwapInt32(&d.creatingWindow, 0, 1) {
-		return
-	}
-	defer atomic.StoreInt32(&d.creatingWindow, 0)
-	if d.window != nil {
-		d.showWindow()
-		return
-	}
-	url := "http://localhost:" + d.port + "/"
-	deadline := time.Now().Add(30 * time.Second)
-	ready := false
-	for time.Now().Before(deadline) {
-		resp, err := http.Get(url) //nolint:gosec // fixed localhost URL
-		if err == nil {
-			// Require OUR app (200), not a zombie's 404 page: the window
-			// must never render someone else's error.
-			ready = resp.StatusCode == http.StatusOK
-			resp.Body.Close()
-			if ready {
-				break
-			}
-		}
-		time.Sleep(200 * time.Millisecond)
-	}
-	if !ready {
-		d.app.Dialog.Error().SetTitle("Seekify").
-			SetMessage("The Seekify server did not start correctly.\nIf another Seekify is running, close it (tray → Shutdown Server, or Task Manager) and try again.").Show()
-		return
-	}
-
-	d.window = d.app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Name:   "main",
-		Title:  "Seekify",
-		Width:  1280,
-		Height: 800,
-		// Small minimums on purpose: below 768 CSS px the SPA switches to
-		// its phone layout, so a narrow window is a supported way to use
-		// Seekify.
-		MinWidth:  380,
-		MinHeight: 500,
-		Hidden:    d.startHidden, // autostart stays in the tray until opened
-		Frameless: true,          // custom in-app title bar (js/desktop-frame.js)
-		URL:       url + "?desktop=1",
-		Windows: application.WindowsWindow{
-			NonClientRegionSupport: true, // WebView2-native app-region: drag support for the title bar.
-			// CompositionController hosting: without it Wails skips its own
-			// border hit-testing, so frameless windows only resize from the
-			// DWM caption strip (top edge) on Windows.
-			WebView2CompositionHosting: true,
-		},
-	})
-	d.setupCloseToTray()
-	// Window-control seams for the custom title bar buttons (SPA calls
-	// /api/window/*; these routes 404 in server/Docker builds where the
-	// funcs stay nil). Wired here rather than wireCrossPackageHooks because
-	// the hooks function is shared with the CLI build, which has no window.
-	handlers.WindowMinimizeFunc = func() { d.window.Minimise() }
-	handlers.WindowMaximizeFunc = d.window.ToggleMaximise
-	handlers.WindowCloseFunc = func() {
-		// Same semantics as the title-bar X: pause local audio, hide to
-		// tray, mark the session for a fresh reload on reopen.
-		d.pauseLocalAudio()
-		if d.window != nil {
-			d.window.Hide()
-		}
-		d.pendingReload = true
-	}
-	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
-	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
-	handlers.DesktopPortSaveFunc = func(port string) error {
-		return desktopconfig.AppendEnvVar(".env", "PORT", port)
-	}
-	// Settings → Library → Change location: persist MUSIC_DIR, then restart
-	// so the fresh process rescans the new folder.
-	handlers.LibraryPathSetFunc = func(newPath string) error {
-		if err := desktopconfig.AppendEnvVar(".env", "MUSIC_DIR", newPath); err != nil {
-			return err
-		}
-		go d.restartServer()
-		return nil
-	}
-
-	if d.pendingShow || !d.startHidden {
-		d.showWindow()
 	}
 }
 

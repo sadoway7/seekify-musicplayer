@@ -838,7 +838,7 @@ const UI = {
           this.showToast('Link copied');
         }
       } catch (err) {
-        this.showToast('Share failed');
+        this.showToast(err.message || 'Share failed');
       }
     });
 

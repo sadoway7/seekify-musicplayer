@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"encoding/json"
+	"fmt"
 	"musicapp/internal/auth"
 	"musicapp/internal/store"
 	"net/http"
@@ -150,6 +151,11 @@ func RecentAddHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]bool{"added": true})
 }
 
+// maxSharedQueueTracks bounds one stored queue. A favorites list is routinely
+// several hundred tracks, so the original 500 cap rejected the queue people
+// most want to share; 10k admits a whole-library queue (~150KB of IDs).
+const maxSharedQueueTracks = 10000
+
 func SharedQueueCreateHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
@@ -163,8 +169,8 @@ func SharedQueueCreateHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid request", http.StatusBadRequest)
 		return
 	}
-	if len(body.TrackIDs) > 500 {
-		http.Error(w, "Too many tracks", http.StatusBadRequest)
+	if len(body.TrackIDs) > maxSharedQueueTracks {
+		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("Too many tracks to share (%d) — the limit is %d", len(body.TrackIDs), maxSharedQueueTracks))
 		return
 	}
 	trackJSON, _ := json.Marshal(body.TrackIDs)

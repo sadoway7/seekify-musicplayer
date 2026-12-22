@@ -11,7 +11,9 @@ COPY index.html manifest.webmanifest apple-touch-icon.png icon.png icon-192.png 
 COPY assets/ assets/
 COPY css/ css/
 COPY js/ js/
-RUN go build -mod=vendor -o server .
+# Stamped into the binary so Settings > About can show the running version.
+ARG VERSION=dev
+RUN go build -mod=vendor -ldflags "-X main.Version=${VERSION}" -o server .
 
 FROM alpine:latest
 RUN apk add --no-cache python3 py3-pip ffmpeg \
