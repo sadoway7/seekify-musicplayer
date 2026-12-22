@@ -65,7 +65,7 @@ func (a *App) DefaultDir() string {
 }
 
 // DefaultMusic mirrors the NSIS page default: a NEW subfolder of the user's
-// Music library — never the existing library itself.
+// Music library - never the existing library itself.
 func (a *App) DefaultMusic() string {
 	return filepath.Join(os.Getenv("USERPROFILE"), "Music", "Seekify")
 }

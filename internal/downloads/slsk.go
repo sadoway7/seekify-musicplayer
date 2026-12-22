@@ -216,7 +216,7 @@ func SlskShareDir() string {
 
 // slskQuery builds the search query passed to the script from the job metadata.
 // Parenthetical qualifiers and common suffixes are stripped because Soulseek
-// search is a substring match — "Song (Acapulco Version)" would only match
+// search is a substring match - "Song (Acapulco Version)" would only match
 // files containing "acapulco" in their path, missing the standard album track.
 func slskQuery(job *DownloadJob) string {
 	artist := strings.TrimSpace(job.Artist)
@@ -320,7 +320,7 @@ func searchSlsk(query string) ([]slskRawCandidate, error) {
 // (see js/ui.js _showCandidateModal). Soulseek reuses that modal by mapping
 // its candidates onto these fields.
 type slskCandidateUI struct {
-	VideoID  string `json:"videoId"`  // strconv.Itoa(index) — UI treats it as an opaque id
+	VideoID  string `json:"videoId"`  // strconv.Itoa(index) - UI treats it as an opaque id
 	Title    string `json:"title"`    // clean filename for display
 	Channel  string `json:"channel"`  // Soulseek username
 	Filename string `json:"filename"` // full remote filename (used for direct download)
@@ -366,7 +366,7 @@ func slskCandidatesToJSON(cands []slskRawCandidate) (string, error) {
 }
 
 // slskNormalize lowercases s and reduces it to lowercase alphanumeric runs
-// joined by single spaces — the comparison key for strong-match tests.
+// joined by single spaces - the comparison key for strong-match tests.
 func slskNormalize(s string) string {
 	s = strings.ToLower(s)
 	var b strings.Builder
@@ -417,7 +417,7 @@ func slskStrongMatch(cand slskRawCandidate, artist, title string) bool {
 	// Artist: remote filenames usually credit only the PRIMARY artist, not
 	// every featured collaborator ("A, B & C - Song" rarely exists remotely
 	// as anything but "A - Song"). Requiring the full credit string made
-	// multi-artist queries strong-match nothing — "Found 18 results" →
+	// multi-artist queries strong-match nothing - "Found 18 results" →
 	// "No matching". The primary (first) artist must match; extra credited
 	// artists are allowed to be absent.
 	segs := slskArtistSegments(artist)
@@ -644,7 +644,7 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 	}
 	// Transfers land in a private work dir (aioslsk 1.7.1 writes partials
 	// under the final filename), then the script moves the validated file
-	// into destDir — the library never sees a half-written track.
+	// into destDir - the library never sees a half-written track.
 	workDir, err := os.MkdirTemp("", "seekify-slsk-")
 	if err != nil {
 		return "", res, err
@@ -774,7 +774,7 @@ func runSlskDownloadArgs(job *DownloadJob, dlUsername, dlFilename, candidatesJSO
 		// Process exited normally (or was killed by context). Now read stdout
 		// with a short escape for orphaned children holding pipe write-ends.
 	case <-ctx.Done():
-		// Context timeout — process should have been killed by CommandContext.
+		// Context timeout - process should have been killed by CommandContext.
 		<-waitCh
 		waitErr = ctx.Err()
 	}
@@ -1134,7 +1134,7 @@ func TestSlskConnection(username, password, shareDir string) (bool, string, erro
 		}
 		return false, msg, nil
 	}
-	// No decodable JSON on stdout — surface stderr (the real traceback) so the
+	// No decodable JSON on stdout - surface stderr (the real traceback) so the
 	// user can diagnose import errors, share-scan failures, etc.
 	detail := stderrTrim
 	if detail == "" {

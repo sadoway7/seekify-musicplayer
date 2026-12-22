@@ -120,7 +120,7 @@ func DbSetReviewStatus(trackID, status, flags, reviewer string) {
 		trackID, status, flags, reviewer)
 	// Review statuses are embedded in /api/library responses (and ETag'd on
 	// the library version), so every status write must invalidate it. Bumping
-	// here — the single choke point — keeps callers from having to remember.
+	// here - the single choke point - keeps callers from having to remember.
 	store.LibraryVersion.Add(1)
 }
 
@@ -828,7 +828,7 @@ func CheckDuration(t *models.Track, otherFlags []string) []string {
 	var flags []string
 	// A zero duration means ffprobe never recorded one and the track has never
 	// been played in-browser. After downloads persist probed duration this is
-	// rare and usually means a corrupt/unreadable file — flag it for review.
+	// rare and usually means a corrupt/unreadable file - flag it for review.
 	if t.Duration == 0 {
 		flags = append(flags, "no_duration")
 	} else if t.Duration < 30 {
@@ -946,7 +946,7 @@ func CheckAllDuplicates() {
 							continue
 						}
 						existingStatus, existingFlags := DbGetReviewForTrack(t.ID)
-						// A human (manual/rescrape) already approved this track —
+						// A human (manual/rescrape) already approved this track -
 						// never re-flag it as a duplicate. (Previous check used
 						// `existingFlags == nil` which is never true: stored "[]"
 						// unmarshals to an empty non-nil slice.)
@@ -1085,7 +1085,7 @@ func IsGenericName(s string, extras []string) bool {
 }
 
 func IsFilenameDerived(t *models.Track) bool {
-	// Only flag when the track has NO embedded tags — the scanner's
+	// Only flag when the track has NO embedded tags - the scanner's
 	// TitleFromFilename fallback only runs on untagged files, so a matching
 	// title on a tagged track (HasMetadata) means the file was simply named
 	// after the song (common for yt-dlp/Soulseek downloads), not that the
@@ -1112,7 +1112,7 @@ func StartReviewScheduler() {
 	// Delay the first batch: the startup scan wakes the scheduler immediately,
 	// but cover extraction (scanner.ExtractEmbeddedCovers) and the cover/artist
 	// fetch workers run AFTER the scan in server.go. A batch running before
-	// those complete flags tracks no_cover/missing_album spuriously — flags
+	// those complete flags tracks no_cover/missing_album spuriously - flags
 	// the periodic recheck then preserves forever. 90s clears the boot window
 	// (scan + cover extraction + first fetch pass); subsequent batches are
 	// unchanged.
@@ -1155,7 +1155,7 @@ func StartReviewScheduler() {
 			log.Printf("[review] All tracks checked, sleeping %d hours (or until woken)", hours)
 			select {
 			case <-ReviewWake:
-				log.Printf("[review] Woken up — new tracks to check")
+				log.Printf("[review] Woken up - new tracks to check")
 			case <-time.After(time.Duration(hours) * time.Hour):
 			}
 		} else {
@@ -1205,7 +1205,7 @@ func RunReviewBatch() bool {
 	for idx := range toCheck {
 		t := &toCheck[idx]
 		ReviewProgressData.Lock()
-		ReviewProgressData.CurrentTrack = t.Title + " — " + t.Artist
+		ReviewProgressData.CurrentTrack = t.Title + " - " + t.Artist
 		ReviewProgressData.CurrentID = t.ID
 		ReviewProgressData.Checked++
 		ReviewProgressData.Total = len(toCheck)
@@ -1267,7 +1267,7 @@ func RunReviewBatch() bool {
 		// a stale recheck of a needs_review track would wipe a real
 		// playback_error flag and flip it back to reviewed_ok. Cleared
 		// automatically once an upstream step (manual approve, integrity scan)
-		// drops the flag — preserve only re-adds flags still present.
+		// drops the flag - preserve only re-adds flags still present.
 		if _, existing := DbGetReviewForTrack(t.ID); len(existing) > 0 {
 			for _, f := range existing {
 				if externalFlags[f] {
@@ -1281,10 +1281,10 @@ func RunReviewBatch() bool {
 			flagsJSON, _ := json.Marshal(allFlags)
 			DbSetReviewStatus(t.ID, "needs_review", string(flagsJSON), "worker")
 			DbSetReviewStatus(t.ID, "needs_review", string(flagsJSON), "worker")
-			appendReviewLog(fmt.Sprintf("⚠ %s — %s [%s] → needs_review", t.Artist, t.Title, strings.Join(allFlags, ", ")))
+			appendReviewLog(fmt.Sprintf("⚠ %s - %s [%s] → needs_review", t.Artist, t.Title, strings.Join(allFlags, ", ")))
 		} else {
 			DbSetReviewStatus(t.ID, "reviewed_ok", "[]", "worker")
-			appendReviewLog(fmt.Sprintf("✓ %s — %s → ok", t.Artist, t.Title))
+			appendReviewLog(fmt.Sprintf("✓ %s - %s → ok", t.Artist, t.Title))
 		}
 
 	}
@@ -1349,7 +1349,7 @@ func ReviewCountsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // DbGetReviewFlagCounts tallies per-flag counts across needs_review tracks.
-// Filters to tracks present in memory, matching DbGetReviewCounts — otherwise
+// Filters to tracks present in memory, matching DbGetReviewCounts - otherwise
 // the chip badges can disagree with the counts beside them.
 func DbGetReviewFlagCounts() map[string]int {
 	counts := map[string]int{}
@@ -1498,7 +1498,7 @@ func ReviewRecheckAllHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ReviewProgressHandler(w http.ResponseWriter, r *http.Request) {
-	// Integrity scan is the most recent admin action — report it first.
+	// Integrity scan is the most recent admin action - report it first.
 	integrityMu.Lock()
 	iActive := integrityActive
 	integrityMu.Unlock()
@@ -1623,10 +1623,10 @@ func ReviewEnrichHandler(w http.ResponseWriter, r *http.Request) {
 
 			enrichProgress.Lock()
 			enrichProgress.Checked = i
-			enrichProgress.CurrentTrack = snapshot.Artist + " — " + snapshot.Title
+			enrichProgress.CurrentTrack = snapshot.Artist + " - " + snapshot.Title
 			enrichProgress.Unlock()
 
-			// Phase A: metadata — fill missing/derived fields from MB
+			// Phase A: metadata - fill missing/derived fields from MB
 			searchTitle := snapshot.Title
 			searchArtist := snapshot.Artist
 			if searchTitle == "" {
@@ -1718,7 +1718,7 @@ func ReviewEnrichHandler(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 
-			// Phase B: cover — now album may be populated from metadata
+			// Phase B: cover - now album may be populated from metadata
 			current = store.GetTrack(trackID)
 			albumID, artist, album := "", "", ""
 			if current != nil {
@@ -1757,7 +1757,7 @@ func ReviewEnrichHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("[review-enrich] marked %d needs_review tracks for re-eval", len(trackIDs))
 
 		// Signal open SPAs: genres/metadata/covers changed. One bump per run,
-		// not per track — the /api/stats poll refetches the library once.
+		// not per track - the /api/stats poll refetches the library once.
 		if appliedMeta+appliedGenres+fetchedCovers > 0 {
 			store.LibraryVersion.Add(int64(len(trackIDs)))
 		}
@@ -1766,13 +1766,13 @@ func ReviewEnrichHandler(w http.ResponseWriter, r *http.Request) {
 
 // IntegrityScanHandler kicks off a one-time, decode-based integrity scan over the
 // whole library. Tracks whose audio frames fail to decode (corrupt_audio) are
-// flagged in Needs Review. Non-destructive — it only adds flags, never deletes.
+// flagged in Needs Review. Non-destructive - it only adds flags, never deletes.
 // Skips tracks already flagged corrupt_audio. This is the proactive detector for
 // bad files nobody has played yet (playback-error reporting, by contrast, only
 // catches files a user actually tried to play). Progress is reported via
 // ReviewProgressHandler. Mirrors the enrich handler's guard/progress pattern.
 //
-// ponytail: sequential decode — ffmpeg -f null is fast (decode-only, no encode),
+// ponytail: sequential decode - ffmpeg -f null is fast (decode-only, no encode),
 // but a very large library can take a while. Bound it with a semaphore if needed.
 func IntegrityScanHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -1792,7 +1792,7 @@ func IntegrityScanHandler(w http.ResponseWriter, r *http.Request) {
 
 // StartIntegrityScan launches a library-wide decode check (one at a time)
 // and reports whether it started. Used by the manual Needs Review button
-// AND the scheduled background pass — corrupt downloads surface in Needs
+// AND the scheduled background pass - corrupt downloads surface in Needs
 // Review automatically instead of waiting for someone to click scan.
 func StartIntegrityScan() bool {
 	integrityMu.Lock()
@@ -1835,7 +1835,7 @@ func StartIntegrityScan() bool {
 		for i, it := range items {
 			integrityProgress.Lock()
 			integrityProgress.Checked = i
-			integrityProgress.CurrentTrack = it.artist + " — " + it.title
+			integrityProgress.CurrentTrack = it.artist + " - " + it.title
 			integrityProgress.Unlock()
 
 			// Skip files that no longer exist (PruneMissingTracks reconciles those).
@@ -1867,7 +1867,7 @@ func StartIntegrityScan() bool {
 
 // flagTrack merges a flag into a track's existing review flags and marks it
 // needs_review, without clobbering other flags or down-grading richer context.
-// Shared by the integrity scan (corrupt_audio) — playback-error flagging lives
+// Shared by the integrity scan (corrupt_audio) - playback-error flagging lives
 // in the handler package with the same merge shape.
 func flagTrack(trackID, flag, reviewer string) {
 	_, flags := DbGetReviewForTrack(trackID)

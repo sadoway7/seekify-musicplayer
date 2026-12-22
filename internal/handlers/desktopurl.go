@@ -9,7 +9,7 @@ import (
 
 // DesktopURLHandler answers the desktop shell (localhost callers only) with
 // the LAN address of the web UI, so users can open or route to it from other
-// devices. Remote clients have no meaningful answer — 404 — which keeps LAN
+// devices. Remote clients have no meaningful answer - 404 - which keeps LAN
 // address display out of the browser UI for everyone else.
 func DesktopURLHandler(w http.ResponseWriter, r *http.Request) {
 	if !isLocalRequest(r) {

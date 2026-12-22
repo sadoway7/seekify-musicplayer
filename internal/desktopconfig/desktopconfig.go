@@ -1,7 +1,7 @@
 // Package desktopconfig holds the Windows desktop build's small config
 // helpers: deciding whether the first-run music-library picker is needed,
 // writing the chosen value into the appdata .env, and the default music
-// folder suggestion. Pure and testable — the dialog itself lives in the
+// folder suggestion. Pure and testable - the dialog itself lives in the
 // desktop entrypoint.
 package desktopconfig
 
@@ -61,7 +61,7 @@ func DefaultMusicDir() string {
 
 // SyncTools copies every *.exe from srcDir into dstDir when the destination
 // copy is missing or older than the source. Used by the desktop build to
-// seed %APPDATA%\Seekify\bin from the installer's read-only tools\ dir —
+// seed %APPDATA%\Seekify\bin from the installer's read-only tools\ dir -
 // the writable copy keeps `yt-dlp -U` self-updates working, and a newer
 // dst (a self-updated yt-dlp) is never clobbered. Missing srcDir is a
 // no-op (playback-only installs).
@@ -86,7 +86,7 @@ func SyncTools(srcDir, dstDir string) (int, error) {
 		dst := filepath.Join(dstDir, name)
 		if s, err := os.Stat(src); err == nil {
 			if d, err := os.Stat(dst); err == nil && !d.ModTime().Before(s.ModTime()) {
-				continue // dst current (possibly self-updated) — keep it
+				continue // dst current (possibly self-updated) - keep it
 			}
 		}
 		b, err := os.ReadFile(src)

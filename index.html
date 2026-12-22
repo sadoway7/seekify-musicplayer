@@ -6,7 +6,7 @@
        black bar above now-playing) and under the home indicator. Contract:
        top insets come from env(safe-area-inset-top) on #app-header and
        .now-playing; at the bottom, NEVER stack env(safe-area-inset-bottom)
-       on top of --tab-bar-height offsets — the tab bar keeps fixed padding
+       on top of --tab-bar-height offsets - the tab bar keeps fixed padding
        and sits flush, so anything positioned above it uses the plain var. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="robots" content="noindex, nofollow">
@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="css/review.css?v=dev">
   <link rel="stylesheet" href="css/desktop-frame.css?v=dev">
   <style>
-    /* Paints dark before the external stylesheet loads — kills the white
+    /* Paints dark before the external stylesheet loads - kills the white
        flash on PWA/app open. Matches --bg in base.css. */
     html{background:#0a0b0a}
     .auth-overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:10000;padding:24px}
@@ -86,9 +86,9 @@
           </div>
           <div id="auth-regmode-wrap" class="hidden">
             <div class="auth-regmode-label">Who can create accounts?</div>
-            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="off" checked><span><strong>No one</strong> — just you</span></label>
-            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="approval"><span><strong>Signup with approval</strong> — people ask, you approve</span></label>
-            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="self_service"><span><strong>Self-service</strong> — anyone can sign up instantly</span></label>
+            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="off" checked><span><strong>No one</strong> - just you</span></label>
+            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="approval"><span><strong>Signup with approval</strong> - people ask, you approve</span></label>
+            <label class="auth-regmode"><input type="radio" name="auth-regmode" value="self_service"><span><strong>Self-service</strong> - anyone can sign up instantly</span></label>
           </div>
           <button id="auth-submit" class="auth-submit">Log in</button>
           <button type="button" id="auth-cancel" class="auth-cancel hidden">Cancel</button>

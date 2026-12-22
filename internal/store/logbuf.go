@@ -8,7 +8,7 @@ import (
 
 // LogRingBuffer captures the last N bytes of log output for debugging via
 // the admin API. io.MultiWriter sends writes to both stderr and this buffer.
-const logRingSize = 256 * 1024 // 256KB — plenty for a boot cycle
+const logRingSize = 256 * 1024 // 256KB - plenty for a boot cycle
 
 var (
 	logMu  sync.Mutex

@@ -13,7 +13,7 @@ import (
 // The desktop build runs from %APPDATA%\Seekify with no SPA on disk and shows
 // its window only once "/" answers 200. With filepath.Clean the URL "/" became
 // "\" here, nothing matched the whitelist, every page was a 404, and the
-// Windows app never opened. Same requests as the Linux test — on the OS where
+// Windows app never opened. Same requests as the Linux test - on the OS where
 // the bug lived.
 func TestSpaHandlerServesPagesOnWindows(t *testing.T) {
 	t.Chdir(t.TempDir())

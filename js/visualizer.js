@@ -1,10 +1,10 @@
-// Visualizer — raw WebGL2 fullscreen fragment shaders, audio-reactive.
+// Visualizer - raw WebGL2 fullscreen fragment shaders, audio-reactive.
 // One shared stack; each entry in SHADERS is a distinct GLSL look.
 // Audio: on Chrome/Firefox/Android an AnalyserNode reads a silent captureStream
 // copy of Player.audio, so the primary element keeps its native output path
 // (Cast/AirPlay keep working). Safari/iOS has no captureStream, and the only
 // other tap (createMediaElementSource) irreversibly reroutes the element through
-// Web Audio — which kills AirPlay. So Safari runs decorative: shaders render
+// Web Audio - which kills AirPlay. So Safari runs decorative: shaders render
 // with album-derived colors and ambient motion, no frequency input. Album-derived
 // color drives the now-playing palette on every platform.
 const Visualizer = {
@@ -170,7 +170,7 @@ void main(){
 in vec2 aPos;
 void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
 
-  // "my best settings v2" — hardcoded production values. Static uniforms set
+  // "my best settings v2" - hardcoded production values. Static uniforms set
   // once at program build; only bands/time/res/color/camFov are per-frame.
   STATIC_UNIFORMS: {
     uRadAmt: 0.25, uRadBase: 0.5, uRadSrc: 1, uRadLvl: 0.055, uRadLvlSrc: 2,
@@ -236,7 +236,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
       if (raw) {
         const p = JSON.parse(raw);
         // Only honour a saved preference if the user explicitly toggled
-        // (userChose flag). Without the flag, the admin default applies —
+        // (userChose flag). Without the flag, the admin default applies -
         // this lets the admin's choice reach users who have a stale
         // localStorage entry from before this setting existed.
         if (p.userChose && typeof p.which === 'number' && p.which >= -1 && p.which < this.SHADERS.length) {
@@ -273,7 +273,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     this._applyVisualState();
     // Invalidate the cached disc-center on resize/scroll (getBoundingClientRect
     // is expensive and was called every frame, forcing layout reflow at 30fps).
-    // Also invalidate when the queue panel or player column resizes — the queue
+    // Also invalidate when the queue panel or player column resizes - the queue
     // opening/closing on desktop shifts .np-art-wrapper's position without
     // changing its size or firing a window resize event.
     window.addEventListener('resize', () => this._invalidateCenter());
@@ -397,7 +397,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
 
   onShowNowPlaying() {
     this._vizVisible = true;
-    // The canvas has zero client size while hidden — re-measure before
+    // The canvas has zero client size while hidden - re-measure before
     // starting or the GL viewport keeps the stale hidden dimensions
     // (visuals draw stretched/cropped after a resize while hidden).
     if (this.state >= 0 && this.gl) this._resize();
@@ -610,7 +610,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     }
   },
 
-  // Band-level dynamics processor — replaces the old per-bin _preprocessFreq
+  // Band-level dynamics processor - replaces the old per-bin _preprocessFreq
   // (per-bin deviation amplified raw FFT noise). Operates on post-boost band
   // values, which are ~10-100x cleaner. Auto-range-normalizes each band against
   // its own recent min/max, and gates the expansion by a confidence measure so
@@ -715,7 +715,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     const d = Math.min(window.devicePixelRatio || 1, 2.0) * scale;
     let w = Math.round((this.canvas.clientWidth || 300) * d);
     let h = Math.round((this.canvas.clientHeight || 300) * d);
-    const maxEdge = 1280; // ponytail: halved from 1920 — visualizer was starving main thread during audio playback (V1)
+    const maxEdge = 1280; // ponytail: halved from 1920 - visualizer was starving main thread during audio playback (V1)
     const long = Math.max(w, h);
     if (long > maxEdge) { const k = maxEdge / long; w = Math.round(w * k); h = Math.round(h * k); }
     if (this.canvas.width !== w || this.canvas.height !== h) {
@@ -750,7 +750,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
     // Lazy-load the precomputed band timeline ONLY while the visualizer is on
     // (state>=0) and rendering. Generating bands is heavy server-side (full
     // ffmpeg decode), so we never trigger it for users who haven't enabled the
-    // visualizer — that was saturating the server and stalling mobile playback.
+    // visualizer - that was saturating the server and stalling mobile playback.
     if (this.state >= 0 && this._audioMode === 'precomputed' && this._currentTrack && this._bandTrackId !== this._currentTrack.id) {
       this._loadBands(this._currentTrack);
     }
@@ -877,7 +877,7 @@ void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`,
   },
 
   // Called by UI._applyNowPlayingBg when a cover's dominant color is computed
-  // (push, not poll) — fires on every album change so the viz retints immediately.
+  // (push, not poll) - fires on every album change so the viz retints immediately.
   // r,g,b in 0..1. Apply the SAME vivid transform as the scrubber/waveform
   // (vibS = s+35, vibL = clamp(l+10,45,65)) so the viz matches the rest of
   // now-playing instead of showing the raw (often dark/muted) cover color.

@@ -80,7 +80,7 @@ func snapshotAudioFilesSkipping(dir, skipDir string) audioSnapshot {
 // It can be disabled entirely via the "watcher_enabled" setting.
 func StartWatcher() {
 	// The startup scan runs in its own goroutine (server.go). Wait for it to
-	// finish before taking the baseline snapshot — otherwise the first watcher
+	// finish before taking the baseline snapshot - otherwise the first watcher
 	// tick sees a different tree than the snapshot taken mid-boot-scan and
 	// triggers a guaranteed redundant full rescan of a library that was just
 	// scanned. Timeboxed: a huge library that outlasts 30s falls back to the
@@ -241,6 +241,6 @@ func CheckAndRescan() {
 		store.LibraryVersion.Add(1)
 		didWork = true
 	}
-	// Cleanup (prune/dedup) runs on its own 5-minute ticker in server.go —
+	// Cleanup (prune/dedup) runs on its own 5-minute ticker in server.go -
 	// no longer piggybacked here, so it keeps running with the watcher off.
 }

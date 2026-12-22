@@ -9,7 +9,7 @@ import (
 // LibraryVersion is the library cache-invalidation counter: every change to
 // the library (scan, watcher, metadata edit, review status) bumps it, and
 // clients revalidate /api/library against it (it is the response ETag).
-// It lives in store, next to the library state it describes — not in the
+// It lives in store, next to the library state it describes - not in the
 // HTTP package.
 var LibraryVersion atomic.Int64
 
@@ -29,7 +29,7 @@ func currentLibrary() *Library {
 // View runs fn with the library under a read lock. Contract, matching the
 // direct-lock code it replaces:
 //   - fn must not call any other store library op (View, Update, GetTrack,
-//     …) — the RWMutex is not reentrant.
+//     …) - the RWMutex is not reentrant.
 //   - fn may take other locks it already took under store's mutex in the old
 //     code (CoverMu; ordering Mu→CoverMu is the established direction), but
 //     never a lock in the reverse order.
@@ -43,7 +43,7 @@ func View(fn func(*Library)) {
 
 // Update runs fn with the library under the write lock. Same contract as
 // View, plus: assigning l.Tracks / l.Albums wholesale (replacing a map) is
-// honored — Update writes the fields back to the package state under the
+// honored - Update writes the fields back to the package state under the
 // same lock after fn returns. In-place map edits (insert/delete/field writes
 // on the pointed-to structs) need no write-back; rebinding under View is a
 // harmless no-op.

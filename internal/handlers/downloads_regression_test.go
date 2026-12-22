@@ -76,7 +76,7 @@ func jobExists(t *testing.T, id string) bool {
 
 // F5a regression: "Clear Completed" must not delete jobs that are actively
 // searching or waiting for a quality selection. Old behavior deleted every
-// status outside ('queued','downloading') — killing live searches silently.
+// status outside ('queued','downloading') - killing live searches silently.
 func TestQueueClearCompletedSparesActiveJobs(t *testing.T) {
 	adminReq, uid := setupDownloadsHandlerTest(t)
 
@@ -103,18 +103,18 @@ func TestQueueClearCompletedSparesActiveJobs(t *testing.T) {
 
 	for _, id := range []string{"j-queued", "j-searching", "j-downloading", "j-needs-selection"} {
 		if !jobExists(t, id) {
-			t.Errorf("active job %s (%s) was deleted by Clear Completed — must survive", id, statuses[id])
+			t.Errorf("active job %s (%s) was deleted by Clear Completed - must survive", id, statuses[id])
 		}
 	}
 	for _, id := range []string{"j-completed", "j-failed"} {
 		if jobExists(t, id) {
-			t.Errorf("finished job %s (%s) survived Clear Completed — must be deleted", id, statuses[id])
+			t.Errorf("finished job %s (%s) survived Clear Completed - must be deleted", id, statuses[id])
 		}
 	}
 }
 
 // F4 regression: after the user picks a Soulseek candidate, the job row must
-// never sit in 'queued' — a queued row is claimable by the generic queue
+// never sit in 'queued' - a queued row is claimable by the generic queue
 // driver, which would re-search and auto-pick a different candidate while
 // the user's selection downloads (double download). Empty stored candidates
 // make the spawned goroutine fail fast without spawning python.
@@ -140,7 +140,7 @@ func TestSelectHandlerLeavesSlskJobNeverQueued(t *testing.T) {
 		t.Fatalf("decode response: %v", err)
 	}
 	if resp.Status == "queued" {
-		t.Fatal("handler responded with status 'queued' — the job is claimable by the queue driver (double-download race)")
+		t.Fatal("handler responded with status 'queued' - the job is claimable by the queue driver (double-download race)")
 	}
 
 	// The spawned selection goroutine must also never park the row back in
@@ -149,7 +149,7 @@ func TestSelectHandlerLeavesSlskJobNeverQueued(t *testing.T) {
 	for {
 		st := jobStatus(t, "j-slsk")
 		if st == "queued" {
-			t.Fatal("job row reached 'queued' after selection — queue driver can double-claim it")
+			t.Fatal("job row reached 'queued' after selection - queue driver can double-claim it")
 		}
 		if st == "failed" || st == "completed" {
 			break

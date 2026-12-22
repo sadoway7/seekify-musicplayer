@@ -58,7 +58,7 @@ const Store = {
     this.loading = true;
     let loaded = true;
     try {
-      // Independent fetches run in parallel — boot is latency-bound (remote
+      // Independent fetches run in parallel - boot is latency-bound (remote
       // phones), and the old sequential chain cost 7 round trips before the
       // first render. getLibrary alone rejects (drives the error UI below);
       // the rest degrade to defaults.
@@ -86,7 +86,7 @@ const Store = {
         this.blocked = blocked || [];
         this.recent = recent || [];
         // Global display settings (admin-configured) must reach every client,
-        // so fetch the public subset for all users — no auth, no 401/403 noise.
+        // so fetch the public subset for all users - no auth, no 401/403 noise.
         if (ps) {
           this.downloadsEnabled = ps.downloads_enabled !== 'false';
           this.waveformStyle = ps.waveform_style || 'squiggle';
@@ -94,7 +94,7 @@ const Store = {
         }
         if (reviewCounts) this.reviewCounts = reviewCounts;
         // Freshness stamps: renderHome re-fetches these only when 15s stale
-        // (boot already populated them — re-fetching just re-renders Home).
+        // (boot already populated them - re-fetching just re-renders Home).
         this._recentAt = Date.now();
         this._reviewAt = Date.now();
       } else {

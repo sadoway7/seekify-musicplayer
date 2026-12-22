@@ -1,4 +1,4 @@
-; Seekify silent install engine — embedded inside the Wails setup shell
+; Seekify silent install engine - embedded inside the Wails setup shell
 ; (installer-ui/). Never run directly: the shell passes /DIR and
 ; /MERGETASKS. Mirrors the payload the NSIS installer ships (seekify.exe,
 ; ffmpeg, yt-dlp, embedded Python, rip scripts, third-party licenses).
@@ -9,7 +9,7 @@
 
 [Setup]
 AppId={{C0FFEE11-5EE1-4B7A-9C6A-66A5EE1B0001}
-; Stable forever — changing it orphans upgrades/uninstall entries.
+; Stable forever - changing it orphans upgrades/uninstall entries.
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
@@ -22,7 +22,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-; Fully silent — the shell UI replaces every wizard page.
+; Fully silent - the shell UI replaces every wizard page.
 DisableStartupPrompt=yes
 DisableWelcomePage=yes
 DisableDirPage=yes

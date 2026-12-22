@@ -364,7 +364,7 @@ const UI = {
           if (navigator.share) {
             navigator.share({ url: shareUrl }).catch(() => {});
           } else {
-            navigator.clipboard.writeText(shareUrl).then(() => this.showToast('Link copied')).catch(() => this.showToast('Sharing not supported — link copied'));
+            navigator.clipboard.writeText(shareUrl).then(() => this.showToast('Link copied')).catch(() => this.showToast('Sharing not supported - link copied'));
           }
         }
       } else if (e.target.closest('.mini-download-btn')) {
@@ -483,7 +483,7 @@ const UI = {
           await navigator.clipboard.writeText(shareUrl);
           this.showToast('Link copied');
         } catch (err) {
-          this.showToast('Sharing not supported — link copied');
+          this.showToast('Sharing not supported - link copied');
         }
       }
     });
@@ -791,7 +791,7 @@ const UI = {
       Player.toggleMute();
     });
 
-    // Drag bar — independent state, keeps wrap active during drag
+    // Drag bar - independent state, keeps wrap active during drag
     const bar = this.els.miniVolumeBar;
     const self = this;
     if (bar) {
@@ -879,7 +879,7 @@ const UI = {
 
   _bindResize() {
     window.addEventListener('resize', () => {
-      // Re-render queue if visible — a full windowed rebuild, so debounce it
+      // Re-render queue if visible - a full windowed rebuild, so debounce it
       // like the home re-render below instead of running per resize event.
       clearTimeout(this._queueResizeTimer);
       this._queueResizeTimer = setTimeout(() => {
@@ -927,7 +927,7 @@ const UI = {
       swiping = false;
       const diff = currentY - startY;
       if (diff > 80) {
-        // Swiped down enough — close
+        // Swiped down enough - close
         this.hideQueue();
       }
       panel.style.transform = '';
@@ -1022,7 +1022,7 @@ const UI = {
 
       // If any ancestor is a transformed element (mobile bottom-sheet panel),
       // `position: fixed` coordinates are relative to THAT ancestor, not the
-      // viewport — the dragged row then renders offset (low) by the panel's
+      // viewport - the dragged row then renders offset (low) by the panel's
       // own position. Measure the discrepancy once and compensate everywhere.
       const after = item.getBoundingClientRect();
       d.fixLeft = after.left - d.pinLeft;
@@ -1369,7 +1369,7 @@ const UI = {
           catch (err) { if (err.name !== 'AbortError') this.showToast('Share failed'); }
         } else {
           try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); }
-          catch (err) { this.showToast('Sharing not supported — link copied'); }
+          catch (err) { this.showToast('Sharing not supported - link copied'); }
         }
       }},
       { label: 'Delete', icon: Icons.trash(), action: async () => {
@@ -1405,7 +1405,7 @@ const UI = {
     if (!this.els.nowPlaying.classList.contains('hidden')) {
       this.hideNowPlaying();
     }
-    // Push current state to history before navigating — including scroll
+    // Push current state to history before navigating - including scroll
     // offset, so back returns you to where you were.
     if (Store.currentView && Store.currentView !== view) {
       this._navHistory.push({ view: Store.currentView, data: Object.assign({}, Store.viewData), tab: Store.currentTab, scrollTop: this.els.content.scrollTop });
@@ -1431,7 +1431,7 @@ const UI = {
       }
       this._clearPollTimers();
       this.renderPage();
-      // Restore where the user was scrolled (one frame out — the fresh DOM
+      // Restore where the user was scrolled (one frame out - the fresh DOM
       // must lay out first; heights are stable thanks to fixed-aspect art).
       const restoreScroll = prev.scrollTop || 0;
       requestAnimationFrame(() => { this.els.content.scrollTop = restoreScroll; });
@@ -1454,7 +1454,7 @@ const UI = {
     if (this._reviewPollTimer) { clearInterval(this._reviewPollTimer); this._reviewPollTimer = null; }
     // NOTE: _downloadPollInterval is deliberately NOT cleared here. It
     // self-stops when the queue drains (active === 0) and must survive
-    // navigation — killing it on every render left the downloads badge
+    // navigation - killing it on every render left the downloads badge
     // frozen until the user revisited the finder.
     if (this._reviewScrollObserver) { this._reviewScrollObserver.disconnect(); this._reviewScrollObserver = null; }
     if (this._finderStatusPoll) { clearTimeout(this._finderStatusPoll); this._finderStatusPoll = null; }
@@ -1529,7 +1529,7 @@ const UI = {
     }
 
     // Load fresh library before rendering the genre grid so enrichment
-    // results appear immediately. Same 15s freshness guard as Home — the
+    // results appear immediately. Same 15s freshness guard as Home - the
     // stats poll still catches bumps.
     if (!Store.library || Date.now() - (Store._libAt || 0) > 15000) {
       await Store.refreshLibrary();
@@ -1601,7 +1601,7 @@ const UI = {
             + '<button class="detail-action-btn" data-action="shuffle">' + Icons.shuffle() + '<span>Shuffle</span></button>'
             + '</div>';
           html += '<div class="search-results-header">' + results.length + ' track' + (results.length !== 1 ? 's' : '') + '</div>';
-          // Render the first slice only — broad queries on a 5,000-track
+          // Render the first slice only - broad queries on a 5,000-track
           // library would build thousands of rows (and cover imgs) at once.
           // The rest appends as the sentinel scrolls into view.
           const shown = results.slice(0, 100);
@@ -1623,7 +1623,7 @@ const UI = {
       if (results.length === 0) {
         container.innerHTML = this._emptyState('No tracks in this genre', 'Try a different category', Icons.music());
       } else {
-        // Same incremental rendering as search results — genre matches can
+        // Same incremental rendering as search results - genre matches can
         // be hundreds of rows on a large library.
         const shown = results.slice(0, 100);
         let genreHtml = '<div class="page-header">'
@@ -1643,7 +1643,7 @@ const UI = {
   },
 
   // Appends the next batch of search/genre results when the sentinel scrolls
-  // into view. All matches remain reachable — they just stop being built all
+  // into view. All matches remain reachable - they just stop being built all
   // at once.
   _observeSearchSentinel(container) {
     const sentinel = container.querySelector('#search-sentinel');
@@ -1704,7 +1704,7 @@ const UI = {
     // Assign one cover per genre card. Process most-constrained genres first
     // (fewest candidate albums) so single-album genres claim their only option,
     // then multi-album genres prefer covers not already shown elsewhere on the
-    // grid. Falls back to any candidate when everything is taken — that's the
+    // grid. Falls back to any candidate when everything is taken - that's the
     // "only one song in this genre" case and repetition is unavoidable.
     const used = new Set();
     const picks = {};
@@ -1723,7 +1723,7 @@ const UI = {
       // prefer an album not yet claimed by another card
       let chosen = pool.find(id => !used.has(id));
       if (chosen === undefined && pool.length > 0) {
-        chosen = pool[0]; // all taken — single-album collision, reuse
+        chosen = pool[0]; // all taken - single-album collision, reuse
       }
       if (chosen) { used.add(chosen); picks[key] = chosen; }
     }

@@ -114,7 +114,7 @@
 .finder-search-container .finder-search-input { padding-right: 96px; }
 
 /* The finder search bar hosts the type dropdown at its right edge. The
-   generic .search-container::after fade (pages.css) stays — we want it —
+   generic .search-container::after fade (pages.css) stays - we want it -
    but the dropdown sits ABOVE it via z-index so it stays readable. */
 .finder-type-dropdown { z-index: 2; }
 
@@ -999,7 +999,7 @@
   display: flex;
   gap: 8px;
 }
-/* Ghost icon-only admin actions (settings/pause/retry/clear) — faint fill,
+/* Ghost icon-only admin actions (settings/pause/retry/clear) - faint fill,
    just the glyph, subtle lift on hover. */
 .queue-stats-actions .settings-btn {
   flex: 0 0 auto;
@@ -1013,7 +1013,7 @@
 }
 .queue-stats-actions .settings-btn:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: var(--text-primary); }
 .queue-stats-actions .settings-btn svg { width: 20px; height: 20px; }
-/* Icon buttons with small text labels — pill, not circle. */
+/* Icon buttons with small text labels - pill, not circle. */
 .queue-stats-actions .settings-btn .icon-btn-label {
   font-size: 12px;
   font-weight: 600;
@@ -1049,7 +1049,7 @@
 .stat-completed { background: rgba(34,197,94,0.15); color: #22c55e; }
 .stat-failed { background: rgba(248,113,113,0.15); color: #f87171; }
 
-/* Download filter chips — own classes so active state reads (black on lime),
+/* Download filter chips - own classes so active state reads (black on lime),
    unlike review-filter-chip which is white-on-lime/unreadable. Mobile-first. */
 .dl-chips {
   display: flex;
@@ -1087,7 +1087,7 @@
   border-color: var(--text1, #eeeee8);
 }
 .dl-chip-on b { opacity: 1; }
-/* Active chip keeps its dark text on hover — don't override with white. */
+/* Active chip keeps its dark text on hover - don't override with white. */
 .dl-chip-on:hover { background: var(--text1, #eeeee8); color: #111; }
 
 .queue-job-list {

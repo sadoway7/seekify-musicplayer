@@ -91,7 +91,7 @@ test('localStorage failures read as data saver off', () => {
 test('Api.transcodeStatus polls the status endpoint, 128k hint only when saver on, null on failure', async () => {
   const calls = [];
   const api = loadApi(saverStorage(), calls);
-  // The harness fake body has no .json() — the pinned contract is: odd
+  // The harness fake body has no .json() - the pinned contract is: odd
   // bodies never throw, they resolve to null (the player treats null as
   // "keep waiting").
   const res = await api.transcodeStatus('t1');
@@ -372,8 +372,8 @@ test('auto-skip cascade stops after three consecutive failures on a long queue',
 
   Player._onMediaError('audio-error');   // skip to t1
   Player._onMediaError('audio-error');   // skip to t2
-  Player._onMediaError('audio-error');   // third consecutive — stop
-  Player._onMediaError('audio-error');   // guarded — no further advance
+  Player._onMediaError('audio-error');   // third consecutive - stop
+  Player._onMediaError('audio-error');   // guarded - no further advance
 
   assert.equal(Player._consecutiveErrors, 3);
   assert.equal(Player.currentIndex, 2, 'stops after three bad tracks, not ten');
@@ -392,14 +392,14 @@ test('stall watchdog retries once, then pauses without advancing the queue', () 
   createdAudio[0].listeners.get('waiting')();
   const stallTimers = () => timeouts.filter(t => t.ms === 30000);
   assert.equal(stallTimers().length, 1, 'stall watchdog armed');
-  stallTimers()[0].fn();   // first stall — retry same track
+  stallTimers()[0].fn();   // first stall - retry same track
 
   assert.equal(Player._stallRetried, true);
   assert.equal(Player.currentIndex, 0, 'same track');
   assert.equal(createdAudio[0].src, srcAfterLoad, 'fresh load of the same source');
 
   createdAudio[0].listeners.get('waiting')();
-  stallTimers()[stallTimers().length - 1].fn();   // second stall — pause
+  stallTimers()[stallTimers().length - 1].fn();   // second stall - pause
 
   assert.equal(Player._networkPaused, true, 'second stall pauses');
   assert.equal(Player.playing, false);

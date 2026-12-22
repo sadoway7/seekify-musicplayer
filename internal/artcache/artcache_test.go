@@ -52,7 +52,7 @@ func TestEnsureSyncDownscalesAndRespectsFreshness(t *testing.T) {
 		t.Skip("ffmpeg not available")
 	}
 	if !hasLibWebP() {
-		t.Skip("ffmpeg lacks libwebp — runtime serves originals (graceful path)")
+		t.Skip("ffmpeg lacks libwebp - runtime serves originals (graceful path)")
 	}
 	prevDB := store.DB
 	prevPath := store.DBPath

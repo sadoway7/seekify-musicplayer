@@ -7,10 +7,10 @@ not read the GLSL. All line numbers refer to `js/visualizer.js`.
 
 ```
 <audio> element (Player.audio)
-   │  createMediaElementSource  (only when full viz is ON — state >= 0)
+   │  createMediaElementSource  (only when full viz is ON - state >= 0)
    ▼
 AnalyserNode  (fftSize=1024, 512 bins, smoothing=0.5, dB range −100..−30)
-   │  getByteFrequencyData(this._freq)   [Uint8Array(512), 0..255] — RAW bytes,
+   │  getByteFrequencyData(this._freq)   [Uint8Array(512), 0..255] - RAW bytes,
    │                                      no per-bin processing anymore.
    ▼
 this._freq  (raw analyser data)
@@ -27,7 +27,7 @@ drawArrays (one full-screen triangle) → canvas
 
 One `requestAnimationFrame` loop (`_loop` → `_frame`). Both visual modes share
 the single analyser read. Audio-reactive dynamics live at the band level in
-`_bandDyn` (applied after boost, before the envelopes) — it replaced the old
+`_bandDyn` (applied after boost, before the envelopes) - it replaced the old
 per-bin `_preprocessFreq`, which amplified raw FFT bin noise.
 
 ## 2. Band table
@@ -42,7 +42,7 @@ Bin width ≈ 43 Hz at 44.1 kHz (≈ 47 Hz at 48 kHz). Hz ranges are approximate
 | midLow  | 12–39    | 517–1680   | `v*1.4 − 0.01`, clamp 0..1        | 0.50 / 0.30      | Low-frequency surface displacement       |
 | midHigh | 40–71    | 1723–3058  | `v*1.2 − 0.01`, clamp 0..1        | 0.55 / 0.22      | High-frequency surface displacement      |
 | treble  | 72–199   | 3101–8571  | `v*2.2 − 0.01`, clamp 0..1        | 0.78 / 0.30      | Fine surface detail / texture            |
-| level   | (avg of the 4) | —     | none                              | 0.50 / 0.20      | Glow intensity + global radius scale     |
+| level   | (avg of the 4) | -     | none                              | 0.50 / 0.20      | Glow intensity + global radius scale     |
 
 `follow(cur,prev,atk,rel)` is asymmetric: instant-ish attack, plus a dynamic
 release that decays faster when the previous value is already high.
@@ -50,7 +50,7 @@ release that decays faster when the previous value is already high.
 ### Mini viz (decorative, state < 0)
 
 The mini bands get the same `pow(.,0.65)` gamma boost shown below, then run
-through `_bandDyn` (slots 4-7) just like the full viz — there is no longer a
+through `_bandDyn` (slots 4-7) just like the full viz - there is no longer a
 separate mini adaptive floor (`af` was removed; `_bandDyn` now centers both paths).
 
 | Band    | Bins       | ~Hz         | Boost & clamp                              | Attack / Release | Drives (mini shader)            |
@@ -59,7 +59,7 @@ separate mini adaptive floor (`af` was removed; `_bandDyn` now centers both path
 | midLow  | 6–34       | 258–1464    | `pow(min(1, v/(29*255)*1.0), 0.65)`        | 0.50 / 0.15      | Edge tint brightness            |
 | midHigh | 35–92      | 1507–3963   | `pow(min(1, v/(58*255)*1.0), 0.65)`        | 0.55 / 0.17      | (computed; not consumed by mini shader) |
 | treble  | 93–231     | 4005–9949   | `pow(min(1, v/(139*255)*1.5), 0.65)`       | 0.70 / 0.19      | Edge tint brightness            |
-| level   | (avg of the 4) | —        | none                                       | 0.50 / 0.12      | Halo size + brightness          |
+| level   | (avg of the 4) | -        | none                                       | 0.50 / 0.12      | Halo size + brightness          |
 
 `uAlbumColor` is fixed gray (0.8,0.8,0.8) in mini mode; in full viz it is the
 vividified dominant color of the current album cover.
@@ -82,7 +82,7 @@ even when toggled back off.
 
 ## 4. Tunable surface (everything that changes the picture)
 
-### A. Band-dynamics constants — top of `_bandDyn()`
+### A. Band-dynamics constants - top of `_bandDyn()`
 
 `_bandDyn(slot, v, dt)` runs per band after the boost/clamp, before the
 envelopes. 8 slots: 0-3 full viz (b,ml,mh,tr), 4-7 mini (mb,mml,mmh,mtr). It
@@ -107,18 +107,18 @@ frame ever also seeds vMin/vMax/sm to v.
 ### B. Per-band boosts + envelopes
 
 Full viz boosts (in `_frame`, band-sum loop): bass `*2.5`, midLow `*1.4`,
-midHigh `*1.2`, treble `*2.2`, all `− 0.01` then clamp 0..1 — then each passes
+midHigh `*1.2`, treble `*2.2`, all `− 0.01` then clamp 0..1 - then each passes
 through `_bandDyn` (slots 0-3) before `follow`.
 Full viz `follow` attack/release: bass 0.9/0.18, midLow 0.5/0.30,
 midHigh 0.55/0.22, treble 0.78/0.30, level 0.5/0.20.
 
 Mini viz boosts: bass `*1.2`, midLow `*1.0`, midHigh `*1.0`, treble `*1.5`,
-each inside `pow(min(1, v/(N*255)), 0.65)` — then each passes through `_bandDyn`
+each inside `pow(min(1, v/(N*255)), 0.65)` - then each passes through `_bandDyn`
 (slots 4-7) before `mf`.
 Mini viz `mf` attack/release: bass 0.7/0.12, midLow 0.5/0.15,
 midHigh 0.55/0.17, treble 0.7/0.19, level 0.5/0.12.
 
-The old mini adaptive floor (`af`) is removed entirely — `_bandDyn` now handles
+The old mini adaptive floor (`af`) is removed entirely - `_bandDyn` now handles
 both paths. `_miniFloor` is left declared but unused.
 
 ### C. Analyser settings (do not change without reason)

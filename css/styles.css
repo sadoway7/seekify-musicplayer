@@ -1,3 +1,3 @@
 /* All stylesheets load directly from index.html (in this order) so each one
- * gets deploy-versioned, immutable caching and parallel discovery — an
+ * gets deploy-versioned, immutable caching and parallel discovery - an
  * @import chain here cost a serial round trip per file and skipped caching. */

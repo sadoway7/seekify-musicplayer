@@ -3,8 +3,8 @@
 Ripper V2 enrichment pipeline.
 
 Modes:
-  search  — Parse title + search MusicBrainz for candidates (genres, cover art URLs)
-  enrich  — Post-download: write full tags via mutagen, embed cover art, embed lyrics
+  search  - Parse title + search MusicBrainz for candidates (genres, cover art URLs)
+  enrich  - Post-download: write full tags via mutagen, embed cover art, embed lyrics
 
 Based on youtune (github.com/jschof1/youtune) approach:
   - musicbrainzngs for MusicBrainz lookup with genres

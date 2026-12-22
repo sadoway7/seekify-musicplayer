@@ -76,7 +76,7 @@ func CachePathAt(trackID, bitrate string) string {
 
 // findFfmpeg locates the ffmpeg binary for the foreground transcode path.
 // Delegates to downloads.FindFfmpeg so the Windows desktop install finds the
-// bundled copy (tools\ next to the exe, %APPDATA%\Seekify\bin) — this lookup
+// bundled copy (tools\ next to the exe, %APPDATA%\Seekify\bin) - this lookup
 // used to know only PATH and Unix dirs, so cold transcodes failed there.
 func findFfmpeg() string { return downloads.FindFfmpeg() }
 
@@ -141,7 +141,7 @@ func parseOutTime(v string) (float64, bool) {
 // Ensure returns the path to a fresh cached .m4a for the track, transcoding
 // on miss. Concurrent calls for the same track dedupe via singleflight: the
 // loser waits on the winner's done channel, then returns the cached path.
-// Returns ("", err) if ffmpeg is absent or the transcode fails — callers
+// Returns ("", err) if ffmpeg is absent or the transcode fails - callers
 // fall back to serving the raw file. Runs at normal priority: callers on the
 // foreground playback path (StreamHandler blocks on it) need the CPU.
 func Ensure(trackID, sourcePath string) (string, error) {
@@ -161,7 +161,7 @@ func EnsureAtContext(ctx context.Context, trackID, sourcePath, bitrate string) (
 	return ensureContext(ctx, trackID, sourcePath, bitrate, false)
 }
 
-// EnsureLowAt is EnsureAt at background CPU priority (nice -n 19) — prewarm
+// EnsureLowAt is EnsureAt at background CPU priority (nice -n 19) - prewarm
 // for a specific bitrate must never steal CPU from a foreground play encode.
 func EnsureLowAt(trackID, sourcePath, bitrate string) (string, error) {
 	return ensure(trackID, sourcePath, bitrate, true)
@@ -346,7 +346,7 @@ func PruneCache() {
 		if e.IsDir() || filepath.Ext(e.Name()) != ".tmp" {
 			continue
 		}
-		// Leftover from a crashed transcode — but the prune ticker can
+		// Leftover from a crashed transcode - but the prune ticker can
 		// fire while an encode is mid-write (encode writes CachePath+".tmp"
 		// for its whole duration), so only remove tmps that predate any
 		// legitimate in-flight encode. ensureTimeout bounds legit runs.
@@ -357,7 +357,7 @@ func PruneCache() {
 }
 
 // RemoveOrphanCopies deletes transcode copies whose track is no longer in
-// the library — copies are tied to their sources: when the main file goes,
+// the library - copies are tied to their sources: when the main file goes,
 // the compact copies go with it. In-flight .tmp files are PruneCache's job.
 func RemoveOrphanCopies() {
 	entries, err := os.ReadDir(cacheDir())
@@ -372,7 +372,7 @@ func RemoveOrphanCopies() {
 		}
 		id := strings.TrimSuffix(name, ".m4a")
 		// Client-requested bitrates suffix the ID (<id>-128); the default
-		// bitrate keeps the legacy unsuffixed name. Track IDs are hex —
+		// bitrate keeps the legacy unsuffixed name. Track IDs are hex -
 		// no dashes of their own.
 		if i := strings.IndexByte(id, '-'); i > 0 {
 			id = id[:i]
@@ -396,7 +396,7 @@ var (
 
 // IsBrowserUnsupportedM4A reports whether an .m4a file's audio codec is one
 // browsers cannot decode even though they claim MP4 support via canPlayType:
-// Apple Lossless (alac), Dolby Digital Plus (ec-3 — Apple Music "Spatial
+// Apple Lossless (alac), Dolby Digital Plus (ec-3 - Apple Music "Spatial
 // Audio" rips), or Dolby Digital (ac-3). Clients only request fmt=aac for
 // FLAC/Opus/Ogg/WAV, so the server must detect these itself and force
 // transcoding (see StreamHandler). Walks the MP4 boxes

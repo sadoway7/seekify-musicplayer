@@ -189,7 +189,7 @@ func EnrichWithPython(audioFile string, job *downloads.DownloadJob) {
 	cmd := hideexec.CommandContext(ctx, pythonPath, scriptPath, "enrich", audioFile, string(metaJSON))
 	output, err := cmd.CombinedOutput()
 	if err != nil {
-		log.Printf("[v2-enrich] Python enrich failed: %v — %s", err, string(output))
+		log.Printf("[v2-enrich] Python enrich failed: %v - %s", err, string(output))
 		downloads.TagAudioFile(audioFile, job.Artist, job.Title, job.Album, job.TrackNumber, job.TrackTotal)
 		return
 	}

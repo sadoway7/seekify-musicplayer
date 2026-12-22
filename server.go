@@ -53,7 +53,7 @@ func recoveryMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		defer func() {
 			if err := recover(); err != nil {
-				log.Printf("[PANIC] %s %s — %v", r.Method, r.URL.Path, err)
+				log.Printf("[PANIC] %s %s - %v", r.Method, r.URL.Path, err)
 				http.Error(w, `{"error":"internal server error"}`, http.StatusInternalServerError)
 			}
 		}()
@@ -71,7 +71,7 @@ func loggingMiddleware(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 		if strings.HasPrefix(r.URL.Path, "/api/") && !isPoll {
-			log.Printf("[http] %s %s — %s", r.Method, r.URL.Path, time.Since(start))
+			log.Printf("[http] %s %s - %s", r.Method, r.URL.Path, time.Since(start))
 		}
 	})
 }
@@ -117,7 +117,7 @@ func gzipMiddleware(next http.Handler) http.Handler {
 // runServer starts the whole Seekify server (env, library, workers, HTTP).
 // It returns the listening http.Server (so callers can shut it down), a
 // channel carrying the ListenAndServe error, and a synchronous startup
-// error for pre-listen failures (bad MUSIC_DIR etc.) — the CLI Fatalf's on
+// error for pre-listen failures (bad MUSIC_DIR etc.) - the CLI Fatalf's on
 // it like it always did; the desktop shows it in a dialog instead of dying
 // silently.
 // dirFlag is registered at package scope: re-registering flags on a second
@@ -125,7 +125,7 @@ func gzipMiddleware(next http.Handler) http.Handler {
 var dirFlag = flag.String("dir", "", "Path to music directory")
 
 // startBackgroundOnce guards watcher/watchdog/scheduler startup so a second
-// runServer call (desktop port-conflict retry) never double-starts them —
+// runServer call (desktop port-conflict retry) never double-starts them -
 // the first set is still running.
 var startBackgroundOnce sync.Once
 
@@ -211,12 +211,12 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	if ytdlp != "" {
 		log.Printf("yt-dlp found: %s", ytdlp)
 	} else {
-		log.Printf("WARNING: yt-dlp not found — downloads will fail. Install: pip install yt-dlp")
+		log.Printf("WARNING: yt-dlp not found - downloads will fail. Install: pip install yt-dlp")
 	}
 	if ffmpeg != "" {
 		log.Printf("ffmpeg found: %s", ffmpeg)
 	} else {
-		log.Printf("WARNING: ffmpeg not found — audio conversion will fail. Install: apt install ffmpeg")
+		log.Printf("WARNING: ffmpeg not found - audio conversion will fail. Install: apt install ffmpeg")
 	}
 
 	go func() {
@@ -226,7 +226,7 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 			}
 		}()
 
-		// Check if file counts match DB — skip full scan if nothing changed.
+		// Check if file counts match DB - skip full scan if nothing changed.
 		// Done here (in the goroutine) rather than in main() so startup is not
 		// blocked by a full tree walk on every boot; the DB-loaded library is
 		// already available to serve requests immediately.
@@ -307,7 +307,7 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		store.DbCleanupPlaylistTracks()
 
 		// Auto-connect Soulseek: if credentials are saved, ensure the share
-		// folder is seeded and slsk is enabled. No login test needed — that
+		// folder is seeded and slsk is enabled. No login test needed - that
 		// only matters for first-time setup via the Connect button.
 		if u := store.GetSetting("slsk_username", ""); u != "" {
 			if p := store.GetSetting("slsk_password", ""); p != "" {
@@ -324,7 +324,7 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		}
 
 		// Last: warm the AAC cache for pre-existing tracks. Must run after the
-		// scan/DB load above — a concurrent fire sees an empty library and
+		// scan/DB load above - a concurrent fire sees an empty library and
 		// burns the once-per-library marker on nothing. The 128k Data Saver
 		// backfill chains after it so the two never compete for CPU.
 		store.SafeGo("transcode-backfill", func() {
@@ -373,12 +373,12 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	store.RegisterWorker("transcode-backfill", "Warms AAC streaming cache for pre-existing tracks (runs once)", "Startup (once per library)", func() {
 		handlers.BackfillTranscodeCache()
 	})
-	store.RegisterWorker("data-saver", "Prepares Data Saver copies — compact 128k audio for every track, compact WebP for every image; rebuilds stale copies, removes orphans", "Startup + every 6h", func() {
+	store.RegisterWorker("data-saver", "Prepares Data Saver copies - compact 128k audio for every track, compact WebP for every image; rebuilds stale copies, removes orphans", "Startup + every 6h", func() {
 		handlers.SyncDataSaverAssets()
 	})
 
 	// A second runServer call (desktop port-conflict retry) must not
-	// double-start the watcher, watchdog, schedulers and tickers —
+	// double-start the watcher, watchdog, schedulers and tickers -
 	// the first set is still running (see startBackgroundOnce).
 	startBackgroundOnce.Do(func() {
 		runWorker := func(name string, body func()) {
@@ -396,8 +396,8 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 		go review.StartReviewScheduler()
 
 		// Scheduled integrity pass: 10 minutes after boot, then daily. This
-		// is what catches corrupt downloads automatically — decode-checking
-		// every track and flagging failures in Needs Review — instead of
+		// is what catches corrupt downloads automatically - decode-checking
+		// every track and flagging failures in Needs Review - instead of
 		// waiting for someone to press the scan button. Idempotent: tracks
 		// already flagged corrupt_audio are skipped.
 		go func() {
@@ -431,7 +431,7 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 			}
 		}()
 
-		// Cleanup owns its schedule — it previously piggybacked on the watcher
+		// Cleanup owns its schedule - it previously piggybacked on the watcher
 		// tick, so disabling the watcher silently stopped cleanup too.
 		go func() {
 			t := time.NewTicker(5 * time.Minute)
@@ -532,7 +532,7 @@ func runServer(openBrowserOnStart bool) (*http.Server, <-chan error, error) {
 	}
 	errCh := make(chan error, 1)
 	// Bind synchronously so "port already in use" reaches the caller as a
-	// return error — the desktop's zombie-kill retry depends on seeing it
+	// return error - the desktop's zombie-kill retry depends on seeing it
 	// (async ListenAndServe sent it down errCh where nothing could retry).
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {

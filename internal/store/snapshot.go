@@ -14,7 +14,7 @@ import (
 // 7 days. Errors are logged and never block boot.
 func SnapshotDB(path string) {
 	if _, err := os.Stat(path); err != nil {
-		return // first boot — nothing to back up
+		return // first boot - nothing to back up
 	}
 	dir := filepath.Dir(path)
 	backupDir := filepath.Join(dir, "backups")

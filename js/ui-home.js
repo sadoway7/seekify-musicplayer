@@ -1,5 +1,5 @@
 // ============================================
-// ui-home.js — extracted from ui.js
+// ui-home.js - extracted from ui.js
 // ============================================
 Object.assign(UI, {
 
@@ -8,7 +8,7 @@ Object.assign(UI, {
   _rescanLibrary() {
     Api.scan()
       .then(() => { if (UI.showToast) UI.showToast('Library rescan started'); })
-      .catch(() => { if (UI.showToast) UI.showToast('Rescan failed — are you an admin?'); });
+      .catch(() => { if (UI.showToast) UI.showToast('Rescan failed - are you an admin?'); });
   },
 
   // Editable Web UI port (desktop shell only, admins). Saves to the desktop
@@ -46,7 +46,7 @@ Object.assign(UI, {
     };
     wrap.querySelector('#webui-port-cancel').addEventListener('click', close);
     // Keep the shown address (and what Copy grabs) in sync with the port field,
-    // so copying after editing — even before saving — yields the new address.
+    // so copying after editing - even before saving - yields the new address.
     const addrWith = (port) => url.replace(/:\d+$/, ':' + port);
     const portInput = wrap.querySelector('#webui-port-input');
     portInput.addEventListener('input', () => {
@@ -72,7 +72,7 @@ Object.assign(UI, {
         await fetch('/api/window/restart', { method: 'POST' });
         close();
       } catch (e) {
-        err.textContent = 'Could not save — try again.';
+        err.textContent = 'Could not save - try again.';
         err.hidden = false;
       }
     });
@@ -227,10 +227,10 @@ Object.assign(UI, {
       // Content stacks left (block, not a flex row) so the capsule never gets
       // pushed over the logo on the right.
       cta += '<div style="position:relative;z-index:1;padding:24px 28px;width:100%">';
-      // Wordmark — italic, slanted, hard layered drop shadow = sticker/bomb vibe.
+      // Wordmark - italic, slanted, hard layered drop shadow = sticker/bomb vibe.
       cta += '<div style="display:inline-block;font-style:italic;font-weight:800;font-size:42px;line-height:.95;letter-spacing:-0.025em;text-shadow:2px 2px 0 rgba(0,0,0,.55),4px 4px 0 rgba(0,0,0,.3);transform:rotate(-2deg);transform-origin:left center;margin-bottom:12px"><span style="color:var(--accent)">Seek</span><span style="color:var(--text-primary)">ify</span></div>';
       cta += '<div style="font-size:15px;line-height:1.45;color:var(--text-secondary);max-width:360px;margin-bottom:18px">Log in to track your listening, save favorites, and build playlists.</div>';
-      // Integrated capsule action bar — buttons share one shell, no individual borders.
+      // Integrated capsule action bar - buttons share one shell, no individual borders.
       cta += '<div style="display:inline-flex;align-items:stretch;background:var(--bg);border-radius:999px;padding:4px;box-shadow:var(--shadow-deep)">';
       cta += '<button id="home-cta-login" style="padding:11px 26px;border:none;border-radius:999px;background:var(--text-primary);color:var(--bg);font-family:var(--ff);font-size:14px;font-weight:700;cursor:pointer">Log in</button>';
       if (reg) {
@@ -238,7 +238,7 @@ Object.assign(UI, {
       }
       cta += '</div></div></div>';
       // Guests still get a playable strip below the banner so the page
-      // doesn't feel empty — random picks each load, with cover art.
+      // doesn't feel empty - random picks each load, with cover art.
       const withArt = Store.library.tracks.filter(t => t.artist && t.artist !== 'Unknown' && t.albumID && Store.getAlbum(t.albumID) && Store.getAlbum(t.albumID).hasCover);
       if (withArt.length > 0) {
         const pool = withArt.slice();
@@ -283,7 +283,7 @@ Object.assign(UI, {
 
     if (recentCards.length === 0) {
       // No listening history yet (fresh user): still render the row so the
-      // shuffle die and the recently-added entry points are visible —
+      // shuffle die and the recently-added entry points are visible -
       // populated with the newest tracks in the library.
       Store.library.tracks
         .filter(t => t.artist && t.artist !== '' && t.albumID)
@@ -528,14 +528,14 @@ Object.assign(UI, {
           const actual = Api.dataSaver();
           const toggle = item.querySelector('.stoggle');
           if (toggle) toggle.classList.toggle('active', actual);
-          if (typeof UI !== 'undefined' && UI.showToast) UI.showToast(actual ? 'Data saver on — smaller files, lower quality' : 'Data saver off — best quality');
+          if (typeof UI !== 'undefined' && UI.showToast) UI.showToast(actual ? 'Data saver on - smaller files, lower quality' : 'Data saver off - best quality');
         } else if (action === 'copy-webui') {
           // Admins get the editable port (save restarts Seekify); everyone
           // else just copies the address.
           if (Store.isAdmin) { this._showWebUIPortModal(); }
           else {
             const url = String(window.DESKTOP_WEBUI_URL || '');
-            const copied = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied — open ' + url + ' on any device on your network'); };
+            const copied = () => { if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Copied - open ' + url + ' on any device on your network'); };
             if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(copied, copied);
             else copied();
           }

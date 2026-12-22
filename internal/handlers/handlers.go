@@ -97,7 +97,7 @@ func OpenBrowser(url string) {
 
 // SpaFS is the embedded SPA fallback (set by the server entrypoint; nil in
 // unit tests that only exercise disk behavior). Disk files always win;
-// this serves the UI when the working directory has no SPA on disk — the
+// this serves the UI when the working directory has no SPA on disk - the
 // Windows desktop build, which chdirs to %APPDATA%\Seekify.
 var SpaFS fs.FS
 
@@ -147,7 +147,7 @@ func serveEmbedded(w http.ResponseWriter, r *http.Request, path string) bool {
 func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	// A URL path is slash-separated on every OS. filepath.Clean turns "/" into
 	// "\" on Windows: nothing below matched, every page was a 404, and the
-	// desktop app — which waits for a 200 on "/" — never showed its window.
+	// desktop app - which waits for a 200 on "/" - never showed its window.
 	urlPath := path.Clean(r.URL.Path)
 	if urlPath == "/" {
 		urlPath = "/index.html"
@@ -176,7 +176,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 		if playlistID != "" {
 			p := store.DbFindPlaylistByID(playlistID)
 			if p != nil {
-				ogTitle = p.Name + " — Seekify Playlist"
+				ogTitle = p.Name + " - Seekify Playlist"
 				ogDesc = fmt.Sprintf("%d tracks. Private Music Library.", len(p.TrackIDs))
 			} else {
 				ogTitle = "Seekify Playlist"
@@ -188,7 +188,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 				t = store.DbGetTrackByID(trackID)
 			}
 			if t != nil {
-				ogTitle = t.Artist + " — " + t.Title
+				ogTitle = t.Artist + " - " + t.Title
 				ogDesc = "Private Music Library."
 				if t.AlbumID != "" {
 					ogImage = host + "/api/cover/" + t.AlbumID + "?size=300"
@@ -203,7 +203,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 				a = store.DbGetAlbumByID(albumID)
 			}
 			if a != nil {
-				ogTitle = a.Artist + " — " + a.Name
+				ogTitle = a.Artist + " - " + a.Name
 				ogDesc = fmt.Sprintf("%d tracks. Private Music Library.", a.TrackCount)
 				ogImage = host + "/api/cover/" + albumID + "?size=300"
 			} else {
@@ -211,7 +211,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 				ogDesc = "Private Music Library."
 			}
 		} else if artistName != "" {
-			ogTitle = artistName + " — Seekify"
+			ogTitle = artistName + " - Seekify"
 			ogDesc = "Private Music Library."
 		}
 
@@ -238,7 +238,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// ponytail: static-asset whitelist — blocks /data/, /.env, /vendor/, etc.
+	// ponytail: static-asset whitelist - blocks /data/, /.env, /vendor/, etc.
 	// Root-level PNGs (icon.png, favicon-*.png, apple-touch-icon.png, icon-192.png)
 	// are allowed; nested PNGs under /data/ etc. are not (no "/" in path).
 	isRootPng := strings.HasSuffix(urlPath, ".png") && !strings.Contains(strings.TrimPrefix(urlPath, "/"), "/")
@@ -253,7 +253,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Localize makes the OS path and refuses anything that is not a plain
-	// relative slash path — a backslash on Windows included, which would
+	// relative slash path - a backslash on Windows included, which would
 	// otherwise resolve ".." segments hidden behind the whitelisted prefix.
 	fullPath, err := filepath.Localize(strings.TrimPrefix(urlPath, "/"))
 	if err != nil {
@@ -263,7 +263,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	info, err := os.Stat(fullPath)
 	if err != nil || info.IsDir() {
 		// No disk copy: embedded SPA first (desktop build), then the SPA
-		// route fallback — serve index.html so client-side routing renders
+		// route fallback - serve index.html so client-side routing renders
 		// for whitelisted paths whose file simply isn't on disk.
 		if serveEmbedded(w, r, urlPath) {
 			return
@@ -285,7 +285,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	// HTML entry points get their ?v= params rewritten to this deploy's
 	// assetVersion so browsers pick up fresh JS/CSS after every deploy
 	// (and so those busted URLs can be cached immutably). Root "/" serves
-	// through here as /index.html — previously it went out with the
+	// through here as /index.html - previously it went out with the
 	// hardcoded v= values from the file on disk.
 	if ext == ".html" {
 		if b, err := os.ReadFile(fullPath); err == nil {
@@ -297,7 +297,7 @@ func SpaHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	// ponytail: Safari caches JS/CSS aggressively; force revalidation.
 	// Exception: a ?v= matching this process's assetVersion is a
-	// per-deploy-busted URL — cache it immutably (saves 21 revalidation
+	// per-deploy-busted URL - cache it immutably (saves 21 revalidation
 	// round trips per app open). Hardcoded v= values in admin
 	// never match and stay no-cache, so they can't go stale.
 	if ext == ".js" || ext == ".css" {

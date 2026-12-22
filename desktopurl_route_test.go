@@ -9,7 +9,7 @@ import (
 // The desktop shell fetches /api/desktop/url to show the LAN Web-UI address.
 // It must answer localhost callers and 404 everyone else (the address row
 // never renders in a remote browser's UI). Guards the host/port unpack order
-// in DesktopURLHandler — swapped, the gate compares the port and 404s locals.
+// in DesktopURLHandler - swapped, the gate compares the port and 404s locals.
 func TestDesktopURLLocalhostOnly(t *testing.T) {
 	mux := http.NewServeMux()
 	registerRoutes(mux)

@@ -51,7 +51,7 @@ func Fresh(webpPath, srcPath string) bool {
 	return !ci.ModTime().Before(si.ModTime())
 }
 
-// available caches the libwebp probe so startup can confess — in the logs —
+// available caches the libwebp probe so startup can confess - in the logs -
 // whether derivatives will actually be produced on this deployment.
 var available struct {
 	sync.Once
@@ -73,18 +73,18 @@ func Available() bool {
 
 // findFfmpeg locates the ffmpeg binary for WebP derivative conversion.
 // Delegates to downloads.FindFfmpeg: on Windows desktop installs the bundled
-// copy lives in tools\ / %APPDATA%\Seekify\bin, which bare LookPath misses —
+// copy lives in tools\ / %APPDATA%\Seekify\bin, which bare LookPath misses -
 // derivatives were silently off there.
 func findFfmpeg() string { return downloads.FindFfmpeg() }
 
 // artSem bounds concurrent WebP conversions. Without it, the first gallery
-// view after a deploy spawns one ffmpeg per cold cover — a hundred-process
+// view after a deploy spawns one ffmpeg per cold cover - a hundred-process
 // stampede against the array that drags the whole server through the floor.
 // Two at a time: covers appear progressively, nothing else starves.
 var artSem = make(chan struct{}, 2)
 
 // ConvertAsync rewrites the derivative in the background at low priority.
-// Callers must have already served the original — conversion is best-effort
+// Callers must have already served the original - conversion is best-effort
 // and never blocks a request or surfaces an error to the client. Concurrent
 // requests for the same derivative dedupe (a page of cold covers must not
 // stampede identical encodes).
@@ -103,7 +103,7 @@ func ConvertAsync(webpPath, srcPath string) {
 }
 
 // ConvertSync converts inline for background sweeps (the caller paces
-// itself — sequential, niced). Shares the inFlight dedupe with ConvertAsync
+// itself - sequential, niced). Shares the inFlight dedupe with ConvertAsync
 // so a sweep and a live request never double-write the same derivative.
 // Returns whether a fresh derivative exists after the call.
 func ConvertSync(webpPath, srcPath string) bool {
@@ -115,7 +115,7 @@ func ConvertSync(webpPath, srcPath string) bool {
 }
 
 // EnsureSync converts src to a ≤1000px WebP at the derivative path, only
-// ever downscaling. A missing ffmpeg (or one without libwebp) is an error —
+// ever downscaling. A missing ffmpeg (or one without libwebp) is an error -
 // callers serve the original in that case.
 func EnsureSync(webpPath, srcPath string) error {
 	if Fresh(webpPath, srcPath) {

@@ -41,12 +41,12 @@ func StreamHandler(w http.ResponseWriter, r *http.Request) {
 	// fmt=aac: clients that can't stream FLAC/Opus/Ogg/WAV (iOS/macOS Safari)
 	// request a transcoded copy. Cached .m4a is served Range-seekable exactly
 	// like a raw file; on any transcode failure we fall back to the original
-	// (graceful degradation — same behavior as before the feature).
+	// (graceful degradation - same behavior as before the feature).
 	// ALAC exception: browsers claim .m4a support (canPlayType) but can't
 	// decode Apple Lossless, so the server forces the transcode path for
 	// ALAC files regardless of the fmt param.
 	// b: client-requested bitrate (data-saver streams use 128). Anything
-	// other than 128/192 falls back to the server default setting — exactly
+	// other than 128/192 falls back to the server default setting - exactly
 	// what a request without b gets today.
 	bitrate := r.URL.Query().Get("b")
 	if bitrate != "128" && bitrate != "192" {
@@ -84,8 +84,8 @@ func serveRangeable(w http.ResponseWriter, r *http.Request, path, contentType st
 
 	fileSize := stat.Size()
 
-	// Validators let clients revalidate cached ranges cheaply and — more
-	// importantly — detect a file that changed underneath them (retag,
+	// Validators let clients revalidate cached ranges cheaply and - more
+	// importantly - detect a file that changed underneath them (retag,
 	// re-transcode): a stale If-Range drops the Range and serves the whole
 	// new file instead of splicing mismatched bytes.
 	etag := fmt.Sprintf("\"s-%d-%d\"", fileSize, stat.ModTime().UnixNano())
@@ -95,7 +95,7 @@ func serveRangeable(w http.ResponseWriter, r *http.Request, path, contentType st
 	// Explicit bounded freshness so the next-track prefetch element's bytes
 	// are reusable by the player element (heuristic caching is ~zero for
 	// freshly added files). private: shared/proxy caches never store audio.
-	// Staleness window is 30 min for a replaced file — validators still
+	// Staleness window is 30 min for a replaced file - validators still
 	// protect everything past it.
 	w.Header().Set("Cache-Control", "private, max-age=1800")
 
@@ -192,7 +192,7 @@ func serveCoverBytes(w http.ResponseWriter, r *http.Request, data []byte, conten
 	w.Header().Set("Content-Type", contentType)
 	// no-cache forces revalidation, but stale-while-revalidate lets the
 	// browser paint its cached copy instantly and refresh in the background
-	// — home/library renders fire 100+ cover requests, and waiting on each
+	// - home/library renders fire 100+ cover requests, and waiting on each
 	// revalidation round trip was most of the perceived slowness. Stale
 	// content self-corrects on the next render (the app re-renders often).
 	w.Header().Set("Cache-Control", "no-cache, stale-while-revalidate=604800")

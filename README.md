@@ -82,7 +82,7 @@ media-key controls.
 - plays any format in any browser: if the browser can't handle it (FLAC on
   iPhone, ALAC in Chrome), the server converts it on the fly
 - a save-bandwidth toggle in the home menu: one tap streams everything as
-  compact 128k AAC — roughly a tenth of the data — remembered per device,
+  compact 128k AAC - roughly a tenth of the data - remembered per device,
   and guests can use it too; the next track is pre-fetched while the current
   one plays, so skipping is instant
 - album art is delivered as small, visually identical WebP copies to keep
@@ -150,18 +150,18 @@ starting it on boot are yours to set up.
 No server, no Docker: grab **`Seekify-Setup.exe`** from the latest release on
 the [GitHub releases page](https://github.com/sadoway7/seekify-musicplayer/releases),
 run it, and that's it. If Windows SmartScreen warns about an unknown
-publisher, click **More info → Run anyway** — the installer is unsigned for
+publisher, click **More info → Run anyway** - the installer is unsigned for
 now.
 
 - On first launch it asks where your music lives and remembers it.
 - Seekify runs in the background with a **tray icon**: open the player,
-  start with Windows, check for updates, restart or shut down — all from
+  start with Windows, check for updates, restart or shut down - all from
   the tray. The player opens in its own window; phones and browsers on your
   network can still use `http://your-pc:8081`.
 - The installer bundles **ffmpeg and yt-dlp**, so ripping from YouTube
   works out of the box. Soulseek needs Python and stays an optional extra
   (see the Soulseek note above).
-- The app **updates itself** — it checks GitHub once a day and offers the
+- The app **updates itself** - it checks GitHub once a day and offers the
   update in-app.
 - It installs per-user (no admin prompt) and keeps its data (database,
   settings) in `%APPDATA%\Seekify`. Your music folder is only read and

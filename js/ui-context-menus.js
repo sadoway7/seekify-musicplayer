@@ -1,5 +1,5 @@
 // ============================================
-// ui-context-menus.js — Context menu + action handling methods
+// ui-context-menus.js - Context menu + action handling methods
 // Extracted from ui.js. Loaded AFTER ui.js.
 // ============================================
 Object.assign(UI, {
@@ -115,7 +115,7 @@ Object.assign(UI, {
         if (navigator.share) {
           try { await navigator.share({ title: artistName, url: shareUrl }); } catch (e) { if (e.name !== 'AbortError') this.showToast('Share failed'); }
         } else {
-          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported — link copied'); }
+          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported - link copied'); }
         }
       }}
     ], triggerEl);
@@ -148,7 +148,7 @@ Object.assign(UI, {
         if (navigator.share) {
           try { await navigator.share({ title: album.name, url: shareUrl }); } catch (e) { if (e.name !== 'AbortError') this.showToast('Share failed'); }
         } else {
-          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported — link copied'); }
+          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported - link copied'); }
         }
       }}
     ], triggerEl);
@@ -182,7 +182,7 @@ Object.assign(UI, {
         if (navigator.share) {
           try { await navigator.share({ title: shareTitle, url: shareUrl }); } catch (e) { if (e.name !== 'AbortError') this.showToast('Share failed'); }
         } else {
-          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported — link copied'); }
+          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported - link copied'); }
         }
       }},
       { label: 'Rename', icon: Icons.edit(), action: () => {
@@ -319,7 +319,7 @@ Object.assign(UI, {
     const track = Player.queue[index];
     if (!track) return;
     // "Play Next" on the currently-playing track is a silent no-op (Player
-    // .moveToPlayNext guards index === currentIndex) — omit it there so the
+    // .moveToPlayNext guards index === currentIndex) - omit it there so the
     // user isn't offered a dead action.
     const playNext = (index !== Player.currentIndex)
       ? [{ label: 'Play Next', icon: Icons.play(), action: () => {
@@ -353,7 +353,7 @@ Object.assign(UI, {
         if (navigator.share) {
           try { await navigator.share({ title: track.title, url: shareUrl }); } catch (e) { if (e.name !== 'AbortError') this.showToast('Share failed'); }
         } else {
-          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported — link copied'); }
+          try { await navigator.clipboard.writeText(shareUrl); this.showToast('Link copied'); } catch (e) { this.showToast('Sharing not supported - link copied'); }
         }
       }},
       { label: 'Add to Playlist', icon: Icons.plus(), action: () => {
@@ -392,7 +392,7 @@ Object.assign(UI, {
 
     const renderCandidates = (candidates, hasMore, append) => {
       // Merge with already-shown candidates (dedup by a key that distinguishes
-      // the same recording across different releases — title+artist alone
+      // the same recording across different releases - title+artist alone
       // collapses legitimate alternate releases: singles, compilations, remasters).
       const candKey = (c) => (c.albumId || (c.title + '|' + c.artist + '|' + (c.album || '')));
       if (append && this._rescanShown) {
@@ -426,7 +426,7 @@ Object.assign(UI, {
           + '<div class="rescan-candidate-info">'
           + '<div class="rescan-candidate-title">' + this._esc(c.title) + '</div>'
           + '<div class="rescan-candidate-artist">' + this._esc(c.artist) + '</div>'
-          + '<div class="rescan-candidate-album">' + this._esc(c.album || '—') + coverBadge + typeBadge + '</div>'
+          + '<div class="rescan-candidate-album">' + this._esc(c.album || '-') + coverBadge + typeBadge + '</div>'
           + '</div>'
           + '<span class="review-score ' + cls + '">' + pct + '%</span>'
           + '</div>';
@@ -563,7 +563,7 @@ Object.assign(UI, {
         }
         const capped = list.slice(0, 100);
         // Reset shuffle through the real mutator so _originalQueue and UI
-        // state stay in lockstep — play() below replaces the queue anyway.
+        // state stay in lockstep - play() below replaces the queue anyway.
         if (Player.shuffle) Player.toggleShuffle();
         const source = (action === 'shuffle-all')
           ? { type: 'all', name: 'All Music' }
@@ -606,9 +606,9 @@ Object.assign(UI, {
       const shareTitle = playlist ? playlist.name : 'Playlist';
       const shareUrl = window.location.origin + '/?playlist=' + encodeURIComponent(pid);
       if (navigator.share) {
-        navigator.share({ title: shareTitle + ' — Music Playlist', url: shareUrl }).catch(() => {});
+        navigator.share({ title: shareTitle + ' - Music Playlist', url: shareUrl }).catch(() => {});
       } else {
-        navigator.clipboard.writeText(shareUrl).then(() => this.showToast('Link copied')).catch(() => this.showToast('Sharing not supported — link copied'));
+        navigator.clipboard.writeText(shareUrl).then(() => this.showToast('Link copied')).catch(() => this.showToast('Sharing not supported - link copied'));
       }
       return;
     }

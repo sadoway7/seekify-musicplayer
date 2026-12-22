@@ -100,7 +100,7 @@ func WorkerDoneTick(name string, didWork bool, err error) {
 	}
 	lastRun := w.status.LastRun
 	w.mu.Unlock()
-	// Persist so a restart doesn't report "never" — the registry is
+	// Persist so a restart doesn't report "never" - the registry is
 	// in-memory, but last-run history survives via the settings table.
 	SetSetting("worker_lastrun_"+name, lastRun)
 }

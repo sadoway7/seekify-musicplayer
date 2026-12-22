@@ -1,5 +1,5 @@
 // ============================================
-// ui-settings.js — Settings page rendering + all settings handlers
+// ui-settings.js - Settings page rendering + all settings handlers
 // Extracted from ui.js. Loaded AFTER ui.js.
 // ============================================
 Object.assign(UI, {
@@ -57,7 +57,7 @@ Object.assign(UI, {
       + '<div class="settings-actions" style="margin-top:12px">'
       + '<button class="settings-btn settings-btn-primary" id="btn-save-waveform-style">' + Icons.check() + '<span>Save</span></button>'
       + '</div>'
-      + '<div class="settings-section-desc" style="margin-top:20px">Choose what shows by default on the Now Playing screen. Users can still toggle between the two at any time — this sets the initial view for first-time visitors.</div>'
+      + '<div class="settings-section-desc" style="margin-top:20px">Choose what shows by default on the Now Playing screen. Users can still toggle between the two at any time - this sets the initial view for first-time visitors.</div>'
       + '<div class="settings-field"><label>Default Now Playing View</label>'
       + '<select id="setting-default-np-view" class="settings-select">'
       + '<option value="visualizer">Visualizer</option>'
@@ -68,7 +68,7 @@ Object.assign(UI, {
       + '</div>'
       + '<div class="settings-subsection-label" style="margin-top:20px">Audio Normalization</div>'
       + '<div class="settings-toggle-row"><div><div class="settings-toggle-label">Enable audio normalization</div>'
-      + '<div class="settings-toggle-hint">Temporarily disabled — client-side gain routing conflicted with Chromecast/AirPlay. Returning as server-side processing.</div>'
+      + '<div class="settings-toggle-hint">Temporarily disabled - client-side gain routing conflicted with Chromecast/AirPlay. Returning as server-side processing.</div>'
       + '</div><div class="stoggle" data-disabled="1"><div class="stoggle-track"><div class="stoggle-knob"></div></div></div></div>'
       + '</div>';
 
@@ -78,8 +78,8 @@ Object.assign(UI, {
       + '<div class="settings-subsection-label">Download Source</div>'
       + '<div class="settings-field"><label>Where to download from</label>'
       + '<select id="setting-download-source" class="settings-select">'
-      + '<option value="auto">Auto — YouTube, then Soulseek</option>'
-      + '<option value="soulseek_preferred">Auto — Soulseek, then YouTube</option>'
+      + '<option value="auto">Auto - YouTube, then Soulseek</option>'
+      + '<option value="soulseek_preferred">Auto - Soulseek, then YouTube</option>'
       + '<option value="youtube">YouTube only</option>'
       + '<option value="soulseek">Soulseek only</option>'
       + '</select></div>'
@@ -91,12 +91,12 @@ Object.assign(UI, {
       + '<div class="settings-section-desc">Extract cookies from your browser so YouTube doesn\'t block downloads. One-time setup.</div>'
       + '<div class="settings-field"><label>Extract Cookies From Browser</label>'
       + '<select id="setting-yt-cookies-from-browser" class="settings-select">'
-      + '<option value="">— Disabled —</option>'
+      + '<option value="">- Disabled -</option>'
       + '<option value="chrome">Chrome</option><option value="chromium">Chromium</option><option value="firefox">Firefox</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="opera">Opera</option><option value="safari">Safari</option><option value="vivaldi">Vivaldi</option><option value="whale">Whale</option>'
       + '</select></div>'
       + '<div class="settings-field"><label>Player Client</label>'
       + '<select id="setting-yt-player-client" class="settings-select">'
-      + '<option value="default">Default — recommended</option><option value="web">Web</option><option value="mweb">Mobile Web</option><option value="tv">TV</option><option value="web_embedded">Web Embedded</option>'
+      + '<option value="default">Default - recommended</option><option value="web">Web</option><option value="mweb">Mobile Web</option><option value="tv">TV</option><option value="web_embedded">Web Embedded</option>'
       + '</select></div>'
       + '<div class="settings-field"><label>Or Upload Cookies File</label>'
       + '<div id="yt-cookies-status" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px">Checking\u2026</div>'
@@ -245,9 +245,9 @@ Object.assign(UI, {
       + '<div class="settings-section-desc">Control whether new people can create their own accounts.</div>'
       + '<div class="settings-field"><label>Sign-up mode</label>'
       + '<select id="reg-mode" class="settings-select">'
-        + '<option value="off">Off — no public sign-ups</option>'
-        + '<option value="self_service">Self-service — accounts activate instantly</option>'
-        + '<option value="approval">Approval required — admin approves each sign-up</option>'
+        + '<option value="off">Off - no public sign-ups</option>'
+        + '<option value="self_service">Self-service - accounts activate instantly</option>'
+        + '<option value="approval">Approval required - admin approves each sign-up</option>'
       + '</select></div>'
       + '<div class="settings-field"><label>Default role for new accounts</label>'
       + '<select id="reg-role" class="settings-select">'
@@ -826,7 +826,7 @@ Object.assign(UI, {
             const cls = isFlagged ? ' log-flagged' : isOk ? ' log-ok' : isDivider ? ' log-divider' : '';
             logHtml += '<div class="review-log-line' + cls + '">' + this._esc(line) + '</div>';
           });
-          // Only follow the tail when the user is already there — scrolling
+          // Only follow the tail when the user is already there - scrolling
           // up to read earlier entries must not be yanked back down.
           const nearBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
           logEl.innerHTML = logHtml;
@@ -838,7 +838,7 @@ Object.assign(UI, {
 
       if (p.active && p.total > 0) {
         const pct = Math.round((p.checked / p.total) * 100);
-        const corruptSuffix = (p.corrupt && p.corrupt > 0) ? ' — ' + p.corrupt + ' corrupt found' : '';
+        const corruptSuffix = (p.corrupt && p.corrupt > 0) ? ' - ' + p.corrupt + ' corrupt found' : '';
         textEl.textContent = 'Checking: ' + (p.currentTrack || '...') + ' (' + p.checked + '/' + p.total + ')' + corruptSuffix;
         if (barEl) {
           barEl.style.width = pct + '%';
@@ -942,10 +942,10 @@ Object.assign(UI, {
         payload.slsk_preferred_format = (document.getElementById('setting-slsk-preferred-format') || {}).value || 'any';
         payload.slsk_min_bitrate = (document.getElementById('setting-slsk-min-bitrate') || {}).value || '192';
       }
-      // A Soulseek username without a password can't log in — block the save
+      // A Soulseek username without a password can't log in - block the save
       // (the download queue rejects every rip without creds anyway).
       if (payload.slsk_username && !payload.slsk_password) {
-        this._showToast('Soulseek needs a password — enter one before saving');
+        this._showToast('Soulseek needs a password - enter one before saving');
         return;
       }
       const concurrency = document.getElementById('setting-download-concurrency');
@@ -979,7 +979,7 @@ Object.assign(UI, {
       const res = await Api.testSlskConnect({ username, password });
       if (res.ok) {
         this._stoggleOn('setting-slsk-enabled', true);
-        showMsg(res.seeded ? 'Connected — seeded ' + res.seeded + ' file(s)' : 'Connected', '#22c55e');
+        showMsg(res.seeded ? 'Connected - seeded ' + res.seeded + ' file(s)' : 'Connected', '#22c55e');
       } else {
         showMsg('Connection failed: ' + (res.message || res.error || 'unknown error'), '#ef4444');
       }
@@ -1024,11 +1024,11 @@ Object.assign(UI, {
       + '<div class="settings-field">'
       + '<label>Extract cookies from browser</label>'
       + '<select id="setting-yt-cookies-from-browser" class="settings-select">'
-      + '<option value="">— Disabled —</option><option value="chrome">Chrome</option><option value="chromium">Chromium</option><option value="firefox">Firefox</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="opera">Opera</option><option value="safari">Safari</option><option value="vivaldi">Vivaldi</option><option value="whale">Whale</option>'
+      + '<option value="">- Disabled -</option><option value="chrome">Chrome</option><option value="chromium">Chromium</option><option value="firefox">Firefox</option><option value="edge">Edge</option><option value="brave">Brave</option><option value="opera">Opera</option><option value="safari">Safari</option><option value="vivaldi">Vivaldi</option><option value="whale">Whale</option>'
       + '</select></div>'
       + '<div class="settings-field"><label>Player Client</label>'
       + '<select id="setting-yt-player-client" class="settings-select">'
-      + '<option value="default">Default — recommended</option><option value="web">Web</option><option value="mweb">Mobile Web</option><option value="tv">TV</option><option value="web_embedded">Web Embedded</option>'
+      + '<option value="default">Default - recommended</option><option value="web">Web</option><option value="mweb">Mobile Web</option><option value="tv">TV</option><option value="web_embedded">Web Embedded</option>'
       + '</select></div>'
       + '<div class="settings-field"><label>Cookies File</label>'
       + '<div id="yt-cookies-status" style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:13px">Checking…</div>'
@@ -1049,8 +1049,8 @@ Object.assign(UI, {
 
     const srcFields = '<div class="settings-field"><label>Download Source</label>'
       + '<select id="setting-download-source" class="settings-select">'
-      + '<option value="auto">Auto — YouTube, then Soulseek</option>'
-      + '<option value="soulseek_preferred">Auto — Soulseek, then YouTube</option>'
+      + '<option value="auto">Auto - YouTube, then Soulseek</option>'
+      + '<option value="soulseek_preferred">Auto - Soulseek, then YouTube</option>'
       + '<option value="youtube">YouTube only</option>'
       + '<option value="soulseek">Soulseek only</option>'
       + '</select></div>'
@@ -1155,7 +1155,7 @@ Object.assign(UI, {
     if (btn) btn.disabled = true;
     try {
       await Api.uploadCookies(file);
-      this._showToast('Cookies saved — downloads should work again');
+      this._showToast('Cookies saved - downloads should work again');
       this._refreshCookiesStatus();
     } catch (e) {
       this._showToast(e.message || 'Upload failed');
@@ -1181,7 +1181,7 @@ Object.assign(UI, {
     if (el) el.textContent = 'Extracting cookies from ' + browser + '… (one Keychain prompt)';
     try {
       const result = await Api.extractCookies(browser);
-      this._showToast(browser + ' cookies saved — no more YouTube prompts');
+      this._showToast(browser + ' cookies saved - no more YouTube prompts');
       this._refreshCookiesStatus();
     } catch (e) {
       this._showToast(e.message || 'Extraction failed');
@@ -1379,7 +1379,7 @@ Object.assign(UI, {
       + '<h3 class="modal-title">Change music location</h3>'
       + '<div style="padding:0 20px 8px;font-size:13px;color:var(--text-secondary,#aaa);line-height:1.6">'
       + 'Full path of the folder that holds your music (e.g. C:\\Users\\you\\Music\\Seekify).<br>'
-      + '<span style="font-size:12px;opacity:.75">Seekify restarts and rescans the new folder. Files are not moved. Favorites and playlists are matched to files, so they can look empty in a new location — switch back to restore them.</span>'
+      + '<span style="font-size:12px;opacity:.75">Seekify restarts and rescans the new folder. Files are not moved. Favorites and playlists are matched to files, so they can look empty in a new location - switch back to restore them.</span>'
       + '</div>'
       + '<div style="padding:8px 20px 16px;display:flex;flex-direction:column;gap:10px">'
       + '<input id="libpath-input" class="settings-input" spellcheck="false" autocomplete="off">'
@@ -1401,14 +1401,14 @@ Object.assign(UI, {
         const res = await fetch('/api/library/path', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: p }) });
         if (res.ok) {
           close();
-          UI.showToast('Music location saved — Seekify is restarting');
+          UI.showToast('Music location saved - Seekify is restarting');
         } else {
           const data = await res.json().catch(() => null);
-          err.textContent = (data && data.error) || 'Could not save — try again.';
+          err.textContent = (data && data.error) || 'Could not save - try again.';
           err.hidden = false;
         }
       } catch (e) {
-        err.textContent = 'Could not save — try again.';
+        err.textContent = 'Could not save - try again.';
         err.hidden = false;
       }
     });
@@ -1835,7 +1835,7 @@ Object.assign(UI, {
       html += '</div>';
       container.innerHTML = html;
 
-      // Search filter — debounced: renderList stringifies every matching
+      // Search filter - debounced: renderList stringifies every matching
       // track, so per-keystroke rebuilds lag on large libraries.
       const searchInput = document.getElementById('download-search');
       if (searchInput) {

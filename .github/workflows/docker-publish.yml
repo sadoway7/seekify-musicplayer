@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Explicit version (e.g. 1.2.0) — overrides auto-increment. Use for minor/major bumps."
+        description: "Explicit version (e.g. 1.2.0) - overrides auto-increment. Use for minor/major bumps."
         required: false
         default: ""
 
@@ -29,7 +29,7 @@ jobs:
     needs: validate-ca-templates
     runs-on: ubuntu-latest
     env:
-      # buildx attaches a "build record" artifact to every run — pure noise
+      # buildx attaches a "build record" artifact to every run - pure noise
       DOCKER_BUILD_RECORD_UPLOAD: "false"
     steps:
       - uses: actions/checkout@v4
@@ -93,7 +93,7 @@ jobs:
           mkdir -p build/windows/tools/python
           curl -fsSL "$FFMPEG_URL" -o /tmp/ffmpeg.zip
           # windows-latest dropped unzip (runner image 20261213); 7-Zip ships on it.
-          # `e` flattens paths and `-r` recurses — the same result the unzip glob gave.
+          # `e` flattens paths and `-r` recurses - the same result the unzip glob gave.
           7z e -y /tmp/ffmpeg.zip -obuild/windows/tools -r ffmpeg.exe
           7z e -y /tmp/ffmpeg.zip -obuild/windows/tools -r ffprobe.exe
           curl -fsSL -o build/windows/tools/yt-dlp.exe \
@@ -119,7 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Versioning: 1.1.x — patch auto-increments from the latest
+          # Versioning: 1.1.x - patch auto-increments from the latest
           # release; minor/major bumps happen only when a dispatch run
           # passes an explicit version. History is kept (no deletions).
           V="${{ inputs.version }}"
@@ -170,7 +170,7 @@ jobs:
           # The newest published release is what the in-app updater polls.
           #
           # GitLab mirrors this repo to GitHub, and that mirror deletes any
-          # GitHub tag GitLab itself doesn't have — which turns the release into
+          # GitHub tag GitLab itself doesn't have - which turns the release into
           # a draft and makes the updater see "up to date". So the tag is copied
           # to GitLab first, and nothing is published unless that is possible.
           if [ -z "$GITLAB_TOKEN" ]; then

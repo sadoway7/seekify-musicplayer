@@ -63,7 +63,7 @@ func VerifyPassword(hash, pw string) bool {
 
 // dummyHash is a throwaway bcrypt hash. Login compares against it when the
 // username doesn't exist so the reply costs the same ~bcrypt time as a wrong
-// password — otherwise reply speed reveals which usernames exist.
+// password - otherwise reply speed reveals which usernames exist.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("seekify-timing-pad"), bcrypt.DefaultCost)
 
 // DummyPasswordCompare burns one bcrypt comparison whose result is discarded.
@@ -156,7 +156,7 @@ func SessionLoad(next http.Handler) http.Handler {
 }
 
 // sessionCookieSecure reports whether the session cookie should carry the
-// Secure attribute. Off by default — plain-HTTP LAN installs must keep
+// Secure attribute. Off by default - plain-HTTP LAN installs must keep
 // working. Opt in with SESSION_COOKIE_SECURE=1|true behind HTTPS; the env
 // (incl. .env via config.go, real env vars winning) is read per emission.
 func sessionCookieSecure() bool {

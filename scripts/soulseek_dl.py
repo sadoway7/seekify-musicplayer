@@ -215,7 +215,7 @@ def clean_corrupt_shares(share_dir: str):
         if ext not in (".flac", ".mp3", ".ogg", ".m4a", ".opus"):
             continue
         try:
-            # Quick size check — files under 100KB are almost certainly junk
+            # Quick size check - files under 100KB are almost certainly junk
             if os.path.getsize(fpath) < 10240:
                 os.remove(fpath)
                 print(f"[share-cleanup] removed tiny file: {fpath}", file=sys.stderr, flush=True)
@@ -367,7 +367,7 @@ async def do_download(client: SoulSeekClient, chosen: dict, args, on_progress=No
         chosen["_error"] = "completed file not found"
         return 2
 
-    # Validate file size against expected — reject truncated files (1% fudge
+    # Validate file size against expected - reject truncated files (1% fudge
     # for peer-side size-report rounding; a clean-disconnect partial loses
     # whole frames and never lands within 1%).
     expected = chosen.get("size", 0)
@@ -393,7 +393,7 @@ async def do_download(client: SoulSeekClient, chosen: dict, args, on_progress=No
 
     result = dict(chosen)
     result["path"] = dest
-    # Observed transfer speed — the Go side records per-username reputation
+    # Observed transfer speed - the Go side records per-username reputation
     # so future picks prefer peers that delivered fast, validated downloads.
     size = chosen.get("size", 0) or 0
     result["elapsed_sec"] = round(elapsed, 3)
@@ -552,7 +552,7 @@ async def run_daemon(args) -> int:
     """Single-session mode (the fix for per-track login churn): ONE client,
     logged in once, handles search/download/cancel actions from stdin JSON
     lines and emits JSON events on stdout. Concurrent downloads run as
-    asyncio tasks against aioslsk's transfer manager — real parallelism
+    asyncio tasks against aioslsk's transfer manager - real parallelism
     inside one login, no per-track processes, no slsknet login resets."""
     import asyncio as _asyncio
 
@@ -627,7 +627,7 @@ async def run_daemon(args) -> int:
             continue
         tasks[job_id] = _asyncio.create_task(run_job(job_id, msg))
         tasks[job_id].add_done_callback(lambda t, k=job_id: tasks.pop(k, None))
-    # stdin closed — stop in-flight work cleanly
+    # stdin closed - stop in-flight work cleanly
     for t in list(tasks.values()):
         t.cancel()
     try:
@@ -671,7 +671,7 @@ def main() -> None:
             rc = 0
         return rc
 
-    # Clean corrupt share files before connecting — a single bad FLAC crashes
+    # Clean corrupt share files before connecting - a single bad FLAC crashes
     # aioslsk's mutagen scanner and prevents login entirely.
     try:
         clean_corrupt_shares(args.share)
@@ -689,7 +689,7 @@ def main() -> None:
     except BaseException as e:
         # Any uncaught exception (incl. CancelledError from wait_for cancellation,
         # or an aioslsk internal error that escapes the per-mode try/except) would
-        # otherwise leave stdout empty and only print a traceback to stderr — the
+        # otherwise leave stdout empty and only print a traceback to stderr - the
         # Go caller reads stdout and would see no JSON. Emit a JSON error so the
         # real exception type+message always reaches the caller.
         emit_error(f"{type(e).__name__}: {e}")

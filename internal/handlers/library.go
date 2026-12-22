@@ -20,7 +20,7 @@ func StatsHandler(w http.ResponseWriter, r *http.Request) {
 
 func LibraryHandler(w http.ResponseWriter, r *http.Request) {
 	// Conditional requests: repeat opens revalidate instead of re-downloading
-	// the full library (~3MB). The version is the ETag — every body-changing
+	// the full library (~3MB). The version is the ETag - every body-changing
 	// write bumps it (scanner, metadata edits, review statuses via
 	// DbSetReviewStatus). no-cache forces revalidation so a bump is always
 	// picked up; an unchanged library costs one ~100-byte 304.

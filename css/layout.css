@@ -87,10 +87,10 @@ body.mini-player-visible #app-content {
   align-items: stretch;
   min-height: 50px;
   /* Fixed padding, never env(safe-area-inset-bottom): under viewport-fit=cover
-     (now ON — see the viewport meta in index.html) the tab bar sits flush at
+     (now ON - see the viewport meta in index.html) the tab bar sits flush at
      the physical bottom and the home indicator overlays this padding zone.
      Stacking the inset here would balloon the navbar and lift it off the
-     bottom — the historical breakage. Surfaces positioned ABOVE this bar use
+     bottom - the historical breakage. Surfaces positioned ABOVE this bar use
      plain --tab-bar-height with no inset. */
   padding: 8px 12px 20px;
   background: #0a0b0a;
@@ -155,7 +155,7 @@ body.mini-player-visible #app-content {
   color: var(--text1);
 }
 
-/* The badge keeps its own colors even when the tab is active — the label
+/* The badge keeps its own colors even when the tab is active - the label
    rule above must not restyle the count. */
 .tab-item .tab-badge,
 .tab-item.active .tab-badge {
@@ -169,7 +169,7 @@ body.mini-player-visible #app-content {
 /* ── Scan Glitch tab icons (Home / Ripper / Library) ──
    Each icon is layered inline SVG: .redlayer/.cyanlayer RGB-split ghosts,
    .icon-core the real icon, .scanline a sweeping accent line. Colors live
-   here, NOT in presentation attributes — var() does not resolve inside
+   here, NOT in presentation attributes - var() does not resolve inside
    SVG presentation attributes. */
 .redlayer, .cyanlayer {
   opacity: 0;

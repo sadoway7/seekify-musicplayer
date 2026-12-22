@@ -16,7 +16,7 @@ func intPtr(v int) *int { return &v }
 // TestSlskNormalize verifies the comparison key produced by slskNormalize:
 // lowercasing, punctuation/space collapsing, and trimming. The implementation
 // replaces every non-[a-z0-9] rune with a space and joins the remaining
-// alphanumeric runs with single spaces — it does NOT strip parenthetical
+// alphanumeric runs with single spaces - it does NOT strip parenthetical
 // content, it keeps it as text.
 func TestSlskNormalize(t *testing.T) {
 	tests := []struct {
@@ -118,7 +118,7 @@ func TestSlskStrongMatch(t *testing.T) {
 		},
 		{
 			// Real production failure: full credit string never appears in
-			// remote filenames — only the primary artist does.
+			// remote filenames - only the primary artist does.
 			name:     "multi-artist credit matches on primary artist",
 			filename: "Gnarls Barkley - Transformer.mp3",
 			artist:   "Gnarls Barkley, CeeLo Green, Danger Mouse",
@@ -296,7 +296,7 @@ func TestSlskCandidatesToJSON(t *testing.T) {
 			Format:   "flac",
 		},
 		{
-			// nil Bitrate/Duration — UI mapping coerces these to 0.
+			// nil Bitrate/Duration - UI mapping coerces these to 0.
 			Index:    8,
 			Username: "sharer2",
 			Filename: "Artist - Title.mp3",

@@ -131,7 +131,7 @@ func TestScoreSearchResult_videoPenalty(t *testing.T) {
 }
 
 func TestScoreSearchResult_videoTitleWantedNotPenalized(t *testing.T) {
-	// User explicitly asked for a video (title contains "video") — no penalty.
+	// User explicitly asked for a video (title contains "video") - no penalty.
 	video := ScoreSearchResult("Artist - Title Video", "Artist", "Artist", "Title Video", 200)
 	plain := ScoreSearchResult("Artist - Title", "Artist", "Artist", "Title Video", 200)
 	if video < plain {
@@ -141,7 +141,7 @@ func TestScoreSearchResult_videoTitleWantedNotPenalized(t *testing.T) {
 
 // TestCleanupFailedDownload_onlyDeletesMatchingStem is a regression test:
 // cleanupFailedDownload must only delete files whose stem matches THIS job's
-// safeTitle. Bulk album rips share destDir across jobs — the old bare
+// safeTitle. Bulk album rips share destDir across jobs - the old bare
 // suffix matches (`.part`, `.tmp`, ...) deleted sibling jobs' partial and
 // completed files.
 func TestCleanupFailedDownload_onlyDeletesMatchingStem(t *testing.T) {
@@ -194,7 +194,7 @@ func TestScoreSearchResult_livePenaltyWordBoundary(t *testing.T) {
 	}
 	// Words merely containing "live" must NOT be penalized ("believer" has no
 	// "live" token; "Deliverance"/"Olive" DO contain the substring and would
-	// trip a naive guard — avoided here because the expected-title guard is
+	// trip a naive guard - avoided here because the expected-title guard is
 	// itself a substring check).
 	ok := ScoreSearchResult("Believer", "Artist", "Artist", "Believer", 200)
 	flagged := ScoreSearchResult("Believer (live)", "Artist", "Artist", "Believer", 200)
@@ -206,7 +206,7 @@ func TestScoreSearchResult_livePenaltyWordBoundary(t *testing.T) {
 func TestScoreSearchResult_liveWantedNotPenalized(t *testing.T) {
 	wanted := ScoreSearchResult("Cry (Live at Massey Hall)", "The Philosopher Kings - Topic", "The Philosopher Kings", "Cry (Live)", 264)
 	if wanted < 0 {
-		t.Fatalf("user asked for live — must not be penalized into the floor, got %.0f", wanted)
+		t.Fatalf("user asked for live - must not be penalized into the floor, got %.0f", wanted)
 	}
 }
 

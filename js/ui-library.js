@@ -1,5 +1,5 @@
 // ============================================
-// ui-library.js — extracted from ui.js
+// ui-library.js - extracted from ui.js
 // ============================================
 Object.assign(UI, {
 
@@ -478,7 +478,7 @@ Object.assign(UI, {
       return;
     }
     // Late-render guard: if the user navigated away while the queue was
-    // loading, the current view owns the content now — don't clobber it.
+    // loading, the current view owns the content now - don't clobber it.
     if (Store.currentView !== 'needs-review') return;
     try { Store.reviewCounts = await Api.getReviewCounts(); } catch(e) {}
     const tracks = data.tracks || [];
@@ -648,7 +648,7 @@ Object.assign(UI, {
       data = await Api.getReviewTracks(this._reviewOffset, 200, this._reviewFlags || []);
     } catch (e) {
       if (trigger) {
-        trigger.textContent = 'Could not load more — tap to retry';
+        trigger.textContent = 'Could not load more - tap to retry';
         trigger.addEventListener('click', () => this._loadMoreReviewTracks(), { once: true });
       }
       return;
@@ -659,7 +659,7 @@ Object.assign(UI, {
     if (more.length > 0) {
       // Late-load guard: a fetch that resolves after navigation would append
       // review rows into detached DOM (harmless) AND concat them into the
-      // current view's _viewTrackList — polluting its play-all queue.
+      // current view's _viewTrackList - polluting its play-all queue.
       if (Store.currentView !== 'needs-review') return;
       const container = document.getElementById('review-track-list-container');
       const listEl = container ? container.querySelector('.track-list') : null;

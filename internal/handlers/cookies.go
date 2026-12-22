@@ -47,7 +47,7 @@ func UploadCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !looksLikeNetscapeCookies(data) {
-		http.Error(w, `{"error":"not a valid Netscape cookies.txt — export with a browser extension (e.g. 'Get cookies.txt')"}`, http.StatusBadRequest)
+		http.Error(w, `{"error":"not a valid Netscape cookies.txt - export with a browser extension (e.g. 'Get cookies.txt')"}`, http.StatusBadRequest)
 		return
 	}
 
@@ -76,11 +76,11 @@ func looksLikeNetscapeCookies(data []byte) bool {
 			continue
 		}
 		// #HttpOnly_-prefixed lines are real cookie entries in Netscape format
-		// (not comments) — the domain follows the prefix, e.g.
+		// (not comments) - the domain follows the prefix, e.g.
 		// "#HttpOnly_.youtube.com\tTRUE\t...". Must not be skipped as a comment.
 		httpOnly := strings.HasPrefix(line, "#HttpOnly_")
 		if !httpOnly && strings.HasPrefix(line, "#") {
-			// The "# Netscape HTTP Cookie File" line is just a comment — it does
+			// The "# Netscape HTTP Cookie File" line is just a comment - it does
 			// not by itself prove the file contains usable cookies.
 			continue
 		}
@@ -126,7 +126,7 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// FindYtDlp (not bare LookPath): the desktop installer ships yt-dlp.exe in
-	// tools\, which PATH does not contain — extraction used to 500 there.
+	// tools\, which PATH does not contain - extraction used to 500 there.
 	ytdlpPath := downloads.FindYtDlp()
 	if ytdlpPath == "" {
 		http.Error(w, `{"error":"yt-dlp not found"}`, http.StatusInternalServerError)
@@ -142,7 +142,7 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
 	// --skip-download triggers cookie extraction + metadata only (no video download).
-	// "Me at the zoo" is the first YouTube video — always available, minimal work.
+	// "Me at the zoo" is the first YouTube video - always available, minimal work.
 	cmd := hideexec.CommandContext(ctx, ytdlpPath,
 		"--cookies-from-browser", req.Browser,
 		"--cookies", tmpFile,
@@ -154,15 +154,15 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		os.Remove(tmpFile)
-		log.Printf("[cookies] extract from %s failed: %v — output: %s", req.Browser, err, string(output))
-		http.Error(w, `{"error":"failed to extract cookies from `+req.Browser+` — close the browser and try again, or try Firefox"}`, http.StatusInternalServerError)
+		log.Printf("[cookies] extract from %s failed: %v - output: %s", req.Browser, err, string(output))
+		http.Error(w, `{"error":"failed to extract cookies from `+req.Browser+` - close the browser and try again, or try Firefox"}`, http.StatusInternalServerError)
 		return
 	}
 
 	info, err := os.Stat(tmpFile)
 	if err != nil || info.Size() == 0 {
 		os.Remove(tmpFile)
-		http.Error(w, `{"error":"no cookies extracted — sign into YouTube in `+req.Browser+` first"}`, http.StatusInternalServerError)
+		http.Error(w, `{"error":"no cookies extracted - sign into YouTube in `+req.Browser+` first"}`, http.StatusInternalServerError)
 		return
 	}
 
@@ -184,7 +184,7 @@ func ExtractCookiesHandler(w http.ResponseWriter, r *http.Request) {
 	store.SetSetting("yt_cookies_file", cookiesFilePath())
 	store.SetSetting("yt_cookies_from_browser", req.Browser)
 
-	log.Printf("[cookies] extracted from %s — %d bytes saved to %s", req.Browser, info.Size(), cookiesFilePath())
+	log.Printf("[cookies] extracted from %s - %d bytes saved to %s", req.Browser, info.Size(), cookiesFilePath())
 
 	writeJSON(w, map[string]interface{}{
 		"ok":      true,

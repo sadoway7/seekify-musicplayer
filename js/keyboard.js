@@ -1,4 +1,4 @@
-// keyboard.js — global keyboard shortcuts (playback + navigation).
+// keyboard.js - global keyboard shortcuts (playback + navigation).
 // Loaded before app.js; Keyboard.init() attaches the listener once UI is ready.
 const Keyboard = {
   init() {
@@ -11,7 +11,7 @@ const Keyboard = {
   // never scroll above it. Expose the overlap as --kb-overlap while an input
   // is focused; #app-content adds it as bottom padding. Desktop and Android
   // (which resizes the viewport, see interactive-widget in index.html)
-  // compute 0 — no-op there.
+  // compute 0 - no-op there.
   _initVirtualKeyboardInset() {
     const vv = window.visualViewport;
     if (!vv || !document.documentElement.style.setProperty) return;

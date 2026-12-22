@@ -366,7 +366,7 @@ func RefreshWatchedPlaylist(p *WatchedPlaylist) error {
 			store.DB.Exec("UPDATE download_jobs SET playlist_id = ? WHERE id = ?", libraryPlaylistID, job.ID)
 		}
 		// If CreateDownloadJob returned nil, an existing job or library track
-		// already covers this item — mark it completed so the watched-playlist
+		// already covers this item - mark it completed so the watched-playlist
 		// UI doesn't leave it perpetually "queued" with no linked job.
 		status := "queued"
 		if job == nil {

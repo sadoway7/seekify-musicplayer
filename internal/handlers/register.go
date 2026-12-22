@@ -9,7 +9,7 @@ import (
 )
 
 // RegistrationModeHandler → {mode}. Public; lets the SPA decide whether to show
-// the Register button. Only the mode is public — default_role is admin-only.
+// the Register button. Only the mode is public - default_role is admin-only.
 func RegistrationModeHandler(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]string{"mode": store.GetSetting("registration_mode", "off")})
 }

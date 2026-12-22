@@ -26,7 +26,7 @@ const Player = {
   // Probe once: which audio formats can this browser stream? iOS/macOS Safari
   // returns "" for FLAC/Opus/Ogg (it must download the whole file before
   // playing), so tracks in those formats request ?fmt=aac and get a transcoded
-  // copy instead. Chrome/Firefox/Android stream FLAC natively — untouched.
+  // copy instead. Chrome/Firefox/Android stream FLAC natively - untouched.
   _detectUnsupportedExts() {
     const a = this.audio || new Audio();
     if (typeof a.canPlayType !== 'function') return {};
@@ -61,7 +61,7 @@ const Player = {
   // Download the next queue track into a hidden audio element while the
   // current song plays, so pressing next loads an already-fetched URL instead
   // of starting cold. Deliberately unconditional (whole-song, even with data
-  // saver on — Sadoway's call): the whole point is zero wait on next.
+  // saver on - Sadoway's call): the whole point is zero wait on next.
   _prefetchNext() {
     const next = this.queue[this.currentIndex + 1];
     if (!next || typeof Api === 'undefined' || !Api.streamUrl) { this._clearPrefetch(); return; }
@@ -125,7 +125,7 @@ const Player = {
     });
     this.audio.addEventListener('pause', () => {
       this.playing = false;
-      // A user pause during a slow load means "stop trying" — clear the
+      // A user pause during a slow load means "stop trying" - clear the
       // pending load timeout or it would fire later, log a bogus
       // load-timeout failure, and force-skip to (and auto-play) the next
       // track the user explicitly paused away from.
@@ -139,7 +139,7 @@ const Player = {
       const a = this.audio;
       this._clearPrepareNotice();
       // A late error from an already-replaced or cleared source belongs to
-      // the old load, not the current track — don't flag/skip the wrong song.
+      // the old load, not the current track - don't flag/skip the wrong song.
       // ponytail: repeat-one reloads of the same URL are indistinguishable; accepted.
       if (this._activeSrc !== null && a.src !== this._activeSrc) return;
       console.warn('[player] audio error event', {
@@ -152,7 +152,7 @@ const Player = {
       });
       // Report genuinely unplayable files (decode=3 / unsupported=4) so they
       // surface in Needs Review as playback_error. Network errors (code 2) are
-      // transient and ignored by the server — EXCEPT when the message shows a
+      // transient and ignored by the server - EXCEPT when the message shows a
       // demuxer/seek failure ("demuxer seek failed", PIPELINE_ERROR_READ), which
       // means the file's audio frames are corrupt at the seek position (Chrome
       // reports corrupt FLACs as code 2, not 3). Those are mapped to code 3 so
@@ -311,7 +311,7 @@ const Player = {
     this.audio.play().then(() => {
       this.playing = true;
       // iOS: WebKit drops metadata written during the same gesture that
-      // claims the session — the lock screen stays blank until a seek or
+      // claims the session - the lock screen stays blank until a seek or
       // skip. Rewriting it once play() is granted is the canonical fix.
       this._updateMediaSession(track);
       if (this.onStateChange) this.onStateChange();
@@ -327,7 +327,7 @@ const Player = {
           hidden: typeof document !== 'undefined' && document.hidden,
           src: this.audio.src,
         });
-        // Backgrounded iOS refuses to start media while hidden — the load
+        // Backgrounded iOS refuses to start media while hidden - the load
         // keeps running, so retry the moment the page is visible again
         // instead of dead-ending on a "tap play" toast.
         if (typeof document !== 'undefined' && document.hidden) {
@@ -342,7 +342,7 @@ const Player = {
       this._onMediaError('play-rejected');
     });
     // Cold-cache transcodes (?fmt=aac on Safari) legitimately take longer than
-    // raw streams — a whole-file AAC encode of a long FLAC can run 10-30s.
+    // raw streams - a whole-file AAC encode of a long FLAC can run 10-30s.
     // The timer guards "server never delivers", not "network is slow": any
     // delivered bytes push the deadline back (prod evidence: healthy cellular
     // streams killed at 30s with the AAC copy already cached), with a hard
@@ -403,7 +403,7 @@ const Player = {
   },
 
   // A play() rejection while the app is backgrounded is not a dead end: the
-  // media keeps loading, so retry when the page becomes visible again — and
+  // media keeps loading, so retry when the page becomes visible again - and
   // opportunistically whenever fresh data lands (canplay) in case the platform
   // allows a background start after all. Both attempts clear themselves once
   // a play() actually resolves ('playing' takes it from there).
@@ -435,7 +435,7 @@ const Player = {
   },
 
   // Cold-cache transcodes (?fmt=aac on Safari) block the stream response for
-  // the whole encode — up to 30s of silence with no visible cue. Show a
+  // the whole encode - up to 30s of silence with no visible cue. Show a
   // sticky "Preparing…" notice after a grace period; warm tracks start within
   // it and never flash the notice.
   _armPrepareNotice() {
@@ -476,7 +476,7 @@ const Player = {
       }
       const pct = st && typeof st.percent === 'number' && st.percent >= 0 ? st.percent : null;
       // "Waiting for a free encoder" is only believable after a couple of
-      // percent-less polls — ffmpeg needs a moment to report its first
+      // percent-less polls - ffmpeg needs a moment to report its first
       // out_time, and flashing "waiting" on every normal next-click is noise.
       let waiting = false;
       if (pct == null) waiting = ++quietPolls >= 3;
@@ -491,7 +491,7 @@ const Player = {
       clearTimeout(this._prepareNoticeTimer);
       this._prepareNoticeTimer = null;
     }
-    // Only remove the notice we showed — never an unrelated pending toast.
+    // Only remove the notice we showed - never an unrelated pending toast.
     if (this._prepareShown) {
       this._prepareShown = false;
       if (typeof UI !== 'undefined' && UI.hidePrepareNotice) {
@@ -500,7 +500,7 @@ const Player = {
         UI.hideToast();
       }
     }
-    // Stop any live progress poll and hide the on-art bar (instant — a new
+    // Stop any live progress poll and hide the on-art bar (instant - a new
     // track must never see the previous track's bar mid-fade).
     this._preparePollGen = (this._preparePollGen || 0) + 1;
     if (typeof UI !== 'undefined' && UI.hidePrepareBar) UI.hidePrepareBar();
@@ -534,7 +534,7 @@ const Player = {
       this._stallRetried = true;
       return;
     }
-    this._pauseForNetwork('Playback stalled — tap play to retry');
+    this._pauseForNetwork('Playback stalled - tap play to retry');
   },
 
   // Network-flavored failure: stop trying (a skip cascade aborts a download
@@ -548,7 +548,7 @@ const Player = {
     this.playing = false;
     this.audio.pause();
     if (typeof UI !== 'undefined' && UI.showToast) {
-      UI.showToast(toastMsg || 'Offline — playback paused');
+      UI.showToast(toastMsg || 'Offline - playback paused');
     }
     if (this.onStateChange) this.onStateChange();
   },
@@ -589,7 +589,7 @@ const Player = {
     // Network-flavored failures are transient, not broken files: pause
     // instead of skipping. Code 2 without a corrupt-seek message is a
     // genuine network error; a codeless failure while the browser reports
-    // being offline is too. Decode/unsupported (3/4) always skip — the file
+    // being offline is too. Decode/unsupported (3/4) always skip - the file
     // itself is the problem, connectivity won't fix it.
     const err = this.audio && this.audio.error;
     const errCode = err && err.code;
@@ -601,7 +601,7 @@ const Player = {
     }
 
     // Slow-network rescue: a load timeout while the network state is still
-    // actively loading means the file is fine but too big for the pipe —
+    // actively loading means the file is fine but too big for the pipe -
     // typical for 30-100MB FLACs on phones. Skipping here cascades (each
     // skip aborts a partial download and starts another huge one). Instead,
     // retry the SAME track once via the compact AAC stream (~10x smaller).
@@ -610,7 +610,7 @@ const Player = {
         this.audio && this.audio.networkState === 2) {
       const t = this.getCurrentTrack();
       if (t && !this._needsTranscode(t)) {
-        console.warn('[player] load timeout on slow network — retrying with transcode', { trackId: t.id });
+        console.warn('[player] load timeout on slow network - retrying with transcode', { trackId: t.id });
         this._consecutiveErrors = 0;
         this._loadAndPlay(t, true);
         return;
@@ -624,17 +624,17 @@ const Player = {
 
     this._consecutiveErrors++;
     if (typeof UI !== 'undefined' && UI.showToast) {
-      UI.showToast('Track unavailable — skipping');
+      UI.showToast('Track unavailable - skipping');
     }
 
     // Cap the auto-skip cascade: three consecutive bad tracks is a network
-    // or library problem, not three coincidentally broken files — don't let
+    // or library problem, not three coincidentally broken files - don't let
     // a dead connection grind through a 300-track queue.
     if (this._consecutiveErrors >= Math.min(this.queue.length, 3)) {
       if (typeof UI !== 'undefined' && UI.showToast) {
         UI.showToast(this._consecutiveErrors >= this.queue.length
-          ? 'All tracks in queue unavailable — playback stopped'
-          : 'Multiple tracks unavailable — playback stopped');
+          ? 'All tracks in queue unavailable - playback stopped'
+          : 'Multiple tracks unavailable - playback stopped');
       }
       if (this.onStateChange) this.onStateChange();
       return;
@@ -659,7 +659,7 @@ const Player = {
     // transient stalls don't cause missed/duplicated toggles.
     if (this.audio.paused) {
       // After a network pause (or a deep-link that only primed the queue),
-      // the current source is dead or absent — reload through the guarded
+      // the current source is dead or absent - reload through the guarded
       // path instead of replaying it.
       if ((this._networkPaused || !this.audio.src) && this.getCurrentTrack()) {
         this._loadAndPlay(this.getCurrentTrack());

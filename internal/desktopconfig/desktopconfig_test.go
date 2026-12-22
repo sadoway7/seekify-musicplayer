@@ -16,7 +16,7 @@ func TestNeedsMusicDir(t *testing.T) {
 		{"unset", map[string]string{}, true},
 		{"empty", map[string]string{"MUSIC_DIR": ""}, true},
 		{"whitespace", map[string]string{"MUSIC_DIR": "   "}, true},
-		{"set — returning user must not see the picker", map[string]string{"MUSIC_DIR": `C:\Users\me\Music`}, false},
+		{"set - returning user must not see the picker", map[string]string{"MUSIC_DIR": `C:\Users\me\Music`}, false},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

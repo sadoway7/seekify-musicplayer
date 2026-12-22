@@ -138,7 +138,7 @@ func EnsureWaveformDir() {
 }
 
 func GetCachedWaveform(trackID string) ([]float64, error) {
-	// Stale if the cache predates the source (re-tag/re-download) — same
+	// Stale if the cache predates the source (re-tag/re-download) - same
 	// check bands and transcode use; without it a replaced file keeps its
 	// old waveform forever.
 	track := store.GetTrack(trackID)

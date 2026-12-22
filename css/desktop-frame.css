@@ -1,4 +1,4 @@
-/* Desktop-app custom title bar (only when body.desktop-frame is set —
+/* Desktop-app custom title bar (only when body.desktop-frame is set -
    the Windows app's window loads the SPA with ?desktop=1). The bar is the
    WebView2 drag region (app-region: drag); buttons opt out with no-drag.
    Styled from the app theme so it reads as part of Seekify, not OS chrome. */
@@ -24,13 +24,13 @@ body.desktop-frame #desktop-titlebar {
 }
 
 /* The app canvas is position:fixed at top:0, so body padding does nothing
-   — offset the canvas itself below the bar. */
+   - offset the canvas itself below the bar. */
 body.desktop-frame #app {
   top: 36px;
 }
 
 /* The full-screen player, its fixed visualizer canvas, and the desktop-width
-   nav sidebar are body-level (outside #app) and pin to top:0 — they would
+   nav sidebar are body-level (outside #app) and pin to top:0 - they would
    slide under the bar. !important: responsive.css forces top:0 !important
    at desktop widths. */
 body.desktop-frame .now-playing,
@@ -40,7 +40,7 @@ body.desktop-frame #np-viz-canvas {
 
 /* The left nav sidebar only exists at desktop widths (responsive.css
    min-width:768px). At phone widths #tab-bar is the bottom nav with no
-   top edge — pinning its top here would stretch it across the window. */
+   top edge - pinning its top here would stretch it across the window. */
 @media (min-width: 768px) {
   body.desktop-frame #tab-bar {
     top: 36px !important;
@@ -104,7 +104,7 @@ body.desktop-frame #np-viz-canvas {
   color: #fff;
 }
 
-/* Web UI address row in the Home Options menu (desktop shell only — the
+/* Web UI address row in the Home Options menu (desktop shell only - the
    row is rendered only when window.DESKTOP_WEBUI_URL is set). */
 .home-menu-item[data-action="copy-webui"] span {
   overflow: hidden;

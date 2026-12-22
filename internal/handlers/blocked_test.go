@@ -94,7 +94,7 @@ func TestBlockedPerUserIsolation(t *testing.T) {
 		return list
 	}
 
-	// A blocks t9 — B's list must not contain it.
+	// A blocks t9 - B's list must not contain it.
 	callHandler(t, BlockedToggleHandler, reqA(http.MethodPost, "/api/blocked/t9", ""))
 	if got := blockedList(reqA); len(got) != 1 || got[0] != "t9" {
 		t.Fatalf("A's list = %v, want [t9]", got)
@@ -103,13 +103,13 @@ func TestBlockedPerUserIsolation(t *testing.T) {
 		t.Fatalf("B's list = %v after A blocked t9, want empty (per-user isolation)", got)
 	}
 
-	// B blocks the same track — both lists hold it independently.
+	// B blocks the same track - both lists hold it independently.
 	callHandler(t, BlockedToggleHandler, reqB(http.MethodPost, "/api/blocked/t9", ""))
 	if got := blockedList(reqB); len(got) != 1 || got[0] != "t9" {
 		t.Fatalf("B's list = %v, want [t9]", got)
 	}
 
-	// A unblocks — B's block survives.
+	// A unblocks - B's block survives.
 	callHandler(t, BlockedToggleHandler, reqA(http.MethodPost, "/api/blocked/t9", ""))
 	if got := blockedList(reqA); len(got) != 0 {
 		t.Fatalf("A's list = %v after unblock, want empty", got)

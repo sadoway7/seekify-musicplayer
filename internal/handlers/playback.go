@@ -110,7 +110,7 @@ func PlaybackFailuresLogHandler(w http.ResponseWriter, r *http.Request) {
 // track. Two effects, deliberately separated:
 //
 //  1. EVERY report is appended to the weekly playback-failure log (all reasons
-//     — timeouts and rejected plays never flag anything, but the user wants
+//     - timeouts and rejected plays never flag anything, but the user wants
 //     them logged for diagnosis).
 //  2. Only file-intrinsic HTMLMedia error codes flag the track for review:
 //     3 = MEDIA_ERR_DECODE, 4 = MEDIA_ERR_SRC_NOT_SUPPORTED. Code 2 (network)

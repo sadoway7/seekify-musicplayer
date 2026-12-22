@@ -1,6 +1,6 @@
 package downloads
 
-// slskd.go — single-session Soulseek daemon manager.
+// slskd.go - single-session Soulseek daemon manager.
 //
 // The Python side (scripts/soulseek_dl.py --daemon) logs in ONCE and serves
 // search/download actions as JSON lines on stdin, emitting JSON events on

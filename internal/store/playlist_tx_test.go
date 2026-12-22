@@ -9,7 +9,7 @@ import (
 // TestDbUpdatePlaylistLargeReinsert exercises the transactional rewrite path:
 // a large delete + reinsert must leave the playlist complete and correctly
 // ordered. Before the withImmediateTx wrap, any mid-loop failure committed the
-// DELETE and dropped the rest — emptying the playlist.
+// DELETE and dropped the rest - emptying the playlist.
 func TestDbUpdatePlaylistLargeReinsert(t *testing.T) {
 	InitDB(filepath.Join(t.TempDir(), "test.db"))
 

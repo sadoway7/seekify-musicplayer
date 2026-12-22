@@ -43,7 +43,7 @@ func TestSpaHandlerServesEmbeddedFallbackWhenDiskMisses(t *testing.T) {
 
 func TestSpaHandlerMissingWhitelistedAssetFallsBackToIndex(t *testing.T) {
 	// Original SPA contract: a whitelisted path with no file on disk serves
-	// index.html (200) so client-side routing can render — my restructure
+	// index.html (200) so client-side routing can render - my restructure
 	// briefly broke this; this test pins it.
 	t.Chdir(t.TempDir())
 	orig := SpaFS
@@ -76,7 +76,7 @@ func TestSpaHandlerDiskWinsOverEmbed(t *testing.T) {
 
 // SpaHandler must clean the request's URL path with path.Clean, never
 // filepath.Clean: on Windows the latter yields backslash paths, the whitelist
-// matches nothing and every page — "/" included — is a 404. The desktop app
+// matches nothing and every page - "/" included - is a 404. The desktop app
 // waited for a 200 that never came and never showed its window, while every
 // test here passed on Linux. The property is invisible to a Linux behaviour
 // test, so it is asserted on the source.
@@ -86,7 +86,7 @@ func TestSpaHandlerDoesNotCleanURLPathsWithFilepath(t *testing.T) {
 		t.Fatal(err)
 	}
 	if strings.Contains(string(src), "filepath.Clean(r.URL.Path)") {
-		t.Fatal(`SpaHandler cleans the URL path with filepath.Clean; URL paths are slash-separated on every OS — use path.Clean`)
+		t.Fatal(`SpaHandler cleans the URL path with filepath.Clean; URL paths are slash-separated on every OS - use path.Clean`)
 	}
 }
 

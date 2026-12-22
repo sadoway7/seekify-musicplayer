@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts Seekify: checks for the helper tools it needs, installs any that are
 # missing (best-effort), builds, and runs.
-# Run from anywhere — resolves the repo root as this script's parent dir.
+# Run from anywhere - resolves the repo root as this script's parent dir.
 cd "$(dirname "$0")/.." || exit 1
 
 echo "Starting Seekify..."
@@ -11,7 +11,7 @@ echo "Starting Seekify..."
 ensure() {
   local cmd="$1" brew_pkg="$2" apt_pkg="$3"
   if command -v "$cmd" >/dev/null 2>&1; then return 0; fi
-  echo "  $cmd not found — installing…"
+  echo "  $cmd not found - installing…"
   case "$(uname -s)" in
     Darwin)
       if command -v brew >/dev/null 2>&1; then
@@ -23,10 +23,10 @@ ensure() {
       if command -v apt-get >/dev/null 2>&1; then
         sudo apt-get update && sudo apt-get install -y "$apt_pkg"
       else
-        echo "  apt not found — install $cmd with your package manager."
+        echo "  apt not found - install $cmd with your package manager."
       fi ;;
     *)
-      echo "  Not macOS or Linux — install $cmd yourself." ;;
+      echo "  Not macOS or Linux - install $cmd yourself." ;;
   esac
 }
 

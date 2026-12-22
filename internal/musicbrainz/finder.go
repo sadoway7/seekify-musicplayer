@@ -562,7 +562,7 @@ type ArtistTrackPage struct {
 }
 
 // Returns an error when the first MusicBrainz page failed and nothing was
-// fetched — a throttled/failed fetch must not masquerade as "no tracks".
+// fetched - a throttled/failed fetch must not masquerade as "no tracks".
 func FinderArtistTracks(mbid, artistName string, pageOffset, pageLimit int) (ArtistTrackPage, error) {
 	seen := map[string]*ArtistTrack{}
 	libLookup := getLibraryLookup()

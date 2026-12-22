@@ -1,6 +1,6 @@
 version: '3'
 
-# Seekify: windows packaging only (trimmed from wails3 scaffolding — no
+# Seekify: windows packaging only (trimmed from wails3 scaffolding - no
 # frontend tasks, no go:mod:tidy; this repo is vendor-mode).
 tasks:
   build:

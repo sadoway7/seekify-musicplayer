@@ -35,7 +35,7 @@ func raceAuditInitDB(t *testing.T) {
 // DownloadJobSelectHandler all call ProcessDownloadQueue without checking
 // that the queue is non-empty. In a Soulseek-gated mode the runner:
 //   claims a slot -> claims slskTurn (downloads.go tryClaimSlskTurn) ->
-//   DbGetQueuedJobs returns empty -> "releaseSlot(); return" — and the turn
+//   DbGetQueuedJobs returns empty -> "releaseSlot(); return" - and the turn
 // is never released (releaseSlskTurn only runs in the spawned-job goroutine's
 // defer, which is never reached on this path).
 //
@@ -83,7 +83,7 @@ func TestRaceAuditSlskTurnLeakOnEmptyQueue(t *testing.T) {
 // ActiveJobs registration under one job ID).
 //
 // This test replays that interleaving with the real functions: claim (as the
-// runner does), then the handler's v2 meta write, then a second claim — which
+// runner does), then the handler's v2 meta write, then a second claim - which
 // must affect 0 rows. The handler must persist meta via DbUpdateJobMeta
 // (status untouched); a full DbUpdateJob here would re-queue an owned job.
 func TestRaceAuditStaleStatusOverwrite(t *testing.T) {
@@ -109,7 +109,7 @@ func TestRaceAuditStaleStatusOverwrite(t *testing.T) {
 		t.Fatalf("precondition: runner claim affected %d rows", n)
 	}
 
-	// Interleave step 2: the HTTP handler's v2 tail runs after the claim —
+	// Interleave step 2: the HTTP handler's v2 tail runs after the claim -
 	// it persists meta via DbUpdateJobMeta (never a full DbUpdateJob, whose
 	// stale status='queued' would make the owned job claimable again).
 	DbUpdateJobMeta(job.ID, "v2", "rec-1", "rel-1", "art-1", "Rock", "1987")
@@ -121,7 +121,7 @@ func TestRaceAuditStaleStatusOverwrite(t *testing.T) {
 		t.Fatalf("second claim: %v", err)
 	}
 	if n, _ := res2.RowsAffected(); n != 0 {
-		t.Fatalf("RACE: a meta write resurrected a claimed job — second runner re-claimed job %s", job.ID)
+		t.Fatalf("RACE: a meta write resurrected a claimed job - second runner re-claimed job %s", job.ID)
 	}
 
 	// The meta fields must still land on the owned row.

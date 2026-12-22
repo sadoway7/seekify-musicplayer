@@ -100,7 +100,7 @@ const App = {
     } else if (playId) {
       const track = Store.getTrack(playId);
       if (track) {
-        // Prime the queue only — no direct audio.src poke. The first tap of
+        // Prime the queue only - no direct audio.src poke. The first tap of
         // play routes through togglePlay → _loadAndPlay, arming the load
         // watchdog instead of bypassing it.
         Player.queue = [track];
@@ -153,7 +153,7 @@ const App = {
       let refresh = false;
       if (empty && stats.tracks > 0 && pendingVersion === null) {
         // Rescue: local Store is empty but the server has tracks (missed
-        // bump on first boot) — refresh immediately.
+        // bump on first boot) - refresh immediately.
         refresh = true;
       } else if (stats.version !== lastVersion) {
         // Debounce: a rip session or scan bumps the version per file, and

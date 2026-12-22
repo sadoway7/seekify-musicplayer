@@ -37,7 +37,7 @@ const Api = {
   // ── URL builders ──
   dataSaver() {
     // Per-device save-bandwidth preference. Storage can throw in privacy
-    // modes — treat that as off. Guests (share links) default to the compact
+    // modes - treat that as off. Guests (share links) default to the compact
     // stream: a huge download on someone else's connection is the worst
     // first impression. A guest who toggles it off stores "0" explicitly and
     // that choice sticks.
@@ -54,7 +54,7 @@ const Api = {
   },
   downloadUrl(id) { return '/api/download/' + id; },
   coverUrl(albumId) {
-    // Per-album busts only. Never key on the global library version — every
+    // Per-album busts only. Never key on the global library version - every
     // version bump would mint new URLs and re-download every cover on screen;
     // server-side ETag revalidation already picks up changed art.
     const v = this._coverVer && this._coverVer[albumId];
@@ -230,7 +230,7 @@ const Api = {
 
   // Pending polls: server generates waveforms/bands on demand (niced ffmpeg,
   // can queue behind other encodes), so a cold first request can take tens of
-  // seconds. Poll well past that — each tick is a tiny GET, and it stops the
+  // seconds. Poll well past that - each tick is a tiny GET, and it stops the
   // moment the data lands. Callers drop resolutions for tracks they no longer
   // show, so abandoned polls are harmless.
   async getWaveform(trackId, retries = 40) {

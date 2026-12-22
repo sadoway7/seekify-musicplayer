@@ -94,11 +94,11 @@ func TestKillActiveJobTerminatesProcess(t *testing.T) {
 	select {
 	case err := <-done:
 		if err == nil {
-			t.Fatal("process exited cleanly (status 0) — it should have been killed")
+			t.Fatal("process exited cleanly (status 0) - it should have been killed")
 		}
 		// killed as expected
 	case <-time.After(5 * time.Second):
-		t.Fatal("process still running 5s after KillActiveJob — job delete did not cancel it")
+		t.Fatal("process still running 5s after KillActiveJob - job delete did not cancel it")
 	}
 
 	// A second kill (no such job) must be a safe no-op.

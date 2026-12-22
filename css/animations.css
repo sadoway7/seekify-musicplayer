@@ -42,7 +42,7 @@
 
 /* Desktop entrance: the full mobile slide plus a fade from transparent,
  * sharpening from a soft blur. The fade and sharpen settle at ~70% while
- * the slide keeps travelling — the reveal finishes before the motion does. */
+ * the slide keeps travelling - the reveal finishes before the motion does. */
 @keyframes nowPlayingSlideUpFade {
   0% {
     transform: translateY(100%);

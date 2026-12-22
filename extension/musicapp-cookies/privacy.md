@@ -1,4 +1,4 @@
-# Privacy Policy — MusicApp Cookie Sync
+# Privacy Policy - MusicApp Cookie Sync
 
 MusicApp Cookie Sync has a single purpose: to copy your own YouTube and Google cookies to a self-hosted MusicApp server that you configure, so that media downloads from that server work correctly.
 

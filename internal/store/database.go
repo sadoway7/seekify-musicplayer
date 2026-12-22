@@ -21,7 +21,7 @@ func InitDB(path string) {
 	dir := filepath.Dir(path)
 	os.MkdirAll(dir, 0755)
 
-	// Safety copy of any existing DB (plus WAL) before we open it — a
+	// Safety copy of any existing DB (plus WAL) before we open it - a
 	// corrupt file then never means total library loss. Best-effort.
 	SnapshotDB(path)
 
@@ -29,7 +29,7 @@ func InitDB(path string) {
 	// _pragma=busy_timeout(5000) applies the busy timeout to EVERY pooled
 	// connection. The PRAGMA Exec below only hit one connection, so writes on
 	// other pool members returned SQLITE_BUSY immediately and were silently
-	// dropped (ignored tx.Exec errors) — recently-played saves failed under
+	// dropped (ignored tx.Exec errors) - recently-played saves failed under
 	// any background-writer contention.
 	DB, err = sql.Open("sqlite", path+"?_pragma=busy_timeout(5000)")
 	if err != nil {
@@ -198,7 +198,7 @@ func InitDB(path string) {
 	// Re-own legacy pre-account global favorites/playlists/download_jobs to the
 	// first admin (SetupHandler used to do this only at first-run, skipping
 	// deployments that already had an admin). Legacy global `recent` is
-	// intentionally NOT migrated — it is unattributable pre-account data;
+	// intentionally NOT migrated - it is unattributable pre-account data;
 	// MigrateLegacyDataTo also clears any such rows an earlier deploy already
 	// copied onto the admin. Idempotent, safe each boot.
 	if adminID := firstAdminID(); adminID != "" {
@@ -215,7 +215,7 @@ func firstAdminID() string {
 
 // DedupTracks runs all dedup passes and reloads the library from the clean DB.
 // Safe to call periodically. The reload is skipped when no duplicates were
-// found — the maps already match the DB, and reloading them under Mu.Lock()
+// found - the maps already match the DB, and reloading them under Mu.Lock()
 // (full SELECT + map rebuild) froze every library/stream reader every 5 min.
 func DedupTracks() {
 	if !dedupTracksByFilePath() {
@@ -274,7 +274,7 @@ func dedupTracksByFilePath() bool {
 				for _, pair := range pairs {
 					// Find all tracks whose normalized path matches
 				// Primary copy wins (LIKE 'media:%' is 0 for primary, 1 for
-				// media:) — matches the scanner's cross-prefix policy, so
+				// media:) - matches the scanner's cross-prefix policy, so
 				// dedup deletes the media: row the scanner will never re-add
 				// instead of deleting the primary row every cycle.
 				r, err := DB.Query(`SELECT id, file_path, has_metadata, mod_time FROM tracks WHERE file_path = ? OR file_path = ? ORDER BY (file_path LIKE 'media:%') ASC, has_metadata DESC, mod_time DESC`,
@@ -319,7 +319,7 @@ func dedupTracksByFilePath() bool {
 			}
 
 		// Pass 3: same song (artist+title) at different file paths with same
-		// duration — likely a download + AutoSort move that left a stale entry.
+		// duration - likely a download + AutoSort move that left a stale entry.
 		// Only merge when duration matches (avoids merging different versions).
 		rows, err = DB.Query(`SELECT LOWER(artist), LOWER(title), duration, COUNT(*) as cnt
 		FROM tracks
@@ -378,7 +378,7 @@ func dedupTracksByFilePath() bool {
 			}
 		}
 
-		// Pass 4: same song (artist+title) where one copy has duration=0 — common
+		// Pass 4: same song (artist+title) where one copy has duration=0 - common
 		// when a freshly-downloaded file hasn't been probed yet, or the same song
 		// exists in both media:shared and the primary library with incomplete
 		// metadata. Keep the entry with the best metadata, delete incomplete copies.
@@ -421,7 +421,7 @@ func dedupTracksByFilePath() bool {
 					// DESC, mod_time DESC). Remove the rest from DB AND delete the
 					// duplicate files from disk so the scanner doesn't re-add them.
 					// When all durations are 0 (un-probed Soulseek downloads), still
-					// dedup — keep the one with best metadata / most recent mod_time.
+					// dedup - keep the one with best metadata / most recent mod_time.
 					keepID := ids[0]
 				removed := 0
 				var deletedFiles []string
@@ -440,7 +440,7 @@ func dedupTracksByFilePath() bool {
 					// run on it. When the keeper is probed (duration>0) but the
 					// dup is un-probed (duration=0), the keeper already wins on
 					// the ORDER BY and the dup's file would be irreversibly
-					// deleted — let the next pass handle it after probing. The
+					// deleted - let the next pass handle it after probing. The
 					// all-zero case (both un-probed) below is intentional and
 					// still proceeds: the best-metadata/most-recent entry wins
 					// and its file survives.
@@ -463,7 +463,7 @@ func dedupTracksByFilePath() bool {
 					// Resolve and delete the physical file (primary library only).
 						// media: prefixed paths point into the read-only /media-music
 						// Docker mount (mounted as -v $MEDIA_MUSIC_PATH:/media-music),
-						// so the file cannot be deleted — os.Remove() would silently
+						// so the file cannot be deleted - os.Remove() would silently
 						// fail and the scanner would keep re-adding the orphaned track.
 						// For media: duplicates we only remove the DB entry; the shared
 						// file itself must stay for other services that read the mount.
@@ -801,7 +801,7 @@ func DbCreatePlaylist(userID, name string) models.Playlist {
 // whether userID owns the playlist. Shared/system playlists (user_id='') are
 // owned by no one: owned=false and nothing is written, so callers can reject
 // the edit instead of silently discarding it. The ownership check, rename,
-// delete and reinserts run in one BEGIN IMMEDIATE transaction — an error
+// delete and reinserts run in one BEGIN IMMEDIATE transaction - an error
 // mid-reinsert previously rolled back nothing, leaving the playlist emptied
 // (delete had already committed).
 func DbUpdatePlaylist(userID, id string, name string, trackIDs []string) (owned bool, err error) {
@@ -1306,7 +1306,7 @@ func MigrateLegacyDataTo(userID string) error {
 	}
 	// Legacy global `recent` is unattributable pre-account data; do not surface
 	// it as this user's Recently Played. An earlier deploy copied it into
-	// user_recent — remove those rows. Genuine logged-in plays are never written
+	// user_recent - remove those rows. Genuine logged-in plays are never written
 	// to legacy `recent` (its writer has no callers), so only migrated rows are
 	// affected.
 	if _, err = tx.Exec(`DELETE FROM user_recent WHERE user_id = ? AND track_id IN (SELECT track_id FROM recent)`, userID); err != nil {

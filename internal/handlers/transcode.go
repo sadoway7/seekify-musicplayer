@@ -27,7 +27,7 @@ func needsTranscode(ext string) bool {
 // TranscodeWarmHandler pre-primes the transcode cache for a track so the
 // first play on a Safari client is instant. Idempotent: no-op when the
 // cache is already fresh or the format doesn't need transcoding. Returns
-// {ready: bool} — ready=false means transcode was kicked off in the
+// {ready: bool} - ready=false means transcode was kicked off in the
 // background. Honors ?b=<bitrate> so a data-saver client warms the exact
 // copy it will request.
 //
@@ -91,7 +91,7 @@ func WarmTranscodeCache(trackID, path string) {
 	}
 	store.SafeGo("warm-ingest-transcode", func() {
 		transcode.EnsureLow(trackID, path)
-		// Data Saver plays request a separate smaller copy — warm it too so
+		// Data Saver plays request a separate smaller copy - warm it too so
 		// the first data-saver play of a fresh download never waits.
 		transcode.EnsureLowAt(trackID, path, "128")
 	})
@@ -101,7 +101,7 @@ func WarmTranscodeCache(trackID, path string) {
 // needs one, one encode at a time at background priority. Marker-guarded so
 // it runs once per library ever: tracks ingested after the sweep are warmed
 // at ingest (upload/download paths), and PruneCache caps the total. This
-// exists for libraries built before ingest-time warming — their first play
+// exists for libraries built before ingest-time warming - their first play
 // on Safari blocked on a cold encode inside StreamHandler.
 func BackfillTranscodeCache() {
 	if !store.GetSettingBool("transcode_enabled", true) {
@@ -140,7 +140,7 @@ func BackfillTranscodeCache() {
 //   GET /api/transcode-status/<trackID>?b=<bitrate>
 //   → {"ready": bool, "percent": number}   (percent -1 = unknown)
 // b sanitization matches the stream/warm handlers: anything but 128/192
-// resolves to the server default bitrate — the same key ensure() uses.
+// resolves to the server default bitrate - the same key ensure() uses.
 func TranscodeStatusHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {
 		http.Error(w, "method not allowed", http.StatusMethodNotAllowed)

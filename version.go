@@ -2,7 +2,7 @@ package main
 
 // Version is the build version. Overridden in CI via
 // -ldflags "-X main.Version=0.YYYYMMDD.N" (date + GitHub run number keeps
-// it semver-monotonic across same-day pushes — the wails updater compares
+// it semver-monotonic across same-day pushes - the wails updater compares
 // versions and must see every push to main as newer).
 // "dev" for local builds.
 var Version = "dev"

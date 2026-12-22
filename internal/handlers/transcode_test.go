@@ -101,7 +101,7 @@ func TestStreamHandlerFmtAacFallbackOnTranscodeFailure(t *testing.T) {
 	setupTranscodeTestDB(t)
 	withTrack(t, "track.flac")
 
-	// The source is fake audio data — ffmpeg (if present) fails on it, and if
+	// The source is fake audio data - ffmpeg (if present) fails on it, and if
 	// ffmpeg is absent the lookup fails. Either way Ensure errors and the raw
 	// file must be served (graceful degradation).
 	req := httptest.NewRequest(http.MethodGet, "/api/stream/track?fmt=aac", nil)
@@ -127,7 +127,7 @@ func TestStreamHandlerFmtAacForPlayableExt(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
-	// mp3 is natively playable on Safari — must NOT be transcoded.
+	// mp3 is natively playable on Safari - must NOT be transcoded.
 	if ct := rec.Header().Get("Content-Type"); ct != "audio/mpeg" {
 		t.Fatalf("Content-Type = %q, want audio/mpeg (playable ext must be served raw)", ct)
 	}
@@ -162,7 +162,7 @@ func TestStreamHandlerFmtAacRealTranscode(t *testing.T) {
 		store.MusicDir = prevMusicDir
 	})
 
-	// Range request through the transcode path — must return the cached m4a.
+	// Range request through the transcode path - must return the cached m4a.
 	req := httptest.NewRequest(http.MethodGet, "/api/stream/track?fmt=aac", nil)
 	req.Header.Set("Range", "bytes=0-99")
 	rec := httptest.NewRecorder()
@@ -335,7 +335,7 @@ func TestStreamHandlerAACm4aServedRaw(t *testing.T) {
 		t.Fatalf("status = %d, want 200", rec.Code)
 	}
 	if got := rec.Body.Bytes(); !bytes.Equal(got, raw) {
-		t.Fatal("AAC m4a was transcoded/served from cache — must be served byte-identical raw")
+		t.Fatal("AAC m4a was transcoded/served from cache - must be served byte-identical raw")
 	}
 	cachePath := filepath.Join(filepath.Dir(store.DBPath), "transcode", "track.m4a")
 	if _, err := os.Stat(cachePath); err == nil {
@@ -406,7 +406,7 @@ func setupRealFLAC(t *testing.T) string {
 }
 
 // b=128 gets its own cache file (<id>-128.m4a). A garbage b rides the
-// legacy default path (<id>.m4a) — same as sending no b at all.
+// legacy default path (<id>.m4a) - same as sending no b at all.
 func TestStreamHandlerBitrateCacheNaming(t *testing.T) {
 	setupTranscodeTestDB(t)
 	setupRealFLAC(t)
@@ -475,7 +475,7 @@ func TestCoverHandlerWebPDerivative(t *testing.T) {
 	}
 	out, err := exec.Command(ff, "-hide_banner", "-encoders").CombinedOutput()
 	if err != nil || !strings.Contains(string(out), "libwebp") {
-		t.Skip("ffmpeg lacks libwebp — runtime serves originals (graceful path)")
+		t.Skip("ffmpeg lacks libwebp - runtime serves originals (graceful path)")
 	}
 	setupTranscodeTestDB(t)
 	// Production builds the cover cache in server.go before serving; the

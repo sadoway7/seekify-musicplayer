@@ -11,7 +11,7 @@ import (
 // lockRateFileExclusive / unlockRateFile give reserveMusicBrainzSlot a
 // cross-process exclusive lock on the rate-limit file, mirroring flock on unix.
 //
-// ponytail: LockFileEx on a single byte at offset 0 is enough as a mutex — every
+// ponytail: LockFileEx on a single byte at offset 0 is enough as a mutex - every
 // caller locks the same byte, so they serialize. flock locks the whole file, but
 // the only consumer (reserveMusicBrainzSlot) needs mutual exclusion on the
 // read-check-sleep-write sequence, not whole-file coverage. LockFileEx blocks by

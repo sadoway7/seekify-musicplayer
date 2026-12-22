@@ -143,7 +143,7 @@ func reserveMusicBrainzSlotCtx(ctx context.Context, path string, interval time.D
 	if next, err := strconv.ParseInt(strings.TrimSpace(string(data)), 10, 64); err == nil {
 		if wait := time.Until(time.Unix(0, next)); wait > 0 {
 			// Canceled while queued behind another request: bail without
-			// advancing the gate — no MusicBrainz request is being made.
+			// advancing the gate - no MusicBrainz request is being made.
 			if err := sleepContext(ctx, wait); err != nil {
 				return time.Time{}, err
 			}

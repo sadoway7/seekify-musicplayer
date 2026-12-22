@@ -147,7 +147,7 @@ var (
 	// orphanFirstSeen records when the watchdog first observed each job in an
 	// active status (searching/downloading/tagging) WITHOUT a running command.
 	// Guarded by DownloadMu. Used to give in-progress search-phase jobs a grace
-	// period before resetting them — see orphanReset.
+	// period before resetting them - see orphanReset.
 	orphanFirstSeen = make(map[string]time.Time)
 )
 
@@ -347,7 +347,7 @@ func FindFfprobe() string {
 
 // toolFallbackPaths returns the Windows desktop tool locations in lookup
 // order: the writable copy in %APPDATA%\Seekify\bin FIRST (so yt-dlp -U
-// self-updates take effect — spec), then the installer's read-only tools
+// self-updates take effect - spec), then the installer's read-only tools
 // dir beside the exe as seed/fallback. Pure path math (OS gating lives in
 // windowsToolFallbacks) so tests run on any host.
 func toolFallbackPaths(name, exeDir, appData string) []string {
@@ -396,7 +396,7 @@ func NicedFfmpegCommandContext(ctx context.Context, args ...string) *exec.Cmd {
 // an optional player client override, plus cookies (file or browser).
 //
 // By default ("default" sentinel or empty) NO player_client override is passed,
-// letting yt-dlp use its built-in client cascade — yt-dlp's maintainers
+// letting yt-dlp use its built-in client cascade - yt-dlp's maintainers
 // recommend this, since the cascade picks clients that don't currently require
 // a PO Token. Forcing a single client (e.g. "web") disables that cascade and
 // "web" in particular is one of the most aggressively throttled clients.
@@ -542,7 +542,7 @@ func DbCreateJob(job *DownloadJob) error {
 }
 
 // DbUpdateJobMeta sets cosmetic pipeline fields without touching status.
-// The queue runner may already own the row — writing the whole job back
+// The queue runner may already own the row - writing the whole job back
 // would reset a claimed job to 'queued' and double-claim it.
 func DbUpdateJobMeta(id string, pipeline, recordingID, releaseID, artistID, genre, year string) {
 	store.DB.Exec(`UPDATE download_jobs SET pipeline=?, recording_id=?, release_id=?, artist_id=?, genre=?, year=? WHERE id=?`,
@@ -973,14 +973,14 @@ func ProcessDownloadQueue() {
 			return
 		}
 		if n, _ := res.RowsAffected(); n == 0 {
-			// Someone else claimed it — release the slot and loop.
+			// Someone else claimed it - release the slot and loop.
 			releaseSlot()
 			continue
 		}
 
 		// Process this job in a goroutine. Defers run LIFO: the queue
-		// re-kick is registered first so it fires LAST — after the slot is
-		// released — so the next runner sees a free slot immediately.
+		// re-kick is registered first so it fires LAST - after the slot is
+		// released - so the next runner sees a free slot immediately.
 		go func(j *DownloadJob) {
 			defer store.SafeGo("process-queue", func() { ProcessDownloadQueue() })
 			defer releaseSlot()
@@ -1054,7 +1054,7 @@ func computeDest(job *DownloadJob) (destDir, safeTitle string) {
 // only on full success (file validated + accepted). expectedDuration is the
 // authoritative song length in seconds from the source (Soulseek candidate's
 // self-reported duration; 0 when unknown). When known, a downloaded file whose
-// real duration is < 80% of expected is rejected as truncated and deleted —
+// real duration is < 80% of expected is rejected as truncated and deleted -
 // the strongest signal against short-but-decodable partials.
 func finalizeDownload(job *DownloadJob, downloadedPath string, expectedDuration int) bool {
 	audioFile := downloadedPath
@@ -1082,7 +1082,7 @@ func finalizeDownload(job *DownloadJob, downloadedPath string, expectedDuration 
 	// Truncation check: the server's only reliable "is this the whole song?"
 	// signal. ffprobe gives the real length; expectedDuration comes from the
 	// source's own metadata (Soulseek candidate Duration). A clean-disconnect
-	// partial reads as COMPLETE to Soulseek but decodes short — this catches it.
+	// partial reads as COMPLETE to Soulseek but decodes short - this catches it.
 	// ponytail: 0.99 floor matches the python size check; tighten if false-negs.
 	if expectedDuration > 0 && probedDur > 0 {
 		if probedDur < float64(expectedDuration)*0.99 {
@@ -1095,14 +1095,14 @@ func finalizeDownload(job *DownloadJob, downloadedPath string, expectedDuration 
 			return false
 		}
 		// Wrong-version check: the album import knows the real track length
-		// (MusicBrainz). A live version of the same song runs 15-50% longer —
+		// (MusicBrainz). A live version of the same song runs 15-50% longer -
 		// a 127%-length "I Am The Man" (Live Version) passed every title/
 		// channel heuristic and got tagged as the studio track. 0 = duration
 		// unknown → skip, never blocks.
 		if job.ExpectedDuration > 0 && probedDur > float64(job.ExpectedDuration)*1.25 {
 			os.Remove(audioFile)
 			job.Status = "failed"
-			job.Error = fmt.Sprintf("Wrong version: %.0fs vs %ds expected — likely a live/extended recording", probedDur, job.ExpectedDuration)
+			job.Error = fmt.Sprintf("Wrong version: %.0fs vs %ds expected - likely a live/extended recording", probedDur, job.ExpectedDuration)
 			job.CompletedAt = time.Now().Format(time.RFC3339)
 			DbUpdateJob(job)
 			log.Printf("[download] Rejected wrong version %q: %.0fs > 1.25×%ds", job.SearchQuery, probedDur, job.ExpectedDuration)
@@ -1148,7 +1148,7 @@ func finalizeDownload(job *DownloadJob, downloadedPath string, expectedDuration 
 
 	log.Printf("[download] Completed: %s - %s -> %s (%s)", job.Artist, job.Title, audioFile, quality)
 
-	// Scan synchronously — we hold a download slot and this eliminates the
+	// Scan synchronously - we hold a download slot and this eliminates the
 	// race where AutoSort moves the file between the sleep and ScanSingleFile.
 	scanner.ScanSingleFile(audioFile)
 
@@ -1297,7 +1297,7 @@ func ProcessSingleDownload(job *DownloadJob) {
 	}
 	log.Printf("[download] YouTube failed for %q, falling back to Soulseek", job.SearchQuery)
 	// Clean up any partial/failed YouTube output before Soulseek writes to the
-	// same destDir — otherwise both files survive and the scanner imports duplicates.
+	// same destDir - otherwise both files survive and the scanner imports duplicates.
 	destDir, safeTitle := computeDest(job)
 	cleanupFailedDownload(destDir, safeTitle)
 	// NOTE: do NOT set job.Source = "soulseek" here. Persisting it would pin the
@@ -1434,7 +1434,7 @@ func downloadFromYouTube(job *DownloadJob) bool {
 		}
 		// If cookies are present and the failure looks cookie-caused, retry
 		// once without them. A cookieless success means the cookies were
-		// actively harmful (stale/premium session) — disable them for a while.
+		// actively harmful (stale/premium session) - disable them for a while.
 		if argsHaveCookies(ytArgs) && shouldRetryWithoutCookies(out) {
 			log.Printf("[download] cookie-related failure for %q, retrying without cookies", job.SearchQuery)
 			out2, cmdErr2, timedOut2 := runDownloadCmd(job.ID, ytdlpPath, stripCookiesArgs(ytArgs))
@@ -1448,7 +1448,7 @@ func downloadFromYouTube(job *DownloadJob) bool {
 			}
 			if cmdErr2 == nil {
 				noteCookieFailure()
-				log.Printf("[download] cookieless retry succeeded for %q — disabling cookies for %v", job.SearchQuery, cookieFailCooldown)
+				log.Printf("[download] cookieless retry succeeded for %q - disabling cookies for %v", job.SearchQuery, cookieFailCooldown)
 			} else {
 				if isYtdlp403(out2) {
 					noteBotBlock()
@@ -1478,7 +1478,7 @@ func downloadFromYouTube(job *DownloadJob) bool {
 // through ProcessSlskSelection). It searches, auto-selects on a strong match
 // and downloads that exact candidate by username+filename, else surfaces the
 // picker by populating CandidatesJSON. Returns true when a configuration
-// problem (python/script or credentials missing) short-circuited the job —
+// problem (python/script or credentials missing) short-circuited the job -
 // callers must not fall back to YouTube then; the user needs to see the reason.
 func downloadFromSoulseek(job *DownloadJob) bool {
 	if findSlsk() == "" || slskScriptPath() == "" {
@@ -1490,7 +1490,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 	}
 	if store.GetSetting("slsk_username", "") == "" || store.GetSetting("slsk_password", "") == "" {
 		job.Status = "failed"
-		job.Error = "Soulseek needs a username AND password (the password is required) — set them in Settings → Downloads"
+		job.Error = "Soulseek needs a username AND password (the password is required) - set them in Settings → Downloads"
 		job.CompletedAt = time.Now().Format(time.RFC3339)
 		DbUpdateJob(job)
 		return true
@@ -1504,7 +1504,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 	DbUpdateJob(job)
 
 	// Soulseek search is prone to transient timeouts (peer/network blips).
-	// Retry once before failing — recovers a meaningful chunk of jobs that
+	// Retry once before failing - recovers a meaningful chunk of jobs that
 	// would otherwise die on a single dropped search response.
 	// ponytail: single retry, no backoff; SearchTimeout (2m) already bounds cost.
 	cands, serr := searchSlsk(slskQuery(job))
@@ -1534,7 +1534,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 	if !pickOK {
 		if len(cands) > 0 {
 			// ponytail: only surface strong (artist+title-in-filename) matches to
-			// the picker — dumping every raw search result floods the modal with
+			// the picker - dumping every raw search result floods the modal with
 			// unrelated songs. autoPickSlsk already passed over these on quality
 			// gates; show them so the user can override, but never show non-matches.
 			strong := make([]slskRawCandidate, 0, len(cands))
@@ -1612,7 +1612,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 	// Prefer known-fast peers: stable-sort everything EXCEPT the autoPick
 	// winner (idx 0) by descending reputation. Unknown peers rank equally
 	// (0) and keep their existing order, so this never overrides the quality
-	// pick — it only reorders the fallback queue so faster peers are tried
+	// pick - it only reorders the fallback queue so faster peers are tried
 	// before slower ones. ponytail: stall_timeout (30s) still cuts anyone
 	// who stalls; this just avoids burning that budget on slow peers first.
 	if len(ordered) > 2 {
@@ -1621,7 +1621,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 			return ranking[ordered[1+i].Username] > ranking[ordered[1+j].Username]
 		})
 	}
-	// Only try strong matches — non-strong candidates risk downloading
+	// Only try strong matches - non-strong candidates risk downloading
 	// completely wrong songs.
 	// Cap at 8 candidates
 	maxCands := 8
@@ -1649,7 +1649,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 	// Try candidates until one validates. The python script already loops the
 	// list for TRANSFER failures (unreachable peers), but a file that transfers
 	// and then fails validation (corrupt/truncated/bitrate) previously failed
-	// the whole job — the remaining candidates were abandoned. Drop the failed
+	// the whole job - the remaining candidates were abandoned. Drop the failed
 	// file and retry the next candidate, up to 3 attempts.
 	// ponytail: 3 attempts bounds cost; each attempt is a full download.
 	for attempt := 0; attempt < 3; attempt++ {
@@ -1669,7 +1669,7 @@ func downloadFromSoulseek(job *DownloadJob) bool {
 			}
 			return false
 		}
-		// Validation failed — finalizeDownload already marked the job failed
+		// Validation failed - finalizeDownload already marked the job failed
 		// and deleted the corrupt file. Remove it from the list and retry.
 		log.Printf("[download] %q rejected candidate %s; trying next (%d left)", job.SearchQuery, peer.Filename, len(topCands)-1)
 		remaining := topCands[:0]
@@ -1827,7 +1827,7 @@ func SearchYouTubeScored(ctx context.Context, query, expectedArtist, expectedTit
 // track length (MusicBrainz, seconds). It is the strongest identity signal
 // available: a "Live Version" Topic upload of the same song runs 15-50%
 // longer than the studio recording, and title/channel heuristics can't
-// tell them apart — the clock can. expected == 0 means "unknown" and the
+// tell them apart - the clock can. expected == 0 means "unknown" and the
 // function is a no-op (never blocks or penalizes on missing data).
 func DurationMatchScore(candidate, expected float64) float64 {
 	if expected <= 0 || candidate <= 0 {
@@ -1838,11 +1838,11 @@ func DurationMatchScore(candidate, expected float64) float64 {
 	switch {
 	case abs <= 10: // exact-enough (uploads vary a few seconds of silence)
 		return 60
-	case abs <= expected*0.12: // close — plausible upload variance
+	case abs <= expected*0.12: // close - plausible upload variance
 		return 25
-	case diff > expected*0.2: // clearly longer — live/extended/mix
+	case diff > expected*0.2: // clearly longer - live/extended/mix
 		return -80
-	case diff < -expected*0.2: // clearly shorter — clip/edit/preview
+	case diff < -expected*0.2: // clearly shorter - clip/edit/preview
 		return -80
 	default:
 		return 0 // ambiguous middle band: no opinion
@@ -1902,7 +1902,7 @@ func ScoreSearchResult(title, channel, expectedArtist, expectedTitle string, dur
 	// Live-version penalty (unless the user asked for a live track). Must be
 	// strong: auto-generated "- Topic" uploads of LIVE albums stack
 	// channel+topic+music bonuses (+45) on a "Live Version" title and
-	// otherwise outrank the studio recording — e.g. "Cry (Live Version
+	// otherwise outrank the studio recording - e.g. "Cry (Live Version
 	// (Album Version))" beat every studio upload. The audio is a concert
 	// performance even though the tags then get stamped as the studio album.
 	if !strings.Contains(strings.ToLower(expectedTitle), "live") {
@@ -1928,7 +1928,7 @@ func ScoreSearchResult(title, channel, expectedArtist, expectedTitle string, dur
 
 	// Video-version penalty: "Music Video"/"Official Video"/MV uploads are
 	// usually the wrong grab for a music library (intro/outro skits, crowd
-	// noise, video edits) — the user asked for the song, not its video. Only
+	// noise, video edits) - the user asked for the song, not its video. Only
 	// applied when the expected title itself doesn't reference a video.
 	if !strings.Contains(strings.ToLower(expectedTitle), "video") {
 		videoPhrases := []string{
@@ -2028,7 +2028,7 @@ func cleanupFailedDownload(dir, safeTitle string) {
 		lower := strings.ToLower(name)
 		// H7: only delete files whose stem EXACTLY matches safeTitle (not prefix),
 		// including partial-file variants (stem.part, stem.mp3.part, stem.ytdl, ...).
-		// Bulk rips share destDir across jobs — a bare suffix match would delete
+		// Bulk rips share destDir across jobs - a bare suffix match would delete
 		// sibling jobs' files.
 		base := lower
 		for _, s := range []string{".part", ".tmp", ".incomplete", ".ytdl"} {
@@ -2089,7 +2089,7 @@ func FindDownloadedFile(dir, expectedTitle string) string {
 
 // CorruptDecodeErrorThreshold is the ffmpeg error-line count at/above which a
 // file is deemed corrupt. Run with `ffmpeg -v error`, which prints one line per
-// decode error and nothing else — so a clean file emits zero lines. ANY error
+// decode error and nothing else - so a clean file emits zero lines. ANY error
 // line is a real decode failure: a localized corrupt region (e.g. a bad seek
 // point) can emit as few as 3 lines while still breaking playback, so the
 // threshold is 1. End-truncation is caught separately by the duration-ratio
@@ -2314,7 +2314,7 @@ func ExtractBitrateFromQuality(quality string) int {
 // 45 min comfortably exceeds the longest legitimate no-cmd window: a YouTube
 // search (≤2m) or a Soulseek search blocked behind slskLoginMu (which serializes
 // behind up to MaxConcurrentDownloads × DownloadTimeout ≈ 30m of downloads).
-// Truly-orphaned jobs (goroutine exited without setting a terminal status —
+// Truly-orphaned jobs (goroutine exited without setting a terminal status -
 // rare, since the panic recover sets status=failed) are recovered within the
 // grace window; restart-time orphans are handled separately by
 // RecoverStalledDownloads at boot.
@@ -2340,7 +2340,7 @@ func orphanReset() {
 			var id string
 			rows.Scan(&id)
 			if activeIDs[id] {
-				// Has a running command — genuinely active. Clear any stale
+				// Has a running command - genuinely active. Clear any stale
 				// first-seen entry so a later genuine orphan starts a fresh
 				// grace window.
 				DownloadMu.Lock()
@@ -2356,7 +2356,7 @@ func orphanReset() {
 			DownloadMu.Lock()
 			first, seen := orphanFirstSeen[id]
 			if !seen {
-				// First tick we've noticed this job orphaned — start the clock
+				// First tick we've noticed this job orphaned - start the clock
 				// and leave it alone (it's almost certainly mid-search).
 				orphanFirstSeen[id] = now
 				DownloadMu.Unlock()
@@ -2484,21 +2484,21 @@ func userFriendlyError(output string) string {
 	out := strings.ToLower(output)
 	switch {
 	case strings.Contains(out, "sign in to confirm your age") || strings.Contains(out, "age-restricted"):
-		return "Age-restricted video — add YouTube cookies in Settings to download"
+		return "Age-restricted video - add YouTube cookies in Settings to download"
 	case strings.Contains(out, "sign in to confirm you're not a bot") || strings.Contains(out, "not a bot") || strings.Contains(out, "forbidden") || strings.Contains(out, "403"):
-		return "YouTube blocked the request (403) — add cookies in Settings, or try another Player Client"
+		return "YouTube blocked the request (403) - add cookies in Settings, or try another Player Client"
 	case strings.Contains(out, "private video"):
-		return "Private video — not downloadable"
+		return "Private video - not downloadable"
 	case strings.Contains(out, "video unavailable"):
-		return "Video unavailable — it may be private, deleted, or region-restricted"
+		return "Video unavailable - it may be private, deleted, or region-restricted"
 	case strings.Contains(out, "http error 429") || strings.Contains(out, "too many requests"):
-		return "YouTube rate limit (429) — try again later"
+		return "YouTube rate limit (429) - try again later"
 	case strings.Contains(out, "requested format is not available") || strings.Contains(out, "format is not available"):
-		return "Requested audio format unavailable — cookies may be stale; re-export them in Settings"
+		return "Requested audio format unavailable - cookies may be stale; re-export them in Settings"
 	case strings.Contains(out, "unable to extract") || strings.Contains(out, "failed to extract"):
-		return "YouTube metadata extraction failed — site may have changed; try updating yt-dlp"
+		return "YouTube metadata extraction failed - site may have changed; try updating yt-dlp"
 	case strings.Contains(out, "unable to download webpage") || strings.Contains(out, "timed out"):
-		return "Network error or timeout — check connection and retry"
+		return "Network error or timeout - check connection and retry"
 	case strings.Contains(out, "yt-dlp not found"):
 		return "yt-dlp not installed"
 	}

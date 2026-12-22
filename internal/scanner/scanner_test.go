@@ -36,7 +36,7 @@ func TestGeneratePlaceholderSVG(t *testing.T) {
 		t.Error("placeholder missing gradient")
 	}
 	if contains(svg, "<text") || contains(svg, "<ellipse") {
-		t.Error("placeholder must be a plain gradient — no glyphs, no icon")
+		t.Error("placeholder must be a plain gradient - no glyphs, no icon")
 	}
 }
 

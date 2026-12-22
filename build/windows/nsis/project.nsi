@@ -100,7 +100,7 @@ FunctionEnd
 # Seekify rips into the folder the user picks and renames/retags/moves those
 # files, so the page must steer them to a NEW, EMPTY folder and never an
 # existing library. Skipped entirely when this machine already has a Seekify
-# config (.env) — an upgrade must never repoint the existing library.
+# config (.env) - an upgrade must never repoint the existing library.
 Function MusicFolderPage
     ${If} ${FileExists} "$APPDATA\Seekify\.env"
         Abort # upgrade: keep the existing library untouched
@@ -115,7 +115,7 @@ Function MusicFolderPage
     ${NSD_CreateBrowseButton} 70% 22u 30% 14u "Browse..."
     Pop $0
     ${NSD_OnClick} $0 MusicFolderBrowse
-    ${NSD_CreateLabel} 0 46u 100% 56u "Use a NEW, EMPTY folder — Seekify renames, retags and moves the files it rips.$\r$\n$\r$\nNever point this at a collection you already care about. Copy your existing music into the folder instead."
+    ${NSD_CreateLabel} 0 46u 100% 56u "Use a NEW, EMPTY folder - Seekify renames, retags and moves the files it rips.$\r$\n$\r$\nNever point this at a collection you already care about. Copy your existing music into the folder instead."
     Pop $0
     nsDialogs::Show
 FunctionEnd

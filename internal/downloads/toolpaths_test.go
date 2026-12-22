@@ -29,7 +29,7 @@ func TestToolFallbackPathsWindowsLayout(t *testing.T) {
 }
 
 func TestFindBinaryMissingToolsReturnsEmpty(t *testing.T) {
-	// Nothing exists at these paths — playback-only install must find no
+	// Nothing exists at these paths - playback-only install must find no
 	// tool and keep working (graceful degradation).
 	if p := FindBinary("yt-dlp", "/nonexistent/tools/yt-dlp", "/nonexistent/bin/yt-dlp"); p != "" {
 		t.Errorf("FindBinary with only missing fallbacks = %q, want empty", p)

@@ -42,7 +42,7 @@ func TestTriggerWorkerClaimsBeforeStarting(t *testing.T) {
 	}
 	close(start)
 	wg.Wait()
-	// The worker body runs on its own goroutine (SafeGo) — wait for it to
+	// The worker body runs on its own goroutine (SafeGo) - wait for it to
 	// actually start before asserting, else this races and flakes.
 	select {
 	case <-started:

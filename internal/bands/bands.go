@@ -139,7 +139,7 @@ func bandFor(hz float64) int {
 
 // decodePCM shells out to ffmpeg for mono 22050 Hz signed-16-bit-LE PCM.
 // Runs niced (lowest CPU priority) so this background analysis always yields to
-// the foreground playback transcode — the playback-first policy.
+// the foreground playback transcode - the playback-first policy.
 func decodePCM(filePath string) ([]float64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()

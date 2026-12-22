@@ -25,7 +25,7 @@
   gap: 12px;
   overflow-x: auto;
   padding: 0 var(--page-margin) 4px;
-  /* Snap targets align to the scrollport edge, NOT the padding — without
+  /* Snap targets align to the scrollport edge, NOT the padding - without
      scroll-padding, snapped cards sit ~a page-margin left of the title. */
   scroll-padding-inline: var(--page-margin);
   scroll-snap-type: x mandatory;
@@ -1077,8 +1077,8 @@
   margin-top: var(--sp-2);
 }
 
-/* Filter input inside a hero action row: styled as a third sibling pill —
-   same height, full radius, and translucent fill as the Shuffle button — and
+/* Filter input inside a hero action row: styled as a third sibling pill -
+   same height, full radius, and translucent fill as the Shuffle button - and
    it expands to fill whatever width the buttons leave behind (caps on very
    wide heroes, min keeps it usable on phones). */
 .detail-actions .detail-filter-container {

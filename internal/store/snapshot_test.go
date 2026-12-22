@@ -15,7 +15,7 @@ func TestSnapshotDB(t *testing.T) {
 	dir := t.TempDir()
 	dbPath := filepath.Join(dir, "music.db")
 
-	// First boot: source doesn't exist — silent no-op, no backups dir created.
+	// First boot: source doesn't exist - silent no-op, no backups dir created.
 	SnapshotDB(dbPath)
 	if _, err := os.Stat(filepath.Join(dir, "backups")); !os.IsNotExist(err) {
 		t.Fatalf("backups dir should not exist on first boot, stat err=%v", err)

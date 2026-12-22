@@ -104,7 +104,7 @@ func TestDbDeletePlaylistSurvivesDBError(t *testing.T) {
 }
 
 // DbMigrateTrackID, DbDeleteTrack, and the dedup passes must cascade the new
-// track ID to user_favorites and user_recent — not just the legacy favorites/
+// track ID to user_favorites and user_recent - not just the legacy favorites/
 // recent tables. Otherwise AutoSort moves and dedup merges silently orphan
 // every user's favorites and recents. Regression for the per-user table
 // omission fixed alongside this test.

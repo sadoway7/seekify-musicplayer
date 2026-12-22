@@ -1,11 +1,11 @@
-# Unraid Community Apps — Seekify
+# Unraid Community Apps - Seekify
 
 Files for the [Community Apps](https://ca.unraid.net) submission.
 
-- `../ca_profile.xml` — repository profile (must live at repo root; required by the submission scanner).
-- `templates/seekify.xml` — Docker template for the Seekify container.
-- `../LICENSE` — MIT (required at repo root for submission).
-- `../icon.png` — app icon, reused by the template via raw GitHub URL.
+- `../ca_profile.xml` - repository profile (must live at repo root; required by the submission scanner).
+- `templates/seekify.xml` - Docker template for the Seekify container.
+- `../LICENSE` - MIT (required at repo root for submission).
+- `../icon.png` - app icon, reused by the template via raw GitHub URL.
 
 When publishing an update, set the template's `<Date>` to the release date in
 `YYYY-MM-DD` format and refresh `<Changes>`. Community Apps uses this metadata

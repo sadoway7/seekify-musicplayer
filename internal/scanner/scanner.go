@@ -154,7 +154,7 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 			if path == skipDir || strings.HasPrefix(path, skipDir+string(filepath.Separator)) {
 				return filepath.SkipDir
 			}
-			// Also skip ANY directory named "shared" — covers media:shared
+			// Also skip ANY directory named "shared" - covers media:shared
 			// in the secondary (read-only) mount, which should never appear
 			// in the library.
 			base := filepath.Base(path)
@@ -404,7 +404,7 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 	}
 
 	// Review callbacks touch only the local newTracks map and their own DB
-	// tables — no library-map access. Running them outside the library lock
+	// tables - no library-map access. Running them outside the library lock
 	// avoids blocking all library reads (every /api/library, /api/stream,
 	// /api/cover handler takes Mu.RLock) during the review insert phase.
 	pendingReviews := newTracks
@@ -451,7 +451,7 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 		// Then merge new primary tracks in
 		for id, t := range newTracks {
 			if failedTracks[id] {
-				continue // not persisted — keep memory matched to the DB
+				continue // not persisted - keep memory matched to the DB
 			}
 			l.Tracks[id] = t
 		}
@@ -490,7 +490,7 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 				continue // primary-dir copy wins
 			}
 			if failedTracks[id] {
-				continue // not persisted — keep memory matched to the DB
+				continue // not persisted - keep memory matched to the DB
 			}
 			l.Tracks[id] = t
 		}
@@ -522,7 +522,7 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 	}
 	})
 
-	// Review callbacks run after Mu is released — they snapshot newTracks
+	// Review callbacks run after Mu is released - they snapshot newTracks
 	// (a local) and hit only the track_reviews table.
 	if pendingReviews != nil && InsertUncheckedReviews != nil {
 		InsertUncheckedReviews(pendingReviews)
@@ -549,12 +549,12 @@ func ScanMusicDirWithPrefixLocked(dir string, prefix string) models.ScanStats {
 	return stats
 }
 
-// PruneTruncatedTracks removes tracks with 0 duration — these are truncated
+// PruneTruncatedTracks removes tracks with 0 duration - these are truncated
 // or corrupt downloads that slipped through before completeness validation
 // was added. Also removes the file from disk if it still exists.
 // PruneTruncatedTracks removes tracks with duration=0 whose file on disk is
 // very small (< 10KB), indicating a genuinely truncated/corrupt download.
-// Duration=0 alone is not enough — newly downloaded files may not have been
+// Duration=0 alone is not enough - newly downloaded files may not have been
 // probed by ffprobe yet. We must not delete legitimately downloaded music.
 func PruneTruncatedTracks() int {
 	toDelete := make(map[string]string)
@@ -563,7 +563,7 @@ func PruneTruncatedTracks() int {
 			if t.Duration != 0 {
 				continue
 			}
-			// Check the actual file size on disk — only prune if tiny
+			// Check the actual file size on disk - only prune if tiny
 			fp := ResolveFilePath(t.FilePath)
 			info, err := os.Stat(fp)
 			if err != nil || info.Size() < 10240 {
@@ -890,7 +890,7 @@ func ScanSingleFile(filePath string) {
 	// gain an entry the DB doesn't have (it would vanish on restart and
 	// desync the maps).
 	if err := store.DbUpsertTrack(track); err != nil {
-		log.Printf("[scan] ERROR: persist single file %s (%s): %v — not added to memory", trackID, relPath, err)
+		log.Printf("[scan] ERROR: persist single file %s (%s): %v - not added to memory", trackID, relPath, err)
 		return
 	}
 
@@ -916,7 +916,7 @@ func ScanSingleFile(filePath string) {
 	if SeedReviewUnchecked != nil {
 		SeedReviewUnchecked(trackID)
 	}
-	// Don't wake the review worker immediately — cover art fetching
+	// Don't wake the review worker immediately - cover art fetching
 	// (MusicBrainz/Deezer/ExtractEmbeddedCovers) hasn't run yet, so the
 	// track would get false-positive "no_cover" flags. The periodic review
 	// cycle (default 24h) or manual recheck will pick it up.

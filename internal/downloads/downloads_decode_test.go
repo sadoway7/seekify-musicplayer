@@ -36,7 +36,7 @@ func TestDecodeCheckAudio(t *testing.T) {
 	}
 
 	// 3) Empty path / missing file must not panic. ffmpeg legitimately prints
-	// error lines for a missing input, so the count is not asserted — callers
+	// error lines for a missing input, so the count is not asserted - callers
 	// already gate on file existence before invoking DecodeCheckAudio.
 	DecodeCheckAudio(filepath.Join(dir, "nope.wav"))
 }

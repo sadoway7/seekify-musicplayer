@@ -33,7 +33,7 @@ func TestRingBufferConcurrentSnapshots(t *testing.T) {
 
 func TestRingBufferPreservesTailAfterOverflow(t *testing.T) {
 	rb := NewRingBuffer(8)
-	rb.Write([]byte("abcdefghijklmnop")) // 16 bytes into 8 — keep last 8
+	rb.Write([]byte("abcdefghijklmnop")) // 16 bytes into 8 - keep last 8
 	if got := string(rb.Bytes()); got != "ijklmnop" {
 		t.Fatalf("after overflow = %q, want %q", got, "ijklmnop")
 	}

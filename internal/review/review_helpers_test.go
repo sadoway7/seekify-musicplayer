@@ -33,7 +33,7 @@ func TestNormalizeForCompare(t *testing.T) {
 	}
 }
 
-// Every review-status write must invalidate the library version — the
+// Every review-status write must invalidate the library version - the
 // /api/library ETag depends on it. The bump lives inside DbSetReviewStatus
 // (the choke point) so no caller can forget it.
 func TestDbSetReviewStatusBumpsLibraryVersion(t *testing.T) {
@@ -51,7 +51,7 @@ func TestDbSetReviewStatusBumpsLibraryVersion(t *testing.T) {
 // Boot-path panic class: CleanupOrphanedReviews runs synchronously at startup
 // (server.go, no recover). A write-lock contention (WAL lets the read pass,
 // the DELETE stalls then errors) must not crash the process with a nil
-// Result deref — at boot that is process death, not a recovered 500.
+// Result deref - at boot that is process death, not a recovered 500.
 func TestCleanupOrphanedReviewsSurvivesWriteLock(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "locked.db")
 	store.InitDB(dbPath)
@@ -142,7 +142,7 @@ func TestIsFilenameDerived(t *testing.T) {
 		{"Artist/Album/Song Title.flac", "Song Title", false, true},
 		{"media:Artist/Album/Song.mp3", "Song", false, true},
 		// Tagged tracks whose title matches their filename must NOT be flagged
-		// — the title came from a real tag, not a filename guess (yt-dlp/Soulseek).
+		// - the title came from a real tag, not a filename guess (yt-dlp/Soulseek).
 		{"Artist/Album/lovely.flac", "lovely", true, false},
 		{"Artist/Album/Song.mp3", "Song", true, false},
 	}
@@ -289,7 +289,7 @@ func TestDbGetReviewFlagCounts(t *testing.T) {
 
 	DbSetReviewStatus("a", "needs_review", `["missing_title","no_cover"]`, "worker")
 	DbSetReviewStatus("b", "needs_review", `["missing_title"]`, "worker")
-	DbSetReviewStatus("ghost", "needs_review", `["missing_title"]`, "worker") // track not in memory — must not count
+	DbSetReviewStatus("ghost", "needs_review", `["missing_title"]`, "worker") // track not in memory - must not count
 	DbSetReviewStatus("c", "reviewed_ok", `["missing_title"]`, "worker")      // must not count
 
 	counts := DbGetReviewFlagCounts()

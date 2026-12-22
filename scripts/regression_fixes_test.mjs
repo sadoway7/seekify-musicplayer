@@ -144,10 +144,10 @@ function check(cond, msg) {
   UI.els = { queueList: fakeElement() };
   UI._bindQueuePanel();
 
-  globalThis.Api = { shareQueue: async () => { throw new Error('Too many tracks to share (10001) — the limit is 10000'); } };
+  globalThis.Api = { shareQueue: async () => { throw new Error('Too many tracks to share (10001) - the limit is 10000'); } };
   await shareBtn.click();
   await new Promise(r => setTimeout(r, 10));
-  check(toasts.length === 1 && toasts[0] === 'Too many tracks to share (10001) — the limit is 10000',
+  check(toasts.length === 1 && toasts[0] === 'Too many tracks to share (10001) - the limit is 10000',
     'Share: the queue panel surfaces the server\'s reason for refusing');
 
   // Control: an error with no message still falls back to the generic toast.

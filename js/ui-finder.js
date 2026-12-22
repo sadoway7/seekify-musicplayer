@@ -1,5 +1,5 @@
 // ============================================
-// ui-finder.js — Finder (search/discovery) + Downloads rendering
+// ui-finder.js - Finder (search/discovery) + Downloads rendering
 // Extracted from ui.js. Loaded AFTER ui.js.
 // ============================================
 Object.assign(UI, {
@@ -59,7 +59,7 @@ Object.assign(UI, {
         return;
       }
       if (!pass) {
-        err.textContent = 'A Soulseek password is required — accounts are free at slsknet.org.';
+        err.textContent = 'A Soulseek password is required - accounts are free at slsknet.org.';
         err.hidden = false;
         return;
       }
@@ -68,10 +68,10 @@ Object.assign(UI, {
       try {
         await Api.saveSettings(payload);
         close();
-        if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Soulseek saved — rips use Soulseek with YouTube fallback');
+        if (typeof UI !== 'undefined' && UI.showToast) UI.showToast('Soulseek saved - rips use Soulseek with YouTube fallback');
         if (pass) Api.testSlskConnect({ username: name, password: pass }).catch(() => {});
       } catch (e) {
-        err.textContent = 'Could not save — try again, or use Settings → Downloads.';
+        err.textContent = 'Could not save - try again, or use Settings → Downloads.';
         err.hidden = false;
       }
     });
@@ -402,7 +402,7 @@ Object.assign(UI, {
       const needsSel = counts.needs_selection || 0;
       const hasActivity = activeCount > 0 || counts.completed > 0 || counts.failed > 0 || needsSel > 0;
 
-      // Skip the full DOM rebuild when the queue state is unchanged —
+      // Skip the full DOM rebuild when the queue state is unchanged -
       // otherwise the 3s poll rewrites #downloads-content constantly,
       // which blinks the page and steals focus/selection.
       const sig = JSON.stringify(counts) + '|' + (jobs || []).map(j => j.id + ':' + j.status + ':' + (j.progressStage || '')).join(',');
@@ -463,7 +463,7 @@ Object.assign(UI, {
       const now = Date.now();
       let queuedIndex = 0;
       // One lowercase map for job→library art matching, rebuilt only when the
-      // library actually refreshes — a linear scan per completed job was
+      // library actually refreshes - a linear scan per completed job was
       // O(jobs × library) on every render.
       const libKey = (a, t) => ((a || '') + '|' + (t || '')).toLowerCase();
       if (this._libMapForAt !== Store._libAt || !this._libTrackMap) {
@@ -600,7 +600,7 @@ Object.assign(UI, {
           if (!tryPlay(track)) {
             Store.refreshLibrary().then(() => {
               if (!tryPlay(find())) {
-                this._showToast('Track not in library yet — waiting for scan');
+                this._showToast('Track not in library yet - waiting for scan');
               }
             });
           }
@@ -852,7 +852,7 @@ Object.assign(UI, {
     this._finderSearchAbort = abortCtl;
 
     if (!query) {
-      // Back to the real empty state (with the Bulk Search/Rip button) —
+      // Back to the real empty state (with the Bulk Search/Rip button) -
       // not a lookalike placeholder inside the results area.
       this.renderFinder();
       return;
@@ -901,7 +901,7 @@ Object.assign(UI, {
     } catch (err) {
       if (!isCurrentRequest()) return;
       container.innerHTML = '<div class="empty-state" style="padding:40px 22px">'
-        + '<div class="empty-state-text">Search failed. MusicBrainz may be rate-limited — try again in a moment.</div></div>';
+        + '<div class="empty-state-text">Search failed. MusicBrainz may be rate-limited - try again in a moment.</div></div>';
     }
   },
 
@@ -1006,7 +1006,7 @@ Object.assign(UI, {
     this._fadeIn(container);
     this._bindFinderResults();
     // Artist search results: fetch real portraits for rows still showing
-    // the placeholder. Must run here — after the rows exist in the DOM.
+    // the placeholder. Must run here - after the rows exist in the DOM.
     // The previous call sites ran before this, matched nothing, and the
     // whole feature silently did nothing.
     this._fetchArtistArt();

@@ -1,5 +1,5 @@
 // ============================================
-// ui-waveform.js — Waveform rendering methods
+// ui-waveform.js - Waveform rendering methods
 // Extracted from ui.js. Loaded AFTER ui.js.
 // All methods are assigned to the existing UI object.
 // ============================================
@@ -803,7 +803,7 @@ Object.assign(UI, {
     const pg = this._waveformPointGap * (window.devicePixelRatio || 1);
     const totalWidth = data.length * (pw + pg);
 
-    // Cache CSS custom property reads — getComputedStyle forces style recalc
+    // Cache CSS custom property reads - getComputedStyle forces style recalc
     // and was called on every paint (~4x/sec from timeupdate + on every seek/hover).
     // Invalidate when the played color changes (album color update sets it).
     const playedKey = document.documentElement.style.getPropertyValue('--waveform-played');

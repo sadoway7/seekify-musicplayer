@@ -1,5 +1,5 @@
 // Data Saver preparation worker: one slow, background pass that gives every
-// track a compact 128k copy and every image a compact WebP derivative — and
+// track a compact 128k copy and every image a compact WebP derivative - and
 // rebuilds either when its source changes. Copies are tied to their sources:
 // nothing is age- or size-pruned, and copies of deleted tracks are removed
 // (transcode.RemoveOrphanCopies). All work runs niced behind the existing
@@ -30,7 +30,7 @@ func SyncDataSaverAssets() {
 	syncDataSaverArt()
 }
 
-// syncDataSaverAudio: one stat per transcodable track decides — a fresh copy
+// syncDataSaverAudio: one stat per transcodable track decides - a fresh copy
 // skips, a missing or stale one queues a background encode.
 func syncDataSaverAudio() {
 	if !store.GetSettingBool("transcode_enabled", true) {
@@ -65,7 +65,7 @@ func syncDataSaverAudio() {
 
 // syncDataSaverArt: walk the original-art directories; any source whose WebP
 // derivative is missing or stale gets a background reconvert. Sequential by
-// design — each convert is niced, so the pass simply takes its time.
+// design - each convert is niced, so the pass simply takes its time.
 // Zero-byte files are skipped: they are the cover-fetcher's "no cover found"
 // negative markers, not real images.
 func syncDataSaverArt() {
@@ -73,7 +73,7 @@ func syncDataSaverArt() {
 		return
 	}
 	// Cover writers put originals in MusicDir/images (streaming.go,
-	// custom_cover.go, musicbrainz/art.go) — reading beside the DB found a
+	// custom_cover.go, musicbrainz/art.go) - reading beside the DB found a
 	// directory that never exists, so this pass prepared zero images.
 	images := filepath.Join(store.MusicDir, "images")
 	prepared := 0

@@ -23,7 +23,7 @@ func setupTranscodeTest(t *testing.T) string {
 
 // fakeFfmpeg puts a stub ffmpeg on PATH. `exec` in the body matters: it
 // replaces the shell process so a context kill terminates the sleeper
-// itself — a forked child would survive the kill holding the output pipe
+// itself - a forked child would survive the kill holding the output pipe
 // open and CombinedOutput would block until the child exits anyway.
 func fakeFmpegStub(t *testing.T, body string) {
 	t.Helper()
@@ -136,11 +136,11 @@ func TestPruneCacheSpareFreshTmp(t *testing.T) {
 	if _, err := os.Stat(oldTmp); err == nil {
 		t.Error("stale .tmp survived prune")
 	}
-	// Copies are tied to their sources — never aged or size-capped out. The
+	// Copies are tied to their sources - never aged or size-capped out. The
 	// data-saver worker rebuilds stale ones and RemoveOrphanCopies handles
 	// deletions.
 	if _, err := os.Stat(oldM4a); err != nil {
-		t.Error("31-day-old .m4a was pruned — copies must not be aged out")
+		t.Error("31-day-old .m4a was pruned - copies must not be aged out")
 	}
 }
 
@@ -228,7 +228,7 @@ func TestIsBrowserUnsupportedM4A(t *testing.T) {
 
 // TestIsALACRealFiles validates the box walker against real ffmpeg-muxed
 // files (full moov tree: mvhd, tkhd, edts, real stsd payloads). Skipped
-// when ffmpeg is absent (graceful degradation — synthetic tests still run).
+// when ffmpeg is absent (graceful degradation - synthetic tests still run).
 func TestIsBrowserUnsupportedM4ARealFiles(t *testing.T) {
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		t.Skip("ffmpeg not installed")
@@ -389,7 +389,7 @@ echo fakeaudio > "$last"`)
 		t.Fatal("foreground encode queued behind background work")
 	}
 	if elapsed := time.Since(start); elapsed > 4500*time.Millisecond {
-		t.Fatalf("foreground encode took %s — it waited behind the background pool", elapsed)
+		t.Fatalf("foreground encode took %s - it waited behind the background pool", elapsed)
 	}
 }
 // When the playback request goes away (skip/tab close), the context cancel
@@ -418,7 +418,7 @@ echo fakeaudio > "$last"`)
 		t.Fatal("cancelled encode did not return promptly")
 	}
 
-	// Swap in a fast stub; the follow-up encode must complete right away —
+	// Swap in a fast stub; the follow-up encode must complete right away -
 	// if the cancelled encode leaked the lane, this blocks until timeout.
 	fakeFmpegStub(t, `for last; do :; done
 echo fakeaudio > "$last"`)

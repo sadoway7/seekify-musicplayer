@@ -1,5 +1,5 @@
 // ============================================
-// ui-player-chrome.js — extracted from ui.js
+// ui-player-chrome.js - extracted from ui.js
 // ============================================
 Object.assign(UI, {
 
@@ -192,7 +192,7 @@ Object.assign(UI, {
     const hasPrev = Player.currentIndex > 0;
     this.els.npNext.style.opacity = hasNext ? '' : '0.3';
     this.els.npNext.style.pointerEvents = hasNext ? '' : 'none';
-    // Prev always active — restarts current song if at start
+    // Prev always active - restarts current song if at start
 
     this.els.nowPlaying.classList.toggle('playing', Player.playing);
 
@@ -205,7 +205,7 @@ Object.assign(UI, {
     this._checkTitleOverflow();
 
     if (artChanged) {
-      // _loadWaveform owns _currentWaveformTrackId — assigning it here first
+      // _loadWaveform owns _currentWaveformTrackId - assigning it here first
       // made the loaded-guard think the new song's waveform was already in.
       this._loadWaveform(track);
     }
@@ -246,7 +246,7 @@ Object.assign(UI, {
     if (this.seeking) return;
     const fraction = progress.fraction;
     this._waveformProgress = fraction;
-    // The big canvas is invisible with Now Playing closed — skip its paint
+    // The big canvas is invisible with Now Playing closed - skip its paint
     // (the mini progress bar below still updates).
     const npVisible = !this.els.nowPlaying.classList.contains('hidden');
     if (npVisible && !this._waveformRafPending) {
@@ -278,14 +278,14 @@ Object.assign(UI, {
       this.els.queuePanel.classList.remove('hidden');
     }
     // AFTER the unhides: on wide screens the queue panel just became visible
-    // and may still hold boot-time (empty) or stale content — the hidden-guard
+    // and may still hold boot-time (empty) or stale content - the hidden-guard
     // skipped renders while it was hidden, so render now that it isn't.
     this.updateQueueIfVisible();
     // Once the entrance animation finishes, drop it entirely: iOS WebKit
     // sometimes refuses to run child animations (the spinning disc) inside
     // an element still holding a finished animation. hideNowPlaying sets
     // its own inline animation, so this doesn't affect the exit. Filtered to
-    // the entrance animation itself — child animationend events bubble.
+    // the entrance animation itself - child animationend events bubble.
     const np = this.els.nowPlaying;
     const dropEntrance = (e) => {
       if (e.target !== np || e.animationName === 'nowPlayingSlideDown') return;
@@ -422,7 +422,7 @@ Object.assign(UI, {
 
   updateQueueIfVisible() {
     // The name is the contract: a hidden queue renders nothing. A full
-    // rebuild is O(rows × cover imgs) — the single biggest jank source when
+    // rebuild is O(rows × cover imgs) - the single biggest jank source when
     // whole-view queueing hands us a 5,000-track queue.
     const bothHidden = this.els.nowPlaying.classList.contains('hidden')
       && this.els.queuePanel.classList.contains('hidden');
@@ -695,7 +695,7 @@ Object.assign(UI, {
   _applyMiniPlayerColor() {
     if (!this.els.miniPlayer || !this._albumColor) return;
     const { h, s, l } = this._albumColor;
-    // Called from the 4Hz tick — re-applying identical styles every tick is
+    // Called from the 4Hz tick - re-applying identical styles every tick is
     // wasted style recalc; paint only when the color actually changes.
     const colorKey = h + ',' + s + ',' + l;
     if (this._lastMiniColorKey === colorKey) return;
@@ -703,7 +703,7 @@ Object.assign(UI, {
     const vibS = Math.min(100, s + 35);
     const vibL = Math.min(65, Math.max(45, l + 10));
     const playedColor = 'hsl(' + h + ',' + vibS + '%,' + vibL + '%)';
-    // Border/glow: the album hue shifted close to white — keeps the pill
+    // Border/glow: the album hue shifted close to white - keeps the pill
     // visible on dark art without reading as a saturated accent.
     const ringH = h, ringS = Math.round(vibS * 0.55), ringL = Math.min(80, vibL + 18);
     const ringColor = 'hsla(' + ringH + ',' + ringS + '%,' + ringL + '%,0.7)';

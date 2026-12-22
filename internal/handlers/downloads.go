@@ -77,7 +77,7 @@ func DownloadHandler(w http.ResponseWriter, r *http.Request) {
 	if track.Artist != "" && track.Title != "" {
 		filename = scanner.SanitizePath(track.Artist) + " - " + scanner.SanitizePath(track.Title) + ext
 	}
-	// ponytail: belt-and-braces header-injection guard — titles can come
+	// ponytail: belt-and-braces header-injection guard - titles can come
 	// from remote YouTube metadata. SanitizePath may not strip all of these.
 	filename = strings.NewReplacer("\r", "", "\n", "", `"`, "'").Replace(filename)
 
@@ -243,7 +243,7 @@ func DownloadQueueAddHandler(w http.ResponseWriter, r *http.Request) {
 		job.ArtistID = req.ArtistID
 		job.Genre = req.Genre
 		job.Year = req.Year
-		// Persist meta only — a full DbUpdateJob here writes a stale
+		// Persist meta only - a full DbUpdateJob here writes a stale
 		// status='queued' over a job the runner already claimed (double-claim).
 		downloads.DbUpdateJobMeta(job.ID, req.Pipeline, req.RecordingID, req.ReleaseID, req.ArtistID, req.Genre, req.Year)
 	}
@@ -366,7 +366,7 @@ func DownloadJobRetryHandler(w http.ResponseWriter, r *http.Request) {
 
 // DownloadRetryAllFailedHandler bulk-retries every failed job in one request.
 // Admins with ?all=1 retry every user's jobs; everyone else retries only their
-// own. One UPDATE + one queue kick — replaces the fragile N-request frontend loop.
+// own. One UPDATE + one queue kick - replaces the fragile N-request frontend loop.
 func DownloadRetryAllFailedHandler(w http.ResponseWriter, r *http.Request) {
 	if r.Method != "POST" {
 		http.Error(w, `{"error":"method not allowed"}`, http.StatusMethodNotAllowed)
@@ -652,7 +652,7 @@ func SoulseekConnectHandler(w http.ResponseWriter, r *http.Request) {
 		store.SetSetting("slsk_enabled", "true")
 		writeJSON(w, map[string]interface{}{
 			"ok":        true,
-			"message":   "Connected — account created if it was new",
+			"message":   "Connected - account created if it was new",
 			"share_dir": shareDir,
 			"seeded":    seeded,
 		})

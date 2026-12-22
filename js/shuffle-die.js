@@ -1,5 +1,5 @@
 // ============================================
-// shuffle-die.js — low-power 3D Shuffle All tile
+// shuffle-die.js - low-power 3D Shuffle All tile
 // ============================================
 window.ShuffleDie = (() => {
   const instances = new Set();
@@ -272,7 +272,7 @@ window.ShuffleDie = (() => {
     let lastY = 0;
     let spinning = false;
     let spinStart = 0;
-    // ponytail: smooth transitions — captured pose at interaction start/end
+    // ponytail: smooth transitions - captured pose at interaction start/end
     // lerps to idle/spin instead of snapping.
     let blendFromX = 0, blendFromY = 0, blendFromZ = 0;
     let blendStart = 0;

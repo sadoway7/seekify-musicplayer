@@ -537,7 +537,7 @@
   min-width: auto;
 }
 
-/* Admin section dropdown — house pill style (matches .lib-tab.active) */
+/* Admin section dropdown - house pill style (matches .lib-tab.active) */
 #settings-section-select {
   border-radius: 999px;
   background: var(--text1);
@@ -564,7 +564,7 @@
   outline: none;
 }
 
-/* Background Tasks — worker rows */
+/* Background Tasks - worker rows */
 .worker-row {
   display: flex;
   align-items: center;

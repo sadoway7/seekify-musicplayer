@@ -9,7 +9,7 @@ import (
 
 // TestDedupCrossPrefixPrefersPrimary pins the pass-2 survivor policy: when the
 // same relative path exists both in the primary library and as a media: twin,
-// the PRIMARY copy wins — matching the scanner's cross-prefix policy. The old
+// the PRIMARY copy wins - matching the scanner's cross-prefix policy. The old
 // ORDER BY (has_metadata DESC first) kept the better-tagged media: row,
 // deleted the primary row, and the scanner re-added it every cycle, forcing a
 // full library reload under Mu.Lock each dedup run. The second run here must
@@ -38,6 +38,6 @@ func TestDedupCrossPrefixPrefersPrimary(t *testing.T) {
 
 	// Stable state: a second run must be a no-op (returns false → no reload).
 	if dedupTracksByFilePath() {
-		t.Fatal("second dedup run should find nothing — primary/scan policy aligned")
+		t.Fatal("second dedup run should find nothing - primary/scan policy aligned")
 	}
 }

@@ -223,7 +223,7 @@ func MetadataSearchHandler(w http.ResponseWriter, r *http.Request) {
 	searchTitle = cleanRescanTitle(searchTitle)
 	searchArtist = cleanRescanArtist(searchArtist)
 
-	// ponytail: small interactive page (fast path — single MB query, inline
+	// ponytail: small interactive page (fast path - single MB query, inline
 	// releases). "Find More" in the modal raises offset. Default 15 keeps
 	// mega-hits snappy; the old limit=50 + 4-cascade could fire ~200 HTTP calls.
 	limit := 15
@@ -480,8 +480,8 @@ func MetadataUpdateTrackHandler(w http.ResponseWriter, r *http.Request) {
 
 	// Manual rescan override: the user explicitly picked a candidate from the
 	// rescan modal, so we fetch fresh art and REPLACE the current cover (custom
-	// or not). Background cover workers never reach here — they guard
-	// IsCustomCover — so this is the only path that overrides user artwork.
+	// or not). Background cover workers never reach here - they guard
+	// IsCustomCover - so this is the only path that overrides user artwork.
 	// ponytail: only replace when we actually obtain new art; a failed fetch
 	// keeps the existing cover instead of leaving the album bare.
 	if track.AlbumID != "" {

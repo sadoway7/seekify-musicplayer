@@ -50,7 +50,7 @@ func playlistName(t *testing.T, id string) string {
 }
 
 // PUT on a shared/system playlist (user_id='', e.g. watched-playlist-backed)
-// must fail with 403 instead of returning 200 with the unchanged playlist —
+// must fail with 403 instead of returning 200 with the unchanged playlist -
 // previously edits were silently discarded while the UI showed "saved".
 // The owner path is the guard: edits to an owned playlist still apply.
 func TestPlaylistPutSharedReadOnly(t *testing.T) {

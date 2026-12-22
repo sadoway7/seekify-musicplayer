@@ -3,7 +3,7 @@
 // Seekify desktop entrypoint (Wails v3). Startup order is load-bearing:
 // chdir into writable %APPDATA%\Seekify so every relative path the server
 // uses (data/, .env) lands there; first-run folder picker if no library is
-// configured; then the real server via runServer(false) — no browser
+// configured; then the real server via runServer(false) - no browser
 // auto-open, the window opens instead. Tray is the always-present control
 // surface; closing the window hides to tray.
 package main
@@ -68,7 +68,7 @@ func main() {
 	os.Args = filteredArgs
 
 	// Resolve the port BEFORE the window is created: the window must be
-	// born with its URL (SetURL after creation does not navigate — the
+	// born with its URL (SetURL after creation does not navigate - the
 	// window would sit on Wails' empty built-in asset server showing 404).
 	port := os.Getenv("PORT")
 	if port == "" {
@@ -92,7 +92,7 @@ func main() {
 		Services: []application.Service{application.NewService(d)},
 	}
 	// Wails clears WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS, so remote devtools
-	// go through the Wails-native option instead. Opt-in only — normal
+	// go through the Wails-native option instead. Opt-in only - normal
 	// installs never listen. Pick an uncommon port (e.g. SEEKIFY_DEVTOOLS_PORT=57319).
 	if p := os.Getenv("SEEKIFY_DEVTOOLS_PORT"); p != "" {
 		opts.Windows.AdditionalBrowserArgs = append(opts.Windows.AdditionalBrowserArgs, "--remote-debugging-port="+p)
@@ -101,7 +101,7 @@ func main() {
 	d.app = app
 
 	// Auto-update from GitHub Releases: SHA256SUMS digest verification,
-	// 24h background checks. Silent by design — WindowNone means offline
+	// 24h background checks. Silent by design - WindowNone means offline
 	// machines never get "Update Failed" popups; when an update is fully
 	// staged the EventUpdateReady handler below asks to restart. Release
 	// asset picked by the default matcher: seekify-windows-amd64.exe
@@ -110,7 +110,7 @@ func main() {
 		Repository:    UpdateRepository,
 		ChecksumAsset: "SHA256SUMS",
 		// Windows releases are BETA for now (user decision): include
-		// prereleases in update checks — GitHub's /releases/latest skips
+		// prereleases in update checks - GitHub's /releases/latest skips
 		// them otherwise. Flip this off when the beta flag is lifted.
 		Prerelease: true,
 	})
@@ -129,7 +129,7 @@ func main() {
 		app.Event.On(updater.EventError, func(e *application.CustomEvent) {
 			log.Printf("[desktop] updater: %v", e.Data)
 		})
-		// First update check right away — CheckInterval only fires AFTER the
+		// First update check right away - CheckInterval only fires AFTER the
 		// interval, so without this a daily user (20 min/day sessions) would
 		// never see an update notice. Stages in the background; the
 		// EventUpdateReady handler below asks before restarting.
@@ -163,7 +163,7 @@ func main() {
 	}
 
 	// The window is created only after the server answers (see
-	// ServiceStartup) — creating it earlier makes WebView2 render its
+	// ServiceStartup) - creating it earlier makes WebView2 render its
 	// connection error before the server exists, and it never retries.
 	// Tray and updater work without a window.
 	d.port = port
@@ -181,7 +181,7 @@ func main() {
 func (d *desktopApp) ServiceStartup(_ context.Context, _ application.ServiceOptions) error {
 	if desktopconfig.NeedsMusicDir(os.Getenv) {
 		if !d.pickMusicDir() {
-			d.app.Quit() // cancelled twice — exit before any server starts
+			d.app.Quit() // cancelled twice - exit before any server starts
 			return nil
 		}
 	}
@@ -229,8 +229,8 @@ func (d *desktopApp) ServiceStartup(_ context.Context, _ application.ServiceOpti
 		}
 	}()
 
-	// The window is created here — on the main thread, before the event loop
-	// starts, the way every startup window is — but only once this server
+	// The window is created here - on the main thread, before the event loop
+	// starts, the way every startup window is - but only once this server
 	// answers: WebView2 never retries a navigation that meets a closed port,
 	// so a window born earlier shows its connection error for good.
 	if !d.serverReady(15 * time.Second) {
@@ -310,7 +310,7 @@ func (d *desktopApp) createWindow() {
 		d.pendingReload = true
 	}
 	handlers.WindowRestartFunc = func() { go d.restartServer() } // async: Shutdown must not wait on its own HTTP request
-	// CWD is %APPDATA%\Seekify — the same .env loadDotEnv/pickMusicDir use.
+	// CWD is %APPDATA%\Seekify - the same .env loadDotEnv/pickMusicDir use.
 	handlers.DesktopPortSaveFunc = func(port string) error {
 		return desktopconfig.AppendEnvVar(".env", "PORT", port)
 	}
@@ -340,7 +340,7 @@ func (d *desktopApp) pickMusicDir() bool {
 	for attempt := 0; attempt < 2; attempt++ {
 		q := d.app.Dialog.Question().
 			SetTitle("Welcome to Seekify").
-			SetMessage("Pick a NEW, EMPTY folder for your music. Seekify renames, retags and moves the files it rips — never point it at a collection you care about; copy your music into the folder instead.\nYou can change it later in " + mustCwd() + " → .env")
+			SetMessage("Pick a NEW, EMPTY folder for your music. Seekify renames, retags and moves the files it rips - never point it at a collection you care about; copy your music into the folder instead.\nYou can change it later in " + mustCwd() + " → .env")
 		proceed := make(chan bool, 1)
 		yes := q.AddButton("Choose Folder")
 		yes.OnClick(func() { proceed <- true })
@@ -360,7 +360,7 @@ func (d *desktopApp) pickMusicDir() bool {
 			CanChooseFiles(false).
 			PromptForSingleSelection()
 		if err != nil || path == "" {
-			continue // picker cancelled — re-prompt (exit on second cancel)
+			continue // picker cancelled - re-prompt (exit on second cancel)
 		}
 		if err := desktopconfig.AppendEnvVar(".env", "MUSIC_DIR", path); err != nil {
 			d.app.Dialog.Error().SetTitle("Seekify").SetMessage("Could not save music folder: " + err.Error()).Show()
@@ -379,7 +379,7 @@ func mustCwd() string {
 
 // pauseLocalAudio stops playback in THIS window's WebView before hiding it,
 // so closing doesn't leave the local app playing to nobody. Remote clients
-// (phones, browsers) are untouched — each manages its own. The guard must be
+// (phones, browsers) are untouched - each manages its own. The guard must be
 // `typeof Player`: app globals are top-level consts, invisible on window.
 func (d *desktopApp) pauseLocalAudio() {
 	if d.window != nil {
@@ -438,7 +438,7 @@ func (d *desktopApp) setupTray() {
 			go func() {
 				// Manual check gives explicit feedback; background checks stay
 				// silent (WindowNone) and only prompt when staged. A check that
-				// finds nothing must say so too — it used to end in silence.
+				// finds nothing must say so too - it used to end in silence.
 				switch err := d.app.Updater.CheckAndInstall(context.Background()); {
 				case err != nil:
 					d.app.Dialog.Error().SetTitle("Update check failed").SetMessage(err.Error()).Show()
@@ -481,7 +481,7 @@ func (d *desktopApp) showWindow() {
 	if d.pendingReload {
 		// The user closed this window earlier: come back to a fresh page,
 		// not the exact mid-song state they left behind. The reload must
-		// wait a beat — an immediate ExecJS races the webview resuming
+		// wait a beat - an immediate ExecJS races the webview resuming
 		// from a hidden state and silently does nothing.
 		d.pendingReload = false
 		time.AfterFunc(300*time.Millisecond, func() {
@@ -493,7 +493,7 @@ func (d *desktopApp) showWindow() {
 }
 
 // restartServer shuts the HTTP server down, then relaunches via a detached
-// helper after a short delay — the single-instance mutex dies with us, so
+// helper after a short delay - the single-instance mutex dies with us, so
 // the new process starts clean instead of bouncing back as a "second
 // instance".
 func (d *desktopApp) restartServer() {

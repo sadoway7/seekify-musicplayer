@@ -88,7 +88,7 @@ func CreateUserWithStatus(username, password, role, email, status string) (*User
 }
 
 // isUniqueUsernameErr narrowly matches sqlite's UNIQUE failure on
-// users.username — the only DB error surfaced as a friendly message.
+// users.username - the only DB error surfaced as a friendly message.
 // Anything else (other tables, other constraints) stays generic.
 func isUniqueUsernameErr(err error) bool {
 	return err != nil && strings.Contains(err.Error(), "UNIQUE constraint failed: users.username")
@@ -176,9 +176,9 @@ func SetUserPassword(id, password string) error {
 }
 
 // DeleteUser refuses to delete the last enabled admin account. Deletion is
-// one transaction covering every row the user owns — favorites, blocked
+// one transaction covering every row the user owns - favorites, blocked
 // tracks, recents, playlists (with their tracks), download jobs, sessions,
-// and the user row itself — so no half-deleted state can remain behind.
+// and the user row itself - so no half-deleted state can remain behind.
 func DeleteUser(id string) error {
 	target, err := GetUserByID(id)
 	if err != nil {

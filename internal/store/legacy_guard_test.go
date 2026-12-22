@@ -24,7 +24,7 @@ func TestMigrateLegacyDataOneShotGuard(t *testing.T) {
 	// Shared playlist created at runtime (post-migration), like watched.go does.
 	mustExec(t, `INSERT INTO playlists(id, name, user_id) VALUES ('shared', 'Watched Mix', '')`)
 
-	// Next boot (or any later call): guard must skip — the shared playlist
+	// Next boot (or any later call): guard must skip - the shared playlist
 	// stays unowned and visible to everyone.
 	if err := MigrateLegacyDataTo("admin"); err != nil {
 		t.Fatalf("second run: %v", err)

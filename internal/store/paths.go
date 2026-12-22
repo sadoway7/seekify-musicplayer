@@ -6,7 +6,7 @@ import (
 )
 
 // SlskShareDir returns the configured Soulseek share directory, defaulting to
-// <MusicDir>/shared when unset. This is the single source of truth — scanner
+// <MusicDir>/shared when unset. This is the single source of truth - scanner
 // and downloads both call this instead of maintaining duplicate helpers.
 func SlskShareDir() string {
 	if d := GetSetting("slsk_share_dir", ""); d != "" {

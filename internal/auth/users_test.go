@@ -53,8 +53,8 @@ func TestCreateUserDuplicateUsernameFriendly(t *testing.T) {
 }
 
 // TestDeleteUserCascadesAllUserData: deleting a user must remove every row
-// they own — favorites, blocked tracks, recents, playlists (+ their
-// tracks), download jobs, and sessions — in one shot. Previously only the
+// they own - favorites, blocked tracks, recents, playlists (+ their
+// tracks), download jobs, and sessions - in one shot. Previously only the
 // users row went away and
 // the other tables kept rows forever.
 func TestDeleteUserCascadesAllUserData(t *testing.T) {

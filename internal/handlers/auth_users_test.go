@@ -63,7 +63,7 @@ func TestRegisterDuplicateUsername(t *testing.T) {
 }
 
 // TestLoginUnknownUserMatchesWrongPassword: an unknown-username login must
-// be indistinguishable from a wrong-password login — same status, same body,
+// be indistinguishable from a wrong-password login - same status, same body,
 // and a bcrypt-class duration (an instant reply reveals the username exists).
 func TestLoginUnknownUserMatchesWrongPassword(t *testing.T) {
 	setupAuthUserTest(t)
@@ -84,7 +84,7 @@ func TestLoginUnknownUserMatchesWrongPassword(t *testing.T) {
 	recUnknown, durUnknown := login("ghost-user")
 
 	if recUnknown.Code != recWrong.Code {
-		t.Fatalf("unknown-user status = %d, wrong-password status = %d — must match", recUnknown.Code, recWrong.Code)
+		t.Fatalf("unknown-user status = %d, wrong-password status = %d - must match", recUnknown.Code, recWrong.Code)
 	}
 	if recUnknown.Body.String() != recWrong.Body.String() {
 		t.Fatalf("error bodies differ: unknown=%q wrong-password=%q", recUnknown.Body.String(), recWrong.Body.String())
@@ -92,6 +92,6 @@ func TestLoginUnknownUserMatchesWrongPassword(t *testing.T) {
 	// bcrypt dominates the wrong-password path; require the unknown path to
 	// burn at least a quarter of it. A DB-miss-only reply is ~100x faster.
 	if durUnknown < durWrong/4 {
-		t.Fatalf("unknown-username login replied in %v vs %v for wrong-password — timing oracle (username exists)", durUnknown, durWrong)
+		t.Fatalf("unknown-username login replied in %v vs %v for wrong-password - timing oracle (username exists)", durUnknown, durWrong)
 	}
 }

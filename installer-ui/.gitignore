@@ -1,4 +1,4 @@
-# Build artifacts — never commit (engine embeds the whole payload).
+# Build artifacts - never commit (engine embeds the whole payload).
 embed/engine.exe
 build/bin/
 frontend/wailsjs/

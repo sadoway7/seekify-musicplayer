@@ -66,6 +66,6 @@ func TestDbAddTrackToPlaylistConcurrentPositions(t *testing.T) {
 		t.Fatalf("expected %d rows, got %d (some concurrent adds were lost)", goroutines, rows)
 	}
 	if dups != 0 {
-		t.Fatalf("DbAddTrackToPlaylist produced %d duplicate positions — the BEGIN IMMEDIATE transaction did not serialize concurrent adds", dups)
+		t.Fatalf("DbAddTrackToPlaylist produced %d duplicate positions - the BEGIN IMMEDIATE transaction did not serialize concurrent adds", dups)
 	}
 }

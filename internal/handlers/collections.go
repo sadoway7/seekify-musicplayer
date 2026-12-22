@@ -109,7 +109,7 @@ func FavoriteToggleHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // Blocked is the per-user thumbs-down ("never for me"): same shapes as the
-// favorites endpoints above — GET lists track ids, POST /<id> toggles.
+// favorites endpoints above - GET lists track ids, POST /<id> toggles.
 func BlockedHandler(w http.ResponseWriter, r *http.Request) {
 	u := auth.CurrentUser(r)
 	blocked := store.DbGetBlocked(u.ID)
@@ -170,7 +170,7 @@ func SharedQueueCreateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(body.TrackIDs) > maxSharedQueueTracks {
-		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("Too many tracks to share (%d) — the limit is %d", len(body.TrackIDs), maxSharedQueueTracks))
+		writeJSONError(w, http.StatusBadRequest, fmt.Sprintf("Too many tracks to share (%d) - the limit is %d", len(body.TrackIDs), maxSharedQueueTracks))
 		return
 	}
 	trackJSON, _ := json.Marshal(body.TrackIDs)

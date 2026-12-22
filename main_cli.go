@@ -1,6 +1,6 @@
 //go:build !desktop
 
-// Seekify CLI/server entrypoint — the original binary. The desktop build
+// Seekify CLI/server entrypoint - the original binary. The desktop build
 // (main_desktop.go) excludes this file and wraps the same startup in Wails.
 package main
 

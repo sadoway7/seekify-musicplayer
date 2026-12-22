@@ -375,7 +375,7 @@ func ApplyApprovedMatches() int {
 			store.DbUpdateTrackMetadata(track.ID, track.Title, track.Artist, track.Album, track.AlbumArtist)
 
 		if oldAlbumID != track.AlbumID {
-			// Always move a custom cover when the albumID changes — even if the
+			// Always move a custom cover when the albumID changes - even if the
 			// new path already has a cover (album merge). Otherwise the custom
 			// flag is orphaned on the old albumID and the track loses its art.
 			// MoveCustomCover no-ops if the old albumID wasn't custom.

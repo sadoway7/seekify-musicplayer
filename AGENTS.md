@@ -1,16 +1,22 @@
 # Seekify
 
 A self-hosted music server: one Go binary plus a vanilla JS/CSS SPA. Point it
-at your music and listen in any browser — and when something's missing, rip
+at your music and listen in any browser - and when something's missing, rip
 it from YouTube or Soulseek, tagged and sorted into your library.
 
-Read the rest of this file as good defaults, not law — a direct instruction
+Read the rest of this file as good defaults, not law - a direct instruction
 from Sadoway for the task at hand wins. The Hard invariants are the
 exception: those are law.
 
+**No em dashes, ever.** Never use the em dash character (Unicode U+2014)
+anywhere in this repository: UI text, CHANGELOG and release notes, docs,
+code comments, or commit messages. Use a plain hyphen `-` instead. The only
+exception is the title-separator literal in `internal/watched/watched.go`
+that must keep matching existing media titles.
+
 ## What makes Seekify special?
 
-People run Seekify on their own servers (Unraid Community Apps, GHCR) — an
+People run Seekify on their own servers (Unraid Community Apps, GHCR) - an
 unknown number of real installs whose libraries are their data. These are the
 things we never compromise on:
 
@@ -28,7 +34,7 @@ the loop closed.
 
 Files on disk stay plain files. Tags, artwork and lyrics are written into the
 audio files themselves, so anything ripped stays fully tagged if it ever
-leaves Seekify. Track/album IDs are stable and persisted everywhere —
+leaves Seekify. Track/album IDs are stable and persisted everywhere -
 favorites, playlists, recents, reviews, caches. Schema migrations are
 additive only; an existing production DB must always open cleanly with new
 code. Nothing locks in.
@@ -38,7 +44,7 @@ code. Nothing locks in.
 Any browser, any format, any network. If the browser can't handle a format
 (FLAC on iOS, Dolby/ALAC in Chrome), the server transcodes on the fly; slow
 networks retry via transcode. `yt-dlp`, `ffmpeg` and `python3` are optional
-at runtime — every fallback path must keep working when they're absent.
+at runtime - every fallback path must keep working when they're absent.
 
 ### 4. Fast at scale
 
@@ -50,15 +56,15 @@ on the playback path.
 ## A small glossary
 
 - **you** means the agent reading this file and changing the code.
-- **we, us, maintainers** means Sadoway — who you are talking to now.
+- **we, us, maintainers** means Sadoway - who you are talking to now.
 - **user** means the person using Seekify.
 - **rip** means download a track into the library through the Finder pipeline.
-- **Finder** means the in-app search/rip UI — the only rip UI.
+- **Finder** means the in-app search/rip UI - the only rip UI.
 - **Needs Review** means the queue that auto-flags missing metadata, messy
   names, duplicates, and bad artwork.
 - **primary library** means `MUSIC_DIR`; **secondary library** means
   `MEDIA_MUSIC_DIR` (read-only, stored with the `media:` prefix).
-- **gate** means a route's auth tier — open, user, or admin. `routes.go` is
+- **gate** means a route's auth tier - open, user, or admin. `routes.go` is
   the audit table for which route has which gate.
 - **autosort** means moving new files into Artist/Album/ folders.
 - **enrich** means filling tags/art/lyrics (Python pipeline, ffmpeg fallback).
@@ -73,12 +79,12 @@ on the playback path.
 2. **This dev checkout holds real data.** `music/` is a real library;
    `data/` holds the live SQLite DB, rolling 7-day backups, cookies, and the
    transcode cache. Reading is fine. Scanning, deleting, or resetting it is
-   not. Tests build their own temp fixtures — never point them here.
+   not. Tests build their own temp fixtures - never point them here.
 3. **Vendor mode.** `go.sum` and `vendor/` are committed and the build runs
    `-mod=vendor`. Running `go mod tidy` or `go get` without also running
    `go mod vendor` and committing `vendor/` breaks the offline build.
 4. **The assume-unchanged git trap.** Files flagged assume-unchanged don't
-   show in `git diff` and silently won't stage — this has dropped core fixes
+   show in `git diff` and silently won't stage - this has dropped core fixes
    before. Check with `git ls-files -v | grep '^[a-z]'` (lowercase `h` =
    flagged); unflag with `git update-index --no-assume-unchanged <file>`
    before staging, re-flag after. Always verify `git diff --cached --stat`
@@ -90,17 +96,17 @@ The most common defect here is a change that works on the path you tested
 and is missing everywhere else. Before calling frontend or cross-cutting work
 done, walk this list and say which entries applied:
 
-- **Entry points.** The SPA (desktop and mobile/PWA layouts — they differ);
+- **Entry points.** The SPA (desktop and mobile/PWA layouts - they differ);
   the retired `/admin` page (removed 2026-10-29, never shipped in the
-  Docker image — its former `/api/scan`, `/api/upload`, `/api/delete`
+  Docker image - its former `/api/scan`, `/api/upload`, `/api/delete`
   routes remain live and are called by the SPA/tools); guest share-links
-  (gate-open `/api/shared-queue` — visitors play with no session); the
+  (gate-open `/api/shared-queue` - visitors play with no session); the
   browser extension (hits the CORS-any `/api/cookies/*` bridge).
 - **Contracts.** API JSON shapes are consumed directly by the SPA and the
   extension. Field names, casing, nesting and types change only when both
   sides are updated in the same step and the affected UI is verified.
 - **Gates.** Three auth tiers (open / user / admin) declared in `routes.go`
-  — the single source of truth for routes. Seekify is deployed on trusted
+  - the single source of truth for routes. Seekify is deployed on trusted
   networks, so open routes really are reachable by anyone; adding or moving
   a route is a security decision.
 - **Reverse states.** If you added a way in, add the way out and the way to
@@ -110,7 +116,7 @@ done, walk this list and say which entries applied:
   untagged entries count as all). `templates/seekify.xml` `<Changes>` renders
   publicly in Unraid (see Shipping for sanitization rules) and carries the
   Unraid/All notes; GitHub Releases carry the Windows/All notes from
-  CHANGELOG.md. Both changelogs are updated in the same change as the code —
+  CHANGELOG.md. Both changelogs are updated in the same change as the code -
   the CA one plus a `<LastUpdate>` bump, or the Unraid panel keeps showing
   the previous notes.
 
@@ -128,7 +134,7 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
   `MEDIA_MUSIC_DIR` adds a secondary read-only library.
 - `.env` is loaded at startup; real environment variables win. `.env`
   parsing tolerates UTF-16 (the Windows installer writes it that way).
-- `ADMIN_PASSCODE` / `ADMIN_AUTH_ENABLED` lock the settings screen only —
+- `ADMIN_PASSCODE` / `ADMIN_AUTH_ENABLED` lock the settings screen only -
   never the player or the music.
 - `air` gives live reload (`.air.toml`, dev-only, builds `./tmp/server`).
 - **Windows desktop build** (Wails v3): second entrypoint behind the
@@ -150,7 +156,7 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
   the shared table but 404 in server/Docker builds.
 - **Versioning** (`1.1.x`): every push to `main` publishes the next patch
   version automatically (the workflow reads the latest release tag and
-  increments; releases accumulate — never delete them, the updater polls
+  increments; releases accumulate - never delete them, the updater polls
   the newest). GitLab mirrors `main` to GitHub and that mirror syncs tags
   both ways: it deletes any GitHub tag GitLab lacks, which turns that
   release into a draft and blinds the updater. So the release job copies its
@@ -158,16 +164,16 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
   `GITLAB_TOKEN` Actions secret (project access token `github-release-tags`,
   expires 2027-12-20). Minor/major bumps happen ONLY when Sadoway asks: dispatch
   the workflow with an explicit `version` input (e.g. `1.2.0`) or edit
-  nothing else — agents must not invent version schemes. New agents: you
+  nothing else - agents must not invent version schemes. New agents: you
   do nothing version-related; merge to main and CI numbers it. The SPA is
-  embedded in the binary (`spa_assets.go` go:embed) — new UI files must be
+  embedded in the binary (`spa_assets.go` go:embed) - new UI files must be
   added to the embed list AND the Dockerfile build-stage COPY.
 - Stop what you started, by the PID or handle you tracked. Don't kill by
   pattern.
 
 ## Test data
 
-- Never point tests or experiments at `./music` or `data/` — that is the
+- Never point tests or experiments at `./music` or `data/` - that is the
   real library and the real DB (see footguns above).
 - Go tests build isolated temp fixtures; follow that pattern (see
   `internal/handlers/helpers_test.go`).
@@ -185,7 +191,7 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
 
 ## Verifying
 
-CI never runs tests — the pipelines only validate the CA template XML and
+CI never runs tests - the pipelines only validate the CA template XML and
 build Docker images. You are the test runner. After every change:
 
 ```
@@ -200,7 +206,7 @@ go test ./...                 # must pass
   `scripts/home_discovery_test.mjs`, `scripts/player_queue_test.mjs`,
   `scripts/regression_fixes_test.mjs`.
 - Never weaken, skip, or delete a test to make a change pass.
-- JS has no type checking and no build step — never assume a JS change is
+- JS has no type checking and no build step - never assume a JS change is
   safe without loading it. For frontend or handler changes, run the app and
   exercise the affected path (library loads, a track streams, the changed UI
   works).
@@ -213,7 +219,7 @@ go test ./...                 # must pass
   Conventional commit titles, plain language: `fix(scope): what actually
   changed`.
 - Every user-facing change (bug fix, feature, UX) gets one line at the top
-  of the current CHANGELOG.md block — same commit or immediately after —
+  of the current CHANGELOG.md block - same commit or immediately after -
   prefixed `**All:**`, `**Windows:**`, or `**Unraid:**` so each release
   surface gets only its notes. Unraid-only entries are never copied to
   GitHub Releases.
@@ -259,39 +265,39 @@ to an Unraid host on push to `main`; GitHub publishes to GHCR.
 
 - Root `package main`: `main_cli.go` / `main_desktop.go` (entrypoints),
   `server.go` (startup, HTTP server, `wireCrossPackageHooks`), `routes.go`
-  (the declarative route table — paths, handlers, gates, methods),
+  (the declarative route table - paths, handlers, gates, methods),
   `config.go` (`.env` loading), `extension.go` (embeds the browser
   extension as a zip).
-- `internal/handlers/` — HTTP API handlers, largest package: library,
+- `internal/handlers/` - HTTP API handlers, largest package: library,
   streaming, playback, transcode, downloads, metadata, collections,
   settings, admin, auth, finder, resolve, cookies, custom covers, users,
   workers, uploads. Tests alongside each.
-- `internal/store/` — SQLite + the in-memory Library module (all map access
-  goes through `View`/`Update` — see invariant 6), settings, covers, paths,
+- `internal/store/` - SQLite + the in-memory Library module (all map access
+  goes through `View`/`Update` - see invariant 6), settings, covers, paths,
   log buffer.
-- `internal/scanner/` — scanning, tag reading, autosort, polling watcher.
-- `internal/downloads/` — yt-dlp job queue, YouTube search scoring,
+- `internal/scanner/` - scanning, tag reading, autosort, polling watcher.
+- `internal/downloads/` - yt-dlp job queue, YouTube search scoring,
   watchdog; `slsk.go` for Soulseek.
-- `internal/musicbrainz/` — MusicBrainz, Cover Art Archive, Deezer art,
+- `internal/musicbrainz/` - MusicBrainz, Cover Art Archive, Deezer art,
   Finder search.
-- `internal/review/` — needs-attention worker.
-- `internal/watched/` — YouTube playlist watching + auto-download.
-- `internal/transcode/` — on-demand FLAC→AAC cache (moov-first, seekable).
-- `internal/normalize/` — LUFS loudness gain via ffmpeg ebur128.
-- `internal/waveform/`, `internal/bands/` — waveforms and precomputed
+- `internal/review/` - needs-attention worker.
+- `internal/watched/` - YouTube playlist watching + auto-download.
+- `internal/transcode/` - on-demand FLAC→AAC cache (moov-first, seekable).
+- `internal/normalize/` - LUFS loudness gain via ffmpeg ebur128.
+- `internal/waveform/`, `internal/bands/` - waveforms and precomputed
   frequency-band timelines for the visualizer.
-- `internal/auth/`, `internal/models/` — users/sessions; data structs and ID
+- `internal/auth/`, `internal/models/` - users/sessions; data structs and ID
   generation (`models/ids.go`).
-- `index.html` + `js/` + `css/` — the SPA. No framework, no ES modules, no
+- `index.html` + `js/` + `css/` - the SPA. No framework, no ES modules, no
   build step; each JS file is a `<script>` tag attaching methods onto shared
   globals (`UI`, `Store`, `Player`, `Api`). Load order in `index.html` is the
-  source of truth — new tags must slot into it correctly.
-- `extension/musicapp-cookies/` — companion browser extension (embedded).
-- `lists/`, `scripts/` — genre seed lists; `enrich.py` / `soulseek_dl.py`,
+  source of truth - new tags must slot into it correctly.
+- `extension/musicapp-cookies/` - companion browser extension (embedded).
+- `lists/`, `scripts/` - genre seed lists; `enrich.py` / `soulseek_dl.py`,
   start/stop helpers, and the tracked `.mjs` tests.
-- `vendor/` — committed dependency tree, read-only.
+- `vendor/` - committed dependency tree, read-only.
 
-## Hard invariants — never change these
+## Hard invariants - never change these
 
 These are data contracts. Breaking them corrupts user data or breaks clients
 even if the code "looks better" afterward.
@@ -301,17 +307,17 @@ even if the code "looks better" afterward.
    playlists, recents, reviews, download jobs, and cover/waveform cache
    filenames. Changing the algorithm, input normalization, or truncation
    orphans existing user data. If a task seems to require changing this,
-   **stop and confirm** — it needs a data migration plan, not a code edit.
+   **stop and confirm** - it needs a data migration plan, not a code edit.
 2. **Path prefix scheme.** Secondary-library paths are stored with a
    `media:` prefix; primary paths have none. The stored format feeds ID
-   generation — preserve it exactly.
+   generation - preserve it exactly.
 3. **`dbUpsertTrack` preserves tag fields when `has_metadata = 1`** so the
    scanner doesn't clobber user-approved metadata. This asymmetry is
    intentional.
 4. **API JSON shapes.** The frontend consumes `/api/*` responses directly.
    Field names, casing, nesting, and types change only when both sides are
    updated in the same step and the affected UI is verified.
-5. **Schema migration style:** additive only — `CREATE TABLE IF NOT EXISTS` +
+5. **Schema migration style:** additive only - `CREATE TABLE IF NOT EXISTS` +
    `ALTER TABLE ADD COLUMN`. No migration frameworks, no column renames, no
    semantic changes. An existing production DB must open cleanly with new
    code.
@@ -320,7 +326,7 @@ even if the code "looks better" afterward.
    (`internal/store/library.go`): `store.View`/`store.Update` callbacks
    (lock spans preserved verbatim; Update writes rebound `l.Tracks`/
    `l.Albums` back under the same lock), plus sugar (`GetTrack`, `GetAlbum`,
-   `AllTracks`, `TrackCount`, `AlbumCount`, `ReplaceLibrary`) — never call
+   `AllTracks`, `TrackCount`, `AlbumCount`, `ReplaceLibrary`) - never call
    the sugar inside a View/Update callback (the RWMutex is not reentrant).
    Cover/artist-art caches remain separately guarded (`CoverMu`,
    `ArtistArtMu`); the established lock order is Mu→CoverMu. Cross-package
@@ -337,17 +343,17 @@ even if the code "looks better" afterward.
 ## Taste
 
 - Keep diffs scoped to the task. No drive-by cleanup, reformatting, or
-  "while I'm here" changes in unrelated code — propose those separately.
+  "while I'm here" changes in unrelated code - propose those separately.
 - One concern per change. Don't mix a refactor with a bug fix or a feature;
   sequence them as separate, individually verified steps.
 - Follow existing patterns (handler style, mutex discipline, Store/UI module
   shape) rather than introducing new ones. No new Go dependencies without
   approval; no new frontend frameworks, libraries, or build steps.
-- Refactors are behavior-preserving, mechanical, verbatim-move-first — if
+- Refactors are behavior-preserving, mechanical, verbatim-move-first - if
   unsure whether a refactor changes behavior, stop and ask.
 - Bug fixes state old behavior, new behavior, and add a regression test
   where the logic is testable.
-- Moving `.go` files between packages changes import paths — get approval
+- Moving `.go` files between packages changes import paths - get approval
   first. New `<script>` tags in `index.html` must respect load order.
 - Don't touch `Dockerfile`, CI, ports, volumes, env vars, or admin auth
   unless explicitly asked.
@@ -358,7 +364,7 @@ even if the code "looks better" afterward.
 
 - The SPA catch-all route serves `index.html` for any non-`/api/` path.
 - `data/`, `*.db`, `music/`, `tests/`, `node_modules/`, `.air.toml`,
-  `docs/` (except `docs/screenshots/`), `research/` are gitignored — runtime
+  `docs/` (except `docs/screenshots/`), `research/` are gitignored - runtime
   and scratch only. Never commit runtime state.
 - Contributions may come from an agent running unattended. Be careful with
   anything that could damage an environment someone else is actively using.

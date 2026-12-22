@@ -8,7 +8,7 @@ import (
 )
 
 // DesktopPortSaveFunc persists a new PORT into the desktop .env. nil in the
-// CLI/Docker build — the routes then 404 (same seam pattern as window.go).
+// CLI/Docker build - the routes then 404 (same seam pattern as window.go).
 // The desktop entrypoint wires it to desktopconfig.AppendEnvVar; the caller
 // then hits /api/window/restart to apply the new port.
 var DesktopPortSaveFunc func(port string) error
