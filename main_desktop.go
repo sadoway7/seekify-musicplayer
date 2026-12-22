@@ -59,6 +59,13 @@ func main() {
 		panic(err)
 	}
 
+	// In-app updates swap only the exe: refresh the helper scripts here,
+	// where they resolve before the installer's stale copies (see
+	// helper_scripts.go). The bundled tools still come from the installer.
+	if err := materializeScripts(dataDir); err != nil {
+		log.Printf("[desktop] helper scripts: %v", err)
+	}
+
 	loadDotEnv(".env")
 
 	// Consume --hidden BEFORE anything calls flag.Parse (runServer does):
@@ -146,7 +153,13 @@ func main() {
 			yes.OnClick(func() {
 				// This error used to be discarded: the dialog closed, nothing
 				// restarted, and the same prompt came back on the next check.
+				// Restart only asks the app to quit, and close-to-tray vetoes
+				// that unless an exit was requested. Without this the helper
+				// gave up after 30s and every later check failed with "a
+				// restart is already in progress".
+				d.shutdownRequested = true
 				if err := app.Updater.Restart(context.Background()); err != nil {
+					d.shutdownRequested = false
 					log.Printf("[desktop] updater: restart into update failed: %v", err)
 					app.Dialog.Error().SetTitle("Update not applied").
 						SetMessage("Seekify could not restart into the downloaded update.\n\n" + err.Error() +

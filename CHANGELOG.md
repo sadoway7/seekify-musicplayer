@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-21 - Windows updates reach the whole app
+
+- **Windows:** Fixed Soulseek search and downloads failing with "Object of type SearchResult is not JSON serializable". In-app updates only replaced the program file, so the fixed helper script never arrived. The program now carries its helper scripts and refreshes them at startup.
+- **Windows:** "Restart now" on an update prompt now restarts Seekify. It only worked if the server was stopped from the tray within 30 seconds, and later update checks failed with "a restart is already in progress".
+- **All:** The About tab in Settings shows the version number when signed in with a non-admin account.
+
 ## 2026-12-21 - Version in the tray menu
 
 - **Windows:** Right-clicking the tray icon now shows a Version line with the installed version number.

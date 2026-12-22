@@ -325,12 +325,7 @@ Object.assign(UI, {
     this.els.content.innerHTML = html;
 
     // --- About: running build version (any client, any port) ---
-    const aboutVersion = this.els.content.querySelector('#about-version');
-    if (aboutVersion) {
-      fetch('/api/version').then(r => r.json()).then(v => {
-        aboutVersion.textContent = 'Version ' + (v.version || 'unknown');
-      }).catch(() => { aboutVersion.textContent = 'Version unknown'; });
-    }
+    this._fillAboutVersion();
 
     // --- Section dropdown switching (admin) ---
     const settingsSectionSelect = this.els.content.querySelector('#settings-section-select');
@@ -1288,6 +1283,15 @@ Object.assign(UI, {
     if (link) link.addEventListener('click', (e) => { e.preventDefault(); this.showLoginScreen(); });
   },
 
+  // --- About: running build version (any client, any port) ---
+  _fillAboutVersion() {
+    const aboutVersion = this.els.content.querySelector('#about-version');
+    if (!aboutVersion) return;
+    fetch('/api/version').then(r => r.json()).then(v => {
+      aboutVersion.textContent = 'Version ' + (v.version || 'unknown');
+    }).catch(() => { aboutVersion.textContent = 'Version unknown'; });
+  },
+
   _renderUserSettings() {
     let html = '<div class="page-header">'
       + '<span class="page-header-title" style="font-size:var(--fs-screen);font-weight:700;letter-spacing:var(--ls-tight)">Settings</span></div>';
@@ -1313,10 +1317,12 @@ Object.assign(UI, {
       + '<img class="settings-about-logo" src="/icon.png" alt="">'
       + '<div class="settings-about-name">Seekify</div>'
       + '<div class="settings-about-tag" style="color:var(--text3);font-size:13px">Personal music library</div>'
+      + '<div class="settings-about-version" id="about-version" style="color:var(--text3);font-size:12px">Version …</div>'
       + '<a class="settings-about-link" href="https://github.com/sadoway7/seekify-musicplayer" target="_blank" rel="noopener noreferrer">View project on GitHub</a>'
       + '</div></div>';
     html += '</div>';
     this.els.content.innerHTML = html;
+    this._fillAboutVersion();
 
     this.els.content.querySelectorAll('[data-settings-tab]').forEach(tab => {
       tab.addEventListener('click', () => {

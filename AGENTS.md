@@ -167,7 +167,12 @@ go build -mod=vendor -o server .   # build (vendor mode, no network)
   nothing else - agents must not invent version schemes. New agents: you
   do nothing version-related; merge to main and CI numbers it. The SPA is
   embedded in the binary (`spa_assets.go` go:embed) - new UI files must be
-  added to the embed list AND the Dockerfile build-stage COPY.
+  added to the embed list AND the Dockerfile build-stage COPY. The Python
+  helper scripts are embedded the same way (`helper_scripts.go`) because the
+  Windows in-app updater swaps ONLY the exe: a script fix ships with the exe
+  or it never reaches users. The bundled tools (`tools/python`, ffmpeg,
+  yt-dlp) are still installer-only, so a release that changes them needs a
+  full installer run.
 - Stop what you started, by the PID or handle you tracked. Don't kill by
   pattern.
 

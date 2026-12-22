@@ -11,6 +11,8 @@ COPY index.html manifest.webmanifest apple-touch-icon.png icon.png icon-192.png 
 COPY assets/ assets/
 COPY css/ css/
 COPY js/ js/
+# Embedded helper scripts (helper_scripts.go go:embed) - same rule.
+COPY scripts/soulseek_dl.py scripts/enrich.py scripts/
 # Stamped into the binary so Settings > About can show the running version.
 ARG VERSION=dev
 RUN go build -mod=vendor -ldflags "-X main.Version=${VERSION}" -o server .
