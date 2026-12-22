@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21 — Release notes on GitHub
+
+- **Windows:** GitHub releases now show the user-facing changes in each release, taken from this changelog.
+
 ## 2026-12-21 — Windows app: the window opens
 
 - The Windows app never showed its window. On Windows the server answered "not found" for its own pages, so after 30 seconds the app reported "The Seekify server did not start correctly" and "Open Seekify" had nothing to show. Every earlier Windows build had this; it is fixed.

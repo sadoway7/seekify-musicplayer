@@ -67,6 +67,9 @@ jobs:
       GITLAB_REPO_URL: https://git.sadoway.ca/sadoway/musicapp.git
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Release notes compare CHANGELOG.md against the previous release tag.
+          fetch-depth: 0
 
       - uses: actions/setup-go@v5
         with:
@@ -120,8 +123,8 @@ jobs:
           # release; minor/major bumps happen only when a dispatch run
           # passes an explicit version. History is kept (no deletions).
           V="${{ inputs.version }}"
+          LAST=$(gh release list --limit 1 --json tagName -q '.[0].tagName // ""' 2>/dev/null || echo "")
           if [ -z "$V" ]; then
-            LAST=$(gh release list --limit 1 --json tagName -q '.[0].tagName // ""' 2>/dev/null || echo "")
             if [[ "$LAST" =~ ^v?([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
               V="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3]+1))"
             else
@@ -133,7 +136,8 @@ jobs:
             fi
           fi
           echo "SEEKIFY_VERSION=$V" >> "$GITHUB_ENV"
-          echo "version: $V"
+          echo "PREV_TAG=$LAST" >> "$GITHUB_ENV"
+          echo "version: $V (previous: ${LAST:-none})"
 
       - name: Build installer
         shell: bash
@@ -173,12 +177,42 @@ jobs:
             echo "::error::The GITLAB_TOKEN secret is not set. Without it the release tag cannot be copied to GitLab, and the push mirror would delete it (unpublishing the release) on the next push to main."
             exit 1
           fi
+          # Windows release notes come from CHANGELOG lines added since the
+          # previous release. Unraid-only entries stay out so the two
+          # changelogs can carry different notes; fall back to commit subjects
+          # if no CHANGELOG entries apply.
+          NOTES=""
+          if [ -n "${PREV_TAG:-}" ] && git rev-parse --verify --quiet "refs/tags/$PREV_TAG" >/dev/null; then
+            NOTES=$(git diff --unified=0 "$PREV_TAG" HEAD -- CHANGELOG.md \
+              | grep '^+' | grep -v '^+++' | sed 's/^+//' \
+              | awk '
+                  /^## / { heading = "#### " substr($0, 4); next }
+                  /^- / {
+                    if ($0 ~ /^- \*\*Unraid:\*\*/) next
+                    if (heading != "") { print heading; print ""; heading = "" }
+                    print
+                  }' || true)
+            if [ -z "$NOTES" ]; then
+              NOTES=$(git log --no-merges --format='- %s' "$PREV_TAG..HEAD" -- . ':!CHANGELOG.md' || true)
+            fi
+          fi
+          {
+            echo "Windows build $SEEKIFY_VERSION from ${GITHUB_SHA:0:7} $(date -u +%Y-%m-%d)."
+            if [ -n "$NOTES" ]; then
+              echo
+              echo "### What changed"
+              echo
+              printf '%s\n' "$NOTES"
+            fi
+            echo
+            echo "Download Seekify-Setup.exe, run it, and Seekify lives in your tray. The app updates itself from the newest release. The Docker/Unraid image \`ghcr.io/sadoway7/seekify:latest\` is built from the same commit."
+          } > release-notes.md
           # Created on GitLab straight from the commit, with no local tag: gh refuses
           # to create a release for a tag that exists locally but not on the remote.
           git push "https://oauth2:${GITLAB_TOKEN}@${GITLAB_REPO_URL#https://}" "$GITHUB_SHA:refs/tags/v$SEEKIFY_VERSION"
           gh release create "v$SEEKIFY_VERSION" \
             --title "Seekify $SEEKIFY_VERSION" \
-            --notes "Windows build $SEEKIFY_VERSION from ${GITHUB_SHA:0:7} $(date -u +%Y-%m-%d). Download Seekify-Setup.exe, run it, and Seekify lives in your tray. The app updates itself from the newest release." \
+            --notes-file release-notes.md \
             Seekify-Setup.exe seekify-windows-amd64.exe SHA256SUMS
           # Guard: if the create lands as a draft (seen once), publish it.
           gh release edit "v$SEEKIFY_VERSION" --draft=false

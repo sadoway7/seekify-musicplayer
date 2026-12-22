@@ -106,10 +106,13 @@ done, walk this list and say which entries applied:
 - **Reverse states.** If you added a way in, add the way out and the way to
   see it. A one-way door is a bug.
 - **Docs.** README.md is user-facing; CHANGELOG.md gets every user-facing
-  change; `templates/seekify.xml` `<Changes>` renders publicly in Unraid
-  (see Shipping for sanitization rules). Both changelogs are updated in the
-  same change as the code — the CA one plus a `<LastUpdate>` bump, or the
-  Unraid panel keeps showing the previous notes.
+  change, prefixed `**All:**`, `**Windows:**`, or `**Unraid:**` (legacy
+  untagged entries count as all). `templates/seekify.xml` `<Changes>` renders
+  publicly in Unraid (see Shipping for sanitization rules) and carries the
+  Unraid/All notes; GitHub Releases carry the Windows/All notes from
+  CHANGELOG.md. Both changelogs are updated in the same change as the code —
+  the CA one plus a `<LastUpdate>` bump, or the Unraid panel keeps showing
+  the previous notes.
 
 ## Dev environment
 
@@ -210,10 +213,15 @@ go test ./...                 # must pass
   Conventional commit titles, plain language: `fix(scope): what actually
   changed`.
 - Every user-facing change (bug fix, feature, UX) gets one line at the top
-  of the current CHANGELOG.md block — same commit or immediately after.
+  of the current CHANGELOG.md block — same commit or immediately after —
+  prefixed `**All:**`, `**Windows:**`, or `**Unraid:**` so each release
+  surface gets only its notes. Unraid-only entries are never copied to
+  GitHub Releases.
 - Release-job facts: `windows-latest` has no `unzip` (use `7z`); `gh release
   create` refuses a tag that exists locally in the checkout, so the job
   pushes `<sha>:refs/tags/<name>` to GitLab instead of running `git tag`.
+  GitHub release notes are the CHANGELOG.md `All`/`Windows` lines added since
+  the previous release tag (falling back to commit subjects).
 - **Unraid CA `<Changes>` is public.** The `<Changes>` field in
   `templates/seekify.xml` renders in the in-Unraid Community Apps panel.
   Never put security-specific details there (path traversal, auth,
