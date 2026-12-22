@@ -282,7 +282,7 @@ async def gather_search(client: SoulSeekClient, query: str, window: float = 30.0
     return getattr(req, "results", []) or []
 
 
-async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, stall_timeout: float = 30, first_byte_timeout: float = 150) -> bool:
+async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, stall_timeout: float = 30, first_byte_timeout: float = 150, on_progress=None) -> bool:
     """Poll until the transfer reaches a finalized state.
 
     Peers often park requests in their upload queue before sending anything,
@@ -307,6 +307,8 @@ async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, 
                     last_progress = loop.time()
                 pct = min(100, int(done * 100 / total))
                 if pct != last_pct:
+                    if on_progress:
+                        on_progress(pct, done, total)
                     print(f"PROGRESS:{pct}:{done}:{total}", file=sys.stderr, flush=True)
                     last_pct = pct
             except OSError:
@@ -320,7 +322,7 @@ async def await_completion(transfer, expected_size: int = 0, poll: float = 0.5, 
     return transfer.state.VALUE == TransferState.COMPLETE
 
 
-async def do_download(client: SoulSeekClient, chosen: dict, args) -> int:
+async def do_download(client: SoulSeekClient, chosen: dict, args, on_progress=None) -> int:
     """Download ``chosen`` into ``args.out`` and print the result JSON.
 
     Returns 0 on success (result JSON printed), 2 on failure (error stored in
@@ -337,7 +339,7 @@ async def do_download(client: SoulSeekClient, chosen: dict, args) -> int:
     loop = asyncio.get_event_loop()
     t0 = loop.time()
     try:
-        ok = await await_completion(transfer, chosen.get("size", 0))
+        ok = await await_completion(transfer, chosen.get("size", 0), on_progress=on_progress)
     except Exception as e:
         remove_local(transfer)
         chosen["_error"] = f"download failed: {e}"
@@ -587,7 +589,9 @@ async def run_daemon(args) -> int:
                 if chosen is None:
                     emit({"id": job_id, "event": "error", "message": "no suitable candidate"})
                     return
-                rc = await do_download(client, chosen, job_args)
+                rc = await do_download(client, chosen, job_args,
+                                       on_progress=lambda pct, done, total, jid=job_id:
+                                       emit({"id": jid, "event": "progress", "pct": pct, "done": done, "total": total}))
                 if rc == 0:
                     emit({"id": job_id, "event": "done", "path": chosen.get("path", "")})
                 else:
