@@ -166,6 +166,11 @@ def index_candidates(items: list) -> list:
     return items
 
 
+def candidates_from_results(results) -> list:
+    """aioslsk SearchResults -> JSON-safe ranked, indexed candidate dicts."""
+    return index_candidates(rank_candidates(flatten_results(results)))
+
+
 def pick_candidate(items: list, fmt: str, min_bitrate: int):
     """Auto-pick heuristic ("good not best"):
 
@@ -489,7 +494,7 @@ async def run(args) -> int:
             emit_error(f"search failed: {e}")
             return 3
 
-        flat = index_candidates(rank_candidates(flatten_results(results)))
+        flat = candidates_from_results(results)
 
         if args.search_only:
             emit(flat)
@@ -573,7 +578,7 @@ async def run_daemon(args) -> int:
             action = line.get("action")
             if action == "search":
                 items = await gather_search(client, line.get("query", ""))
-                emit({"id": job_id, "event": "results", "payload": items})
+                emit({"id": job_id, "event": "results", "payload": candidates_from_results(items)})
             elif action == "download":
                 job_args = argparse.Namespace(**vars(args))
                 job_args.out = line.get("out") or args.out
@@ -584,7 +589,7 @@ async def run_daemon(args) -> int:
                 if not candidates:
                     # No Go-side candidates: search and auto-pick here.
                     items = await gather_search(client, line.get("query", ""))
-                    candidates = items
+                    candidates = candidates_from_results(items)
                 chosen = pick_candidate(candidates, job_args.format, job_args.min_bitrate)
                 if chosen is None:
                     emit({"id": job_id, "event": "error", "message": "no suitable candidate"})

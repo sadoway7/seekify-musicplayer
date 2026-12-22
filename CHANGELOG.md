@@ -6,6 +6,7 @@
 
 ## 2026-12-21 — Windows app: the window opens
 
+- **Windows:** Soulseek searches and downloads failed with "Object of type SearchResult is not JSON serializable"; search results are now converted to the shape the app expects.
 - The Windows app never showed its window. On Windows the server answered "not found" for its own pages, so after 30 seconds the app reported "The Seekify server did not start correctly" and "Open Seekify" had nothing to show. Every earlier Windows build had this; it is fixed.
 - Tray: a new "Open in Browser" item, and "Check for Updates…" now says when you are already up to date instead of staying silent.
 
