@@ -4,6 +4,10 @@
 
 - **Windows:** GitHub releases now show the user-facing changes in each release, taken from this changelog.
 
+## 2026-12-21 — Centred controls on wide screens
+
+- **All:** On wide screens, the playlists filter and upload button, the playlist list, and the home page options and library search are centred instead of stuck to the left.
+
 ## 2026-12-21 — Windows app: the window opens
 
 - **Windows:** Soulseek searches and downloads failed with "Object of type SearchResult is not JSON serializable"; search results are now converted to the shape the app expects.

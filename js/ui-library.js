@@ -19,7 +19,7 @@ Object.assign(UI, {
       + '</div>'
       + (Store.isAdmin ? '<button class="lib-upload-btn" id="lib-upload-btn" aria-label="Upload music">' + Icons.upload() + '</button>' : '')
       + '</div>'
-      + '<div class="lib-results">';
+      + '<div class="lib-results lib-results-' + this.libFilter + '">';
 
     switch (this.libFilter) {
       case 'playlists': html += this._renderLibPlaylists(); break;
