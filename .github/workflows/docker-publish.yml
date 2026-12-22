@@ -62,6 +62,7 @@ jobs:
       # yt-dlp: official standalone exe.
       FFMPEG_URL: https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
       YTDLP_VERSION: "2026.10.26"
+      PYTHON_VERSION: "3.13.2"
       # Release tags are copied here so the GitLab -> GitHub mirror has nothing to delete.
       GITLAB_REPO_URL: https://git.sadoway.ca/sadoway/musicapp.git
     steps:
@@ -71,6 +72,10 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
       - name: Install wails3 CLI + NSIS
         shell: bash
         run: |
@@ -79,17 +84,32 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
           echo "C:/Program Files (x86)/NSIS" >> "$GITHUB_PATH"
 
-      - name: Download bundled rip tools
+      - name: Download bundled rip tools and Python
         shell: bash
         run: |
-          mkdir -p build/windows/tools
+          mkdir -p build/windows/tools/python
           curl -fsSL "$FFMPEG_URL" -o /tmp/ffmpeg.zip
           # windows-latest dropped unzip (runner image 20261213); 7-Zip ships on it.
           # `e` flattens paths and `-r` recurses — the same result the unzip glob gave.
           7z e -y /tmp/ffmpeg.zip -obuild/windows/tools -r ffmpeg.exe
+          7z e -y /tmp/ffmpeg.zip -obuild/windows/tools -r ffprobe.exe
           curl -fsSL -o build/windows/tools/yt-dlp.exe \
             "https://github.com/yt-dlp/yt-dlp/releases/download/${YTDLP_VERSION}/yt-dlp.exe"
-          ls -la build/windows/tools
+          # Embedded Python for Soulseek/enrichment: the installer bundles these
+          # packages, so the NSIS build needs them present in build/windows/tools.
+          curl -fsSL -o /tmp/python-embed.zip \
+            "https://www.python.org/ftp/python/${PYTHON_VERSION}/python-${PYTHON_VERSION}-embed-amd64.zip"
+          7z x -y /tmp/python-embed.zip -obuild/windows/tools/python
+          printf 'Lib\\site-packages\n' >> build/windows/tools/python/python313._pth
+          python -m pip install --no-cache-dir --no-compile \
+            --target build/windows/tools/python/Lib/site-packages \
+            "aioslsk==1.7.1" "mutagen==1.48.1" "musicbrainzngs==0.7.1" \
+            "requests==2.34.2" "python-dotenv==1.2.4"
+          test -f build/windows/tools/ffmpeg.exe
+          test -f build/windows/tools/ffprobe.exe
+          test -f build/windows/tools/yt-dlp.exe
+          build/windows/tools/python/python.exe -c "import aioslsk, mutagen, musicbrainzngs, requests, dotenv"
+          ls -la build/windows/tools build/windows/tools/python
 
       - name: Compute version
         shell: bash
